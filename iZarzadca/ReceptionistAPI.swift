@@ -22,7 +22,7 @@ final class ReceptionistAPI {
             guard let id = d.string(forKey: tenantKey),
                   let key = d.string(forKey: apiKeyKey) else { return nil }
             let base = d.string(forKey: baseURLKey).flatMap(URL.init(string:))
-                ?? URL(string: "https://api-receptionist.serviceapp.mobi")!
+                ?? URL(string: IZURL.baseWebServiceUrl)!
             return Config(tenantId: id, apiKey: key, baseURL: base)
         }
 
@@ -318,16 +318,18 @@ final class ReceptionistAPI {
     }
 
     func usage() async throws -> Usage {
-        let (data, http) = try await request("GET", "api/tenants/\(cfg!.tenantId)/billing/usage")
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        let (data, http) = try await request("GET", "api/tenants/\(tenantId)/billing/usage")
         guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
         return try JSONDecoder().decode(Usage.self, from: data)
     }
 
     /// Returns the Stripe Checkout URL for the chosen plan.
     func checkoutURL(plan: String) async throws -> URL {
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
         struct Body: Encodable { let plan: String }
         struct Resp: Codable { let url: String }
-        let (data, http) = try await request("POST", "api/tenants/\(cfg!.tenantId)/billing/checkout", body: Body(plan: plan))
+        let (data, http) = try await request("POST", "api/tenants/\(tenantId)/billing/checkout", body: Body(plan: plan))
         guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
         let r = try JSONDecoder().decode(Resp.self, from: data)
         guard let url = URL(string: r.url) else { throw URLError(.badURL) }
@@ -440,8 +442,9 @@ final class ReceptionistAPI {
     }
 
     func cancelSubscription() async throws -> Bool {
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
         struct Resp: Codable { let cancelled: Bool }
-        let (data, http) = try await request("POST", "api/tenants/\(cfg!.tenantId)/billing/cancel", body: Optional<String>.none as Encodable?)
+        let (data, http) = try await request("POST", "api/tenants/\(tenantId)/billing/cancel", body: Optional<String>.none as Encodable?)
         guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
         return (try? JSONDecoder().decode(Resp.self, from: data).cancelled) ?? false
     }
@@ -594,13 +597,15 @@ final class ReceptionistAPI {
     }
 
     func listBookings() async throws -> [Booking] {
-        let (data, http) = try await request("GET", "api/tenants/\(cfg!.tenantId)/bookings")
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        let (data, http) = try await request("GET", "api/tenants/\(tenantId)/bookings")
         guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
         return try JSONDecoder().decode([Booking].self, from: data)
     }
 
     func listCalls() async throws -> [Call] {
-        let (data, http) = try await request("GET", "api/tenants/\(cfg!.tenantId)/calls")
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        let (data, http) = try await request("GET", "api/tenants/\(tenantId)/calls")
         guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
         return try JSONDecoder().decode([Call].self, from: data)
     }

@@ -3020,7 +3020,32 @@ final class ReceptionistLiveCallViewController: DKScreenViewController, AVSpeech
         refresh()
     }
 
+    private var pendingRefreshWorkItem: DispatchWorkItem?
+    private var lastRefreshTime: CFAbsoluteTime = 0
+
     private func refresh() {
+        let now = CFAbsoluteTimeGetCurrent()
+        let elapsed = now - lastRefreshTime
+        if elapsed >= 0.25 {
+            pendingRefreshWorkItem?.cancel()
+            pendingRefreshWorkItem = nil
+            lastRefreshTime = now
+            performRefreshNow()
+            return
+        }
+        if pendingRefreshWorkItem == nil {
+            let item = DispatchWorkItem { [weak self] in
+                guard let self else { return }
+                self.pendingRefreshWorkItem = nil
+                self.lastRefreshTime = CFAbsoluteTimeGetCurrent()
+                self.performRefreshNow()
+            }
+            pendingRefreshWorkItem = item
+            DispatchQueue.main.asyncAfter(deadline: .now() + (0.25 - elapsed), execute: item)
+        }
+    }
+
+    private func performRefreshNow() {
         rebuild()
         scrollView.layoutIfNeeded()
         let bottom = max(-scrollView.adjustedContentInset.top, scrollView.contentSize.height - scrollView.bounds.height + scrollView.adjustedContentInset.bottom)

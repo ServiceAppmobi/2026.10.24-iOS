@@ -92,6 +92,9 @@ final class GeminiLiveVoiceClient: NSObject {
         }
 
         let inputNode = audioEngine.inputNode
+        if #available(iOS 13.0, *) {
+            try? inputNode.setVoiceProcessingEnabled(true)
+        }
         let inputFormat = inputNode.outputFormat(forBus: 0)
         guard let targetFormat = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: 16000, channels: 1, interleaved: true),
               let converter = AVAudioConverter(from: inputFormat, to: targetFormat) else {
