@@ -627,9 +627,9 @@ final class ProfileFormViewController: DKScreenViewController {
                     guard let self = self else { return }
                     let json = response.result.value.map { JSON($0) } ?? JSON.null
                     let status = response.response?.statusCode ?? 0
-                    let token = json["access_token"].stringValue
-                    guard response.result.isSuccess, status == 200 || status == 204, !token.isEmpty else {
-                        self.fail(json["message"].string ?? response.result.error?.localizedDescription ?? Constants.defaultErrorMessage)
+                    let token = json["access_token"].string ?? json["accessToken"].string ?? json["token"].string ?? ""
+                    guard response.result.isSuccess, (200...299).contains(status), !token.isEmpty else {
+                        self.fail(json["message"].string ?? json["Message"].string ?? response.result.error?.localizedDescription ?? Constants.defaultErrorMessage)
                         return
                     }
                     Helper.saveToken(token)

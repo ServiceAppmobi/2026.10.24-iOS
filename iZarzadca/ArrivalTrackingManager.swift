@@ -354,17 +354,14 @@ final class ArrivalTrackingManager: NSObject, CLLocationManagerDelegate {
     func startTracking() {
         let status = locationManager.authorizationStatus
         guard status == .authorizedAlways || status == .authorizedWhenInUse else { return }
-        if status == .authorizedAlways {
-            locationManager.allowsBackgroundLocationUpdates = true
-            locationManager.showsBackgroundLocationIndicator = true
-        }
+        // Comply with App Store Guideline 2.5.4: use foreground updates + significant-change + CLCircularRegion
+        // geofencing without persistent UIBackgroundModes=location (allowsBackgroundLocationUpdates must stay false).
         locationManager.startUpdatingLocation()
         locationManager.startMonitoringSignificantLocationChanges()
     }
 
     private func stopLocationStreamOnly() {
         locationManager.stopUpdatingLocation()
-        locationManager.allowsBackgroundLocationUpdates = false
     }
 
     func stopTracking(clearRegions: Bool = false) {
@@ -374,7 +371,6 @@ final class ArrivalTrackingManager: NSObject, CLLocationManagerDelegate {
         dwellTimers.removeAll()
         locationManager.stopUpdatingLocation()
         locationManager.stopMonitoringSignificantLocationChanges()
-        locationManager.allowsBackgroundLocationUpdates = false
         if clearRegions {
             for region in locationManager.monitoredRegions {
                 locationManager.stopMonitoring(for: region)
