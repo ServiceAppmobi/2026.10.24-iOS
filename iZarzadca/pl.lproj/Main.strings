@@ -1,0 +1,942 @@
+
+/* Class = "UIButton"; normalTitle = "USUŃ"; ObjectID = "05Y-hG-VV9"; */
+"05Y-hG-VV9.normalTitle" = "USUŃ";
+
+/* Class = "UITextField"; placeholder = "Numer telefonu"; ObjectID = "08B-kd-3j6"; */
+"08B-kd-3j6.placeholder" = "Numer telefonu";
+
+/* Class = "UITextField"; placeholder = "Kod pocztowy"; ObjectID = "0gJ-3q-bhB"; */
+"0gJ-3q-bhB.placeholder" = "Kod pocztowy";
+
+/* Class = "UILabel"; text = "Tytuł"; ObjectID = "12l-HJ-r0Q"; */
+"12l-HJ-r0Q.text" = "Tytuł";
+
+/* Class = "UILabel"; text = "Województwo"; ObjectID = "1JQ-94-QoH"; */
+"1JQ-94-QoH.text" = "Województwo";
+
+/* Class = "UILabel"; text = "Podsumowanie usługi"; ObjectID = "1KM-dq-t5G"; */
+"1KM-dq-t5G.text" = "Podsumowanie usługi";
+
+/* Class = "UILabel"; text = "Krok 2: Wybór daty i opis zlecenia"; ObjectID = "1hy-uw-I9b"; */
+"1hy-uw-I9b.text" = "Krok 2: Wybór daty i opis zlecenia";
+
+/* Class = "UILabel"; text = "Label"; ObjectID = "1lp-8u-aly"; */
+"1lp-8u-aly.text" = "Label";
+
+/* Class = "UITextField"; placeholder = "Ulica"; ObjectID = "25U-37-7fL"; */
+"25U-37-7fL.placeholder" = "Ulica";
+
+/* Class = "UIButton"; normalTitle = "Grupa usług"; ObjectID = "2TE-Lc-mqL"; */
+"2TE-Lc-mqL.normalTitle" = "Grupa usług";
+
+/* Class = "UILabel"; text = "nazwa usługi"; ObjectID = "2YP-HP-Nqs"; */
+"2YP-HP-Nqs.text" = "nazwa usługi";
+
+/* Class = "UILabel"; text = "Nazwa usługi"; ObjectID = "2uo-90-oZi"; */
+"2uo-90-oZi.text" = "Nazwa usługi";
+
+/* Class = "UITextField"; placeholder = "Wpisz adres e-mail"; ObjectID = "301-MG-Zg7"; */
+"301-MG-Zg7.placeholder" = "Wpisz adres e-mail";
+
+/* Class = "UIButton"; normalTitle = "ANULUJ"; ObjectID = "3Aw-kN-nWC"; */
+"3Aw-kN-nWC.normalTitle" = "ANULUJ";
+
+/* Class = "UILabel"; text = "Krok 5: Dane użytkownika"; ObjectID = "3BK-8M-F4W"; */
+"3BK-8M-F4W.text" = "Krok 5: Dane użytkownika";
+
+/* Class = "UILabel"; text = "Ostatnia zaliczka czynszowa"; ObjectID = "3cc-mP-Cwx"; */
+"3cc-mP-Cwx.text" = "Ostatnia zaliczka czynszowa";
+
+/* Class = "UILabel"; text = "Usługa"; ObjectID = "3ln-mG-kaf"; */
+"3ln-mG-kaf.text" = "Usługa";
+
+/* Class = "UILabel"; text = "Title"; ObjectID = "498-Ln-6x4"; */
+"498-Ln-6x4.text" = "Title";
+
+/* Class = "UIButton"; normalTitle = "ZATWIERDŹ"; ObjectID = "4Kd-q6-g85"; */
+"4Kd-q6-g85.normalTitle" = "ZATWIERDŹ";
+
+/* Class = "UIButton"; normalTitle = "✓ ZAAKCEPTUJ"; ObjectID = "4NM-rc-GxT"; */
+"4NM-rc-GxT.normalTitle" = "✓ ZAAKCEPTUJ";
+
+/* Class = "UILabel"; text = "Data i dystans"; ObjectID = "4SR-Zk-aGa"; */
+"4SR-Zk-aGa.text" = "Data i dystans";
+
+/* Class = "UILabel"; text = "Adres usługi:"; ObjectID = "4UZ-p1-nOA"; */
+"4UZ-p1-nOA.text" = "Adres usługi:";
+
+/* Class = "UILabel"; text = "Usługa:"; ObjectID = "4b1-gk-eOs"; */
+"4b1-gk-eOs.text" = "Usługa:";
+
+/* Class = "UILabel"; text = "Nazwa usługi"; ObjectID = "4dY-OO-3vH"; */
+"4dY-OO-3vH.text" = "Nazwa usługi";
+
+/* Class = "UILabel"; text = "Label"; ObjectID = "4gW-Xz-cQO"; */
+"4gW-Xz-cQO.text" = "Label";
+
+/* Class = "UILabel"; text = "Adres usługi"; ObjectID = "4ga-XX-4ps"; */
+"4ga-XX-4ps.text" = "Adres usługi";
+
+/* Class = "UILabel"; text = "Label"; ObjectID = "4ht-vZ-4v9"; */
+"4ht-vZ-4v9.text" = "Label";
+
+/* Class = "UIButton"; normalTitle = "ZATWIERDŹ"; ObjectID = "4lJ-4Q-g3O"; */
+"4lJ-4Q-g3O.normalTitle" = "ZATWIERDŹ";
+
+/* Class = "UITextField"; placeholder = "Miasto"; ObjectID = "4uz-s6-xO0"; */
+"4uz-s6-xO0.placeholder" = "Miasto";
+
+/* Class = "UIButton"; normalTitle = "WYŚLIJ KOD AKTYWUJĄCY"; ObjectID = "5IV-iV-915"; */
+"5IV-iV-915.normalTitle" = "WYŚLIJ KOD AKTYWUJĄCY";
+
+/* Class = "UIButton"; normalTitle = "POMIŃ"; ObjectID = "5If-An-DID"; */
+"5If-An-DID.normalTitle" = "POMIŃ";
+
+/* Class = "UILabel"; text = "Miejscowość"; ObjectID = "5KS-Y3-Sbz"; */
+"5KS-Y3-Sbz.text" = "Miejscowość";
+
+/* Class = "UIButton"; normalTitle = "ZATWIERDŹ"; ObjectID = "5mU-bl-Nga"; */
+"5mU-bl-Nga.normalTitle" = "ZATWIERDŹ";
+
+/* Class = "UILabel"; text = "Szczegóły zlecenia"; ObjectID = "5p2-Yo-IVW"; */
+"5p2-Yo-IVW.text" = "Szczegóły zlecenia";
+
+/* Class = "UILabel"; text = "Data wygaśnięcia"; ObjectID = "5rZ-DI-QM2"; */
+"5rZ-DI-QM2.text" = "Data wygaśnięcia";
+
+/* Class = "UITextField"; placeholder = "Nr telefonu"; ObjectID = "5sj-td-fwX"; */
+"5sj-td-fwX.placeholder" = "Nr telefonu";
+
+/* Class = "UIButton"; normalTitle = "PRZEJDŹ DALEJ"; ObjectID = "6Pi-Gr-FZC"; */
+"6Pi-Gr-FZC.normalTitle" = "PRZEJDŹ DALEJ";
+
+/* Class = "UILabel"; text = "Zleceniodawca:"; ObjectID = "6fk-xN-nit"; */
+"6fk-xN-nit.text" = "Zleceniodawca:";
+
+/* Class = "UITabBarItem"; title = "ZAMÓW"; ObjectID = "758-ej-Ac0"; */
+"758-ej-Ac0.title" = "ZAMÓW";
+
+/* Class = "UILabel"; text = "telefon"; ObjectID = "7Ee-a5-uwr"; */
+"7Ee-a5-uwr.text" = "telefon";
+
+/* Class = "UINavigationItem"; title = "Korespondencja"; ObjectID = "7MS-GP-3Uc"; */
+"7MS-GP-3Uc.title" = "Korespondencja";
+
+/* Class = "UIButton"; normalTitle = "OCEŃ"; ObjectID = "7QZ-kR-1fX"; */
+"7QZ-kR-1fX.normalTitle" = "OCEŃ";
+
+/* Class = "UILabel"; text = "Krok 5: Wybór firmy"; ObjectID = "7RG-Rb-OYF"; */
+"7RG-Rb-OYF.text" = "Krok 5: Wybór firmy";
+
+/* Class = "UINavigationItem"; title = "Giełda usług"; ObjectID = "7S4-ez-gfO"; */
+"7S4-ez-gfO.title" = "Giełda usług";
+
+/* Class = "UILabel"; text = "Opis usterki"; ObjectID = "7di-8A-2kT"; */
+"7di-8A-2kT.text" = "Opis usterki";
+
+/* Class = "UILabel"; text = "To"; ObjectID = "7fN-oa-2bN"; */
+"7fN-oa-2bN.text" = "To";
+
+/* Class = "UIButton"; normalTitle = "SZCZEGÓŁY"; ObjectID = "7sU-Db-1Z3"; */
+"7sU-Db-1Z3.normalTitle" = "SZCZEGÓŁY";
+
+/* Class = "UITextField"; placeholder = "Nazwisko"; ObjectID = "882-Ot-cgO"; */
+"882-Ot-cgO.placeholder" = "Nazwisko";
+
+/* Class = "UILabel"; text = "Nazwa usługi"; ObjectID = "8oq-3T-30u"; */
+"8oq-3T-30u.text" = "Nazwa usługi";
+
+/* Class = "UILabel"; text = "Jeśli interesuje Cię konkretny termin, naciśnij na poniższe pola"; ObjectID = "9BJ-i1-Cm1"; */
+"9BJ-i1-Cm1.text" = "Jeśli interesuje Cię konkretny termin, naciśnij na poniższe pola";
+
+/* Class = "UITextField"; placeholder = "Twój login"; ObjectID = "9Mk-eu-g6d"; */
+"9Mk-eu-g6d.placeholder" = "Twój login";
+
+/* Class = "UITextField"; placeholder = "Miasto"; ObjectID = "9fd-fQ-Xfs"; */
+"9fd-fQ-Xfs.placeholder" = "Miasto";
+
+/* Class = "UILabel"; text = "Usługa zamówiona u:"; ObjectID = "9o0-oR-lgA"; */
+"9o0-oR-lgA.text" = "Usługa zamówiona u:";
+
+/* Class = "UILabel"; text = "Adres usługi:"; ObjectID = "9qX-2w-VwH"; */
+"9qX-2w-VwH.text" = "Adres usługi:";
+
+/* Class = "UILabel"; text = "Valid to"; ObjectID = "9t3-6d-7oc"; */
+"9t3-6d-7oc.text" = "Valid to";
+
+/* Class = "UILabel"; text = "Data"; ObjectID = "9wN-cq-5rR"; */
+"9wN-cq-5rR.text" = "Data";
+
+/* Class = "UILabel"; text = "Wybierz, do jakiego miejsca chcesz zamówić usługę."; ObjectID = "AJn-RI-qro"; */
+"AJn-RI-qro.text" = "Wybierz, do jakiego miejsca chcesz zamówić usługę.";
+
+/* Class = "UILabel"; text = "Label"; ObjectID = "AgC-ph-lt5"; */
+"AgC-ph-lt5.text" = "Label";
+
+/* Class = "UILabel"; text = "Data wystawienia"; ObjectID = "Asb-Cd-Mmz"; */
+"Asb-Cd-Mmz.text" = "Data wystawienia";
+
+/* Class = "UILabel"; text = "Państwo"; ObjectID = "At8-1a-xna"; */
+"At8-1a-xna.text" = "Państwo";
+
+/* Class = "UIButton"; normalTitle = "AKTYWUJ KONTO"; ObjectID = "Azp-5i-r1F"; */
+"Azp-5i-r1F.normalTitle" = "AKTYWUJ KONTO";
+
+/* Class = "UILabel"; text = "Akceptuje"; ObjectID = "B1m-Rd-gCP"; */
+"B1m-Rd-gCP.text" = "Akceptuje";
+
+/* Class = "UIButton"; normalTitle = "ZATWIERDŹ"; ObjectID = "BRH-cd-fxB"; */
+"BRH-cd-fxB.normalTitle" = "ZATWIERDŹ";
+
+/* Class = "UILabel"; text = "CVV"; ObjectID = "C61-tb-KiS"; */
+"C61-tb-KiS.text" = "CVV";
+
+/* Class = "UIButton"; normalTitle = "Wybierz państwo"; ObjectID = "C6E-R8-euo"; */
+"C6E-R8-euo.normalTitle" = "Wybierz państwo";
+
+/* Class = "UILabel"; text = "Nazwa usługi"; ObjectID = "CGu-o1-mxT"; */
+"CGu-o1-mxT.text" = "Nazwa usługi";
+
+/* Class = "UILabel"; text = "Data wygaśnięcia"; ObjectID = "CU5-Vy-azw"; */
+"CU5-Vy-azw.text" = "Data wygaśnięcia";
+
+/* Class = "UITextField"; placeholder = "RR"; ObjectID = "CYi-fA-lx0"; */
+"CYi-fA-lx0.placeholder" = "RR";
+
+/* Class = "UILabel"; text = "email"; ObjectID = "CnZ-th-4ID"; */
+"CnZ-th-4ID.text" = "email";
+
+/* Class = "UILabel"; text = "Nazwa wykonawcy"; ObjectID = "Col-m3-Umy"; */
+"Col-m3-Umy.text" = "Nazwa wykonawcy";
+
+/* Class = "UILabel"; text = "CreatedAt"; ObjectID = "D85-wx-zPv"; */
+"D85-wx-zPv.text" = "CreatedAt";
+
+/* Class = "UILabel"; text = "Nazwa usługi"; ObjectID = "DID-4s-tIt"; */
+"DID-4s-tIt.text" = "Nazwa usługi";
+
+/* Class = "UILabel"; text = "email"; ObjectID = "DKC-FN-I1A"; */
+"DKC-FN-I1A.text" = "email";
+
+/* Class = "UILabel"; text = "Krok 1: Rodzaj usługi"; ObjectID = "DYF-Dd-IbI"; */
+"DYF-Dd-IbI.text" = "Krok 1: Rodzaj usługi";
+
+/* Class = "UIButton"; normalTitle = "SZCZEGÓŁY"; ObjectID = "EWW-XD-mvC"; */
+"EWW-XD-mvC.normalTitle" = "SZCZEGÓŁY";
+
+/* Class = "UILabel"; text = "Label"; ObjectID = "FJx-e7-Hwf"; */
+"FJx-e7-Hwf.text" = "Label";
+
+/* Class = "UILabel"; text = "Wystawienie oceny"; ObjectID = "FL6-wi-YsH"; */
+"FL6-wi-YsH.text" = "Wystawienie oceny";
+
+/* Class = "UILabel"; text = "Label"; ObjectID = "FMc-Hc-SZ3"; */
+"FMc-Hc-SZ3.text" = "Label";
+
+/* Class = "UILabel"; text = "Adres usługi:"; ObjectID = "FRV-fU-bru"; */
+"FRV-fU-bru.text" = "Adres usługi:";
+
+/* Class = "UITextField"; placeholder = "Imię"; ObjectID = "FWi-u5-Zp8"; */
+"FWi-u5-Zp8.placeholder" = "Imię";
+
+/* Class = "UITextView"; text = "Wspólnota: Wspólnota Mieszkaniowa 1234, ul. Mniejsza o to 2"; ObjectID = "Fax-hY-dqG"; */
+"Fax-hY-dqG.text" = "Wspólnota: Wspólnota Mieszkaniowa 1234, ul. Mniejsza o to 2";
+
+/* Class = "UILabel"; text = "telefon"; ObjectID = "G6S-7x-fq9"; */
+"G6S-7x-fq9.text" = "telefon";
+
+/* Class = "UILabel"; text = "Krok 4: Potwierdzenia hasła"; ObjectID = "G78-fW-1OB"; */
+"G78-fW-1OB.text" = "Krok 4: Potwierdzenia hasła";
+
+/* Class = "UILabel"; text = "Nr karty"; ObjectID = "GOH-ar-Gqk"; */
+"GOH-ar-Gqk.text" = "Nr karty";
+
+/* Class = "UILabel"; text = "Proszę wpisać adres wykonania usługi"; ObjectID = "GOr-va-YBJ"; */
+"GOr-va-YBJ.text" = "Proszę wpisać adres wykonania usługi";
+
+/* Class = "UILabel"; text = "Szczegóły zlecenia"; ObjectID = "GTQ-Uv-bgN"; */
+"GTQ-Uv-bgN.text" = "Szczegóły zlecenia";
+
+/* Class = "UILabel"; text = "nr"; ObjectID = "GUV-qE-skZ"; */
+"GUV-qE-skZ.text" = "nr";
+
+/* Class = "UIButton"; normalTitle = "PRZEJDŹ DALEJ"; ObjectID = "GaN-KR-VpW"; */
+"GaN-KR-VpW.normalTitle" = "PRZEJDŹ DALEJ";
+
+/* Class = "UILabel"; text = "nr"; ObjectID = "Guy-6l-JzF"; */
+"Guy-6l-JzF.text" = "nr";
+
+/* Class = "UILabel"; text = "Logowanie"; ObjectID = "H02-hF-moO"; */
+"H02-hF-moO.text" = "Logowanie";
+
+/* Class = "UILabel"; text = "Dane spotkania"; ObjectID = "H0h-ap-13E"; */
+"H0h-ap-13E.text" = "Dane spotkania";
+
+/* Class = "UITextField"; placeholder = "Data do:"; ObjectID = "H1M-f4-IdL"; */
+"H1M-f4-IdL.placeholder" = "Data do:";
+
+/* Class = "UILabel"; text = "Krok 2: Numer telefonu"; ObjectID = "H2s-IE-aE9"; */
+"H2s-IE-aE9.text" = "Krok 2: Numer telefonu";
+
+/* Class = "UIButton"; normalTitle = "✕ ODRZUĆ"; ObjectID = "H9B-Jl-Xvc"; */
+"H9B-Jl-Xvc.normalTitle" = "✕ ODRZUĆ";
+
+/* Class = "UIButton"; normalTitle = "ZAMKNIJ"; ObjectID = "HNi-u2-Q8I"; */
+"HNi-u2-Q8I.normalTitle" = "ZAMKNIJ";
+
+/* Class = "UILabel"; text = "Oceń w poniższej skali zadowolenie z usługi"; ObjectID = "HaO-0f-GVZ"; */
+"HaO-0f-GVZ.text" = "Oceń w poniższej skali zadowolenie z usługi";
+
+/* Class = "UIButton"; normalTitle = "PRZEZ SMS"; ObjectID = "HcC-Ur-MR6"; */
+"HcC-Ur-MR6.normalTitle" = "PRZEZ SMS";
+
+/* Class = "UIButton"; normalTitle = "ZALOGUJ SIĘ"; ObjectID = "HhX-RH-u9j"; */
+"HhX-RH-u9j.normalTitle" = "ZALOGUJ SIĘ";
+
+/* Class = "UITextField"; placeholder = "Nr mieszkania"; ObjectID = "I02-wM-N7a"; */
+"I02-wM-N7a.placeholder" = "Nr mieszkania";
+
+/* Class = "UILabel"; text = "Proszę wpisać hasło dostępu do aplikacji"; ObjectID = "I0U-2G-imC"; */
+"I0U-2G-imC.text" = "Proszę wpisać hasło dostępu do aplikacji";
+
+/* Class = "UILabel"; text = "Zleceniodawca:"; ObjectID = "I1b-Ru-PgK"; */
+"I1b-Ru-PgK.text" = "Zleceniodawca:";
+
+/* Class = "UIButton"; normalTitle = "Wybierz obszar działalności"; ObjectID = "I71-JU-4eC"; */
+"I71-JU-4eC.normalTitle" = "Wybierz obszar działalności";
+
+/* Class = "UILabel"; text = "adres"; ObjectID = "IDT-fJ-IBD"; */
+"IDT-fJ-IBD.text" = "adres";
+
+/* Class = "UILabel"; text = "Adres usługi"; ObjectID = "ILx-8f-hUS"; */
+"ILx-8f-hUS.text" = "Adres usługi";
+
+/* Class = "UIButton"; normalTitle = "Zrób zdjęcie"; ObjectID = "IRC-hQ-Wqb"; */
+"IRC-hQ-Wqb.normalTitle" = "Zrób zdjęcie";
+
+/* Class = "UIButton"; normalTitle = "Zresetuj hasło"; ObjectID = "IUm-uE-lTp"; */
+"IUm-uE-lTp.normalTitle" = "Zresetuj hasło";
+
+/* Class = "UILabel"; text = "Note"; ObjectID = "IXv-Mv-v7R"; */
+"IXv-Mv-v7R.text" = "Note";
+
+/* Class = "UILabel"; text = "Grupa usług: "; ObjectID = "J8D-gW-R4L"; */
+"J8D-gW-R4L.text" = "Grupa usług: ";
+
+/* Class = "UILabel"; text = "Skype"; ObjectID = "Jyu-dH-Ryg"; */
+"Jyu-dH-Ryg.text" = "Skype";
+
+/* Class = "UILabel"; text = "Zapisz spotkanie"; ObjectID = "K2v-fq-rl4"; */
+"K2v-fq-rl4.text" = "Zapisz spotkanie";
+
+/* Class = "UILabel"; text = "Nazwisko"; ObjectID = "KBR-0J-U8h"; */
+"KBR-0J-U8h.text" = "Nazwisko";
+
+/* Class = "UILabel"; text = "Nr karty"; ObjectID = "KEb-ZP-NyI"; */
+"KEb-ZP-NyI.text" = "Nr karty";
+
+/* Class = "UILabel"; text = "Kod pocztowy"; ObjectID = "Kct-fj-XU8"; */
+"Kct-fj-XU8.text" = "Kod pocztowy";
+
+/* Class = "UITextField"; placeholder = "Nr lokalu"; ObjectID = "Kfl-JV-gCH"; */
+"Kfl-JV-gCH.placeholder" = "Nr lokalu";
+
+/* Class = "UIButton"; normalTitle = "SZCZEGÓŁY"; ObjectID = "KvV-QP-xbQ"; */
+"KvV-QP-xbQ.normalTitle" = "SZCZEGÓŁY";
+
+/* Class = "UITextField"; placeholder = "Imię"; ObjectID = "L6w-Xq-cuf"; */
+"L6w-Xq-cuf.placeholder" = "Imię";
+
+/* Class = "UINavigationItem"; title = "Wspólnota"; ObjectID = "LCR-tE-3xb"; */
+"LCR-tE-3xb.title" = "Wspólnota";
+
+/* Class = "UITextField"; placeholder = "Nazwisko"; ObjectID = "LCW-xo-xRe"; */
+"LCW-xo-xRe.placeholder" = "Nazwisko";
+
+/* Class = "UILabel"; text = "nazwa uslugi"; ObjectID = "LQd-yo-FjD"; */
+"LQd-yo-FjD.text" = "nazwa uslugi";
+
+/* Class = "UITextField"; placeholder = "E-mail"; ObjectID = "LZb-aN-JAs"; */
+"LZb-aN-JAs.placeholder" = "E-mail";
+
+/* Class = "UILabel"; text = "Nazwa usługi"; ObjectID = "Lsh-hU-sTI"; */
+"Lsh-hU-sTI.text" = "Nazwa usługi";
+
+/* Class = "UILabel"; text = "Data"; ObjectID = "Lvx-EM-WTH"; */
+"Lvx-EM-WTH.text" = "Data";
+
+/* Class = "UITextField"; placeholder = "Kod pocztowy"; ObjectID = "M2U-pl-KFX"; */
+"M2U-pl-KFX.placeholder" = "Kod pocztowy";
+
+/* Class = "UIButton"; normalTitle = "SZCZEGÓŁY"; ObjectID = "MF6-iA-XQX"; */
+"MF6-iA-XQX.normalTitle" = "SZCZEGÓŁY";
+
+/* Class = "UITextField"; placeholder = "Nazwa firmy"; ObjectID = "MI2-nM-QhL"; */
+"MI2-nM-QhL.placeholder" = "Nazwa firmy";
+
+/* Class = "UIButton"; normalTitle = "ZADZWOŃ DO ZAMAWIAJĄCEGO"; ObjectID = "MPu-ca-lQO"; */
+"MPu-ca-lQO.normalTitle" = "ZADZWOŃ DO ZAMAWIAJĄCEGO";
+
+/* Class = "UILabel"; text = "Pobieranie..."; ObjectID = "MT8-p5-zHi"; */
+"MT8-p5-zHi.text" = "Pobieranie...";
+
+/* Class = "UISegmentedControl"; McD-zP-svc.segmentTitles[0] = "OCZEKUJĄCE"; ObjectID = "McD-zP-svc"; Note = "Oczekujące"; */
+"McD-zP-svc.segmentTitles[0]" = "OCZEKUJĄCE";
+
+/* Class = "UISegmentedControl"; McD-zP-svc.segmentTitles[1] = "WYKONYWANE"; ObjectID = "McD-zP-svc"; Note = "Oczekujące"; */
+"McD-zP-svc.segmentTitles[1]" = "WYKONYWANE";
+
+/* Class = "UISegmentedControl"; McD-zP-svc.segmentTitles[2] = "ZAKOŃCZONE"; ObjectID = "McD-zP-svc"; Note = "Oczekujące"; */
+"McD-zP-svc.segmentTitles[2]" = "ZAKOŃCZONE";
+
+/* Class = "UINavigationItem"; title = "Giełda usług"; ObjectID = "N9n-An-NVU"; */
+"N9n-An-NVU.title" = "Giełda usług";
+
+/* Class = "UILabel"; text = "Data i czas"; ObjectID = "NIk-WT-Yry"; */
+"NIk-WT-Yry.text" = "Data i czas";
+
+/* Class = "UILabel"; text = "Wykonawca"; ObjectID = "NcN-gi-Y5r"; */
+"NcN-gi-Y5r.text" = "Wykonawca";
+
+/* Class = "UIButton"; normalTitle = "Rodzaj usługi"; ObjectID = "OH7-A6-7CV"; */
+"OH7-A6-7CV.normalTitle" = "Rodzaj usługi";
+
+/* Class = "UITabBarItem"; title = "ZAMÓWIENIA"; ObjectID = "OK0-bz-s2r"; */
+"OK0-bz-s2r.title" = "ZAMÓWIENIA";
+
+/* Class = "UITextField"; placeholder = "NIP"; ObjectID = "OcI-0T-5BY"; */
+"OcI-0T-5BY.placeholder" = "NIP";
+
+/* Class = "UILabel"; text = "Adres usługi:"; ObjectID = "OxK-zE-Yw1"; */
+"OxK-zE-Yw1.text" = "Adres usługi:";
+
+/* Class = "UILabel"; text = "Opis usterki"; ObjectID = "P5U-DO-Dxe"; */
+"P5U-DO-Dxe.text" = "Opis usterki";
+
+/* Class = "UILabel"; text = "Chcesz poinformować bezpłatnie swoich znajomych o aplikacji przy pomocy systemu?"; ObjectID = "PLA-NJ-Nz5"; */
+"PLA-NJ-Nz5.text" = "Chcesz poinformować bezpłatnie swoich znajomych o aplikacji przy pomocy systemu?";
+
+/* Class = "UIButton"; normalTitle = "ZAREJESTRUJ SIĘ"; ObjectID = "PZp-aB-RgZ"; */
+"PZp-aB-RgZ.normalTitle" = "ZAREJESTRUJ SIĘ";
+
+/* Class = "UISegmentedControl"; QBf-8q-bxr.segmentTitles[0] = "Zaakceptowane"; ObjectID = "QBf-8q-bxr"; */
+"QBf-8q-bxr.segmentTitles[0]" = "Zaakceptowane";
+
+/* Class = "UISegmentedControl"; QBf-8q-bxr.segmentTitles[1] = "Oczekujące"; ObjectID = "QBf-8q-bxr"; */
+"QBf-8q-bxr.segmentTitles[1]" = "Oczekujące";
+
+/* Class = "UISegmentedControl"; QBf-8q-bxr.segmentTitles[2] = "Zrealizowane"; ObjectID = "QBf-8q-bxr"; */
+"QBf-8q-bxr.segmentTitles[2]" = "Zrealizowane";
+
+/* Class = "UITextField"; placeholder = "Kod pocztowy"; ObjectID = "QCc-Yw-T5o"; */
+"QCc-Yw-T5o.placeholder" = "Kod pocztowy";
+
+/* Class = "UILabel"; text = "Kontakt"; ObjectID = "QST-4l-Luc"; */
+"QST-4l-Luc.text" = "Kontakt";
+
+/* Class = "UILabel"; text = "/"; ObjectID = "QYR-No-CZz"; */
+"QYR-No-CZz.text" = "/";
+
+/* Class = "UILabel"; text = "Inny adres..."; ObjectID = "QeE-lA-tnS"; */
+"QeE-lA-tnS.text" = "Inny adres...";
+
+/* Class = "UIButton"; normalTitle = "ZAPYTAJ PONOWNIE"; ObjectID = "Qs3-ZO-yfs"; */
+"Qs3-ZO-yfs.normalTitle" = "ZAPYTAJ PONOWNIE";
+
+/* Class = "UILabel"; text = "Status"; ObjectID = "RAo-pU-a85"; */
+"RAo-pU-a85.text" = "Status";
+
+/* Class = "UIButton"; normalTitle = "ZGŁOŚ"; ObjectID = "RNM-5O-aN7"; */
+"RNM-5O-aN7.normalTitle" = "ZGŁOŚ";
+
+/* Class = "UIButton"; normalTitle = "COFNIJ"; ObjectID = "RO2-GB-BOt"; */
+"RO2-GB-BOt.normalTitle" = "COFNIJ";
+
+/* Class = "UILabel"; text = "Data i czas"; ObjectID = "RYo-6k-Azy"; */
+"RYo-6k-Azy.text" = "Data i czas";
+
+/* Class = "UIButton"; normalTitle = "ANULUJ"; ObjectID = "Rrh-Fa-3gT"; */
+"Rrh-Fa-3gT.normalTitle" = "ANULUJ";
+
+/* Class = "UILabel"; text = "Label"; ObjectID = "Rwh-wf-bNX"; */
+"Rwh-wf-bNX.text" = "Label";
+
+/* Class = "UILabel"; text = "adres"; ObjectID = "SVB-Jp-Eh7"; */
+"SVB-Jp-Eh7.text" = "adres";
+
+/* Class = "UITextField"; placeholder = "Ulica"; ObjectID = "ShI-WP-Vgz"; */
+"ShI-WP-Vgz.placeholder" = "Ulica";
+
+/* Class = "UILabel"; text = "Nazwa"; ObjectID = "Sid-6T-3eQ"; */
+"Sid-6T-3eQ.text" = "Nazwa";
+
+/* Class = "UILabel"; text = "Szczegóły zlecenia"; ObjectID = "T6U-P6-wEp"; */
+"T6U-P6-wEp.text" = "Szczegóły zlecenia";
+
+/* Class = "UITextField"; placeholder = "Twoje hasło"; ObjectID = "TM6-5A-n1C"; */
+"TM6-5A-n1C.placeholder" = "Twoje hasło";
+
+/* Class = "UILabel"; text = "Data utworzenia:"; ObjectID = "TMk-Ip-zOn"; */
+"TMk-Ip-zOn.text" = "Data utworzenia:";
+
+/* Class = "UITextField"; placeholder = "MM"; ObjectID = "TRT-Jr-oUS"; */
+"TRT-Jr-oUS.placeholder" = "MM";
+
+/* Class = "UILabel"; text = "Kwota"; ObjectID = "TpD-rV-gGk"; */
+"TpD-rV-gGk.text" = "Kwota";
+
+/* Class = "UILabel"; text = "Adres usługi"; ObjectID = "Uvq-c1-Lof"; */
+"Uvq-c1-Lof.text" = "Adres usługi";
+
+/* Class = "UILabel"; text = "Adres usługi:"; ObjectID = "Vnq-Lh-vOt"; */
+"Vnq-Lh-vOt.text" = "Adres usługi:";
+
+/* Class = "UITextField"; placeholder = "Miasto"; ObjectID = "W2M-7t-fbc"; */
+"W2M-7t-fbc.placeholder" = "Miasto";
+
+/* Class = "UIButton"; normalTitle = "ZAPISZ"; ObjectID = "WVP-5O-yvF"; */
+"WVP-5O-yvF.normalTitle" = "ZAPISZ";
+
+/* Class = "UILabel"; text = "nazwa usługi"; ObjectID = "WcT-Wb-sGf"; */
+"WcT-Wb-sGf.text" = "nazwa usługi";
+
+/* Class = "UILabel"; text = "Data"; ObjectID = "Wd4-hF-vkf"; */
+"Wd4-hF-vkf.text" = "Data";
+
+/* Class = "UIButton"; normalTitle = "Wybierz typ konta"; ObjectID = "Wo3-ro-kVM"; */
+"Wo3-ro-kVM.normalTitle" = "Wybierz typ konta";
+
+/* Class = "UILabel"; text = "Wykonawca"; ObjectID = "Wow-cP-iGz"; */
+"Wow-cP-iGz.text" = "Wykonawca";
+
+/* Class = "UIButton"; normalTitle = "Wybierz zdjęcie"; ObjectID = "Wpc-KH-doE"; */
+"Wpc-KH-doE.normalTitle" = "Wybierz zdjęcie";
+
+/* Class = "UITextField"; placeholder = "Miasto"; ObjectID = "XTb-uO-x5V"; */
+"XTb-uO-x5V.placeholder" = "Miasto";
+
+/* Class = "UIButton"; normalTitle = "ZAPYTAJ WSZYSTKICH"; ObjectID = "XhP-GY-44e"; */
+"XhP-GY-44e.normalTitle" = "ZAPYTAJ WSZYSTKICH";
+
+/* Class = "UIButton"; normalTitle = "Anuluj"; ObjectID = "Xji-Rm-g1T"; */
+"Xji-Rm-g1T.normalTitle" = "Anuluj";
+
+/* Class = "UIButton"; normalTitle = "ZAPISZ W KALENDARZU"; ObjectID = "YB3-mA-XiC"; */
+"YB3-mA-XiC.normalTitle" = "ZAPISZ W KALENDARZU";
+
+/* Class = "UILabel"; text = "Usługa: "; ObjectID = "YDc-es-0S1"; */
+"YDc-es-0S1.text" = "Usługa: ";
+
+/* Class = "UILabel"; text = "Krok 6: Dane wykonawcy"; ObjectID = "YVE-lS-xzh"; */
+"YVE-lS-xzh.text" = "Krok 6: Dane wykonawcy";
+
+/* Class = "UILabel"; text = "Title"; ObjectID = "Yn1-hk-lL4"; */
+"Yn1-hk-lL4.text" = "Title";
+
+/* Class = "UILabel"; text = "Powtórz hasło"; ObjectID = "YnN-fP-R3p"; */
+"YnN-fP-R3p.text" = "Powtórz hasło";
+
+/* Class = "UITextField"; placeholder = "Nazwisko"; ObjectID = "Z2B-XM-q4Z"; */
+"Z2B-XM-q4Z.placeholder" = "Nazwisko";
+
+/* Class = "UILabel"; text = "Szczegóły zlecenia"; ObjectID = "ZN0-f7-299"; */
+"ZN0-f7-299.text" = "Szczegóły zlecenia";
+
+/* Class = "UILabel"; text = "Data i czas"; ObjectID = "ZQ1-Jb-8yI"; */
+"ZQ1-Jb-8yI.text" = "Data i czas";
+
+/* Class = "UIButton"; normalTitle = "Usuń"; ObjectID = "ZTo-LH-w9b"; */
+"ZTo-LH-w9b.normalTitle" = "Usuń";
+
+/* Class = "UILabel"; text = "Adres"; ObjectID = "ZgT-K2-8rB"; */
+"ZgT-K2-8rB.text" = "Adres";
+
+/* Class = "UILabel"; text = "Title"; ObjectID = "Zw4-Xd-pgt"; */
+"Zw4-Xd-pgt.text" = "Title";
+
+/* Class = "UILabel"; text = "Title"; ObjectID = "aHd-rt-rBc"; */
+"aHd-rt-rBc.text" = "Title";
+
+/* Class = "UILabel"; text = "nr"; ObjectID = "abl-Wr-KKM"; */
+"abl-Wr-KKM.text" = "nr";
+
+/* Class = "UILabel"; text = "Adress"; ObjectID = "aii-Cm-nuA"; */
+"aii-Cm-nuA.text" = "Adress";
+
+/* Class = "UINavigationItem"; title = "Informacje"; ObjectID = "apw-2G-jat"; */
+"apw-2G-jat.title" = "Informacje";
+
+/* Class = "UILabel"; text = "Do miejsca gdzie się znajduję"; ObjectID = "at3-iA-OhN"; */
+"at3-iA-OhN.text" = "Do miejsca gdzie się znajduję";
+
+/* Class = "UILabel"; text = "Data i czas"; ObjectID = "b0h-5l-kZ1"; */
+"b0h-5l-kZ1.text" = "Data i czas";
+
+/* Class = "UIButton"; normalTitle = "ZAPISZ"; ObjectID = "b0h-u3-ueF"; */
+"b0h-u3-ueF.normalTitle" = "ZAPISZ";
+
+/* Class = "UIButton"; normalTitle = "JAK NAJSZYBCIEJ"; ObjectID = "b1F-Qa-MuV"; */
+"b1F-Qa-MuV.normalTitle" = "JAK NAJSZYBCIEJ";
+
+/* Class = "UILabel"; text = "Opinia"; ObjectID = "b7F-A2-6uw"; */
+"b7F-A2-6uw.text" = "Opinia";
+
+/* Class = "UITabBarItem"; title = "PROFIL"; ObjectID = "b7T-a6-g20"; */
+"b7T-a6-g20.title" = "PROFIL";
+
+/* Class = "UILabel"; text = "Załączniki:"; ObjectID = "b9Q-X7-JqN"; */
+"b9Q-X7-JqN.text" = "Załączniki:";
+
+/* Class = "UILabel"; text = "Nowe hasło"; ObjectID = "bF0-XW-wv9"; */
+"bF0-XW-wv9.text" = "Nowe hasło";
+
+/* Class = "UILabel"; text = "Adres usługi"; ObjectID = "baE-sI-c9v"; */
+"baE-sI-c9v.text" = "Adres usługi";
+
+/* Class = "UIButton"; normalTitle = "SZCZEGÓŁY"; ObjectID = "bdj-3a-rio"; */
+"bdj-3a-rio.normalTitle" = "SZCZEGÓŁY";
+
+/* Class = "UILabel"; text = "E-mail"; ObjectID = "bhW-Kv-bPw"; */
+"bhW-Kv-bPw.text" = "E-mail";
+
+/* Class = "UILabel"; text = "Księgowy"; ObjectID = "bnq-3k-bya"; */
+"bnq-3k-bya.text" = "Księgowy";
+
+/* Class = "UIButton"; normalTitle = "Wybierz obszar działalności"; ObjectID = "cDl-ff-GMk"; */
+"cDl-ff-GMk.normalTitle" = "Wybierz obszar działalności";
+
+/* Class = "UISegmentedControl"; cOb-cf-CTf.segmentTitles[0] = "AWARIE"; ObjectID = "cOb-cf-CTf"; */
+"cOb-cf-CTf.segmentTitles[0]" = "AWARIE";
+
+/* Class = "UISegmentedControl"; cOb-cf-CTf.segmentTitles[1] = "OGŁOSZENIA"; ObjectID = "cOb-cf-CTf"; */
+"cOb-cf-CTf.segmentTitles[1]" = "OGŁOSZENIA";
+
+/* Class = "UITextField"; placeholder = "NIP - niewymagany"; ObjectID = "cRx-hl-1Bp"; */
+"cRx-hl-1Bp.placeholder" = "NIP - niewymagany";
+
+/* Class = "UILabel"; text = "Krok 4: Miejsce wykonywania usługi"; ObjectID = "dAJ-xs-oDK"; */
+"dAJ-xs-oDK.text" = "Krok 4: Miejsce wykonywania usługi";
+
+/* Class = "UITabBarItem"; title = "ZAPYTANIA"; ObjectID = "dQR-QQ-rBL"; */
+"dQR-QQ-rBL.title" = "ZAPYTANIA";
+
+/* Class = "UIButton"; normalTitle = "PRZEJDŹ DALEJ"; ObjectID = "dQx-C4-iV0"; */
+"dQx-C4-iV0.normalTitle" = "PRZEJDŹ DALEJ";
+
+/* Class = "UILabel"; text = "Klient"; ObjectID = "dUb-ew-VNR"; */
+"dUb-ew-VNR.text" = "Klient";
+
+/* Class = "UILabel"; text = "Adres"; ObjectID = "dVk-bu-O25"; */
+"dVk-bu-O25.text" = "Adres";
+
+/* Class = "UIButton"; normalTitle = "ZALOGUJ"; ObjectID = "dW3-50-lUF"; */
+"dW3-50-lUF.normalTitle" = "ZALOGUJ";
+
+/* Class = "UITextField"; placeholder = "Nazwa firmy"; ObjectID = "dc1-p3-fMI"; */
+"dc1-p3-fMI.placeholder" = "Nazwa firmy";
+
+/* Class = "UIButton"; normalTitle = "OCEŃ USŁUGODAWCĘ"; ObjectID = "dgE-sU-UCh"; */
+"dgE-sU-UCh.normalTitle" = "OCEŃ USŁUGODAWCĘ";
+
+/* Class = "UILabel"; text = "Adres usługi"; ObjectID = "dip-Ho-SVy"; */
+"dip-Ho-SVy.text" = "Adres usługi";
+
+/* Class = "UIButton"; normalTitle = "SZCZEGÓŁY"; ObjectID = "dlu-Qw-nD0"; */
+"dlu-Qw-nD0.normalTitle" = "SZCZEGÓŁY";
+
+/* Class = "UIButton"; normalTitle = "PRZEJDŹ DO MOICH ZAMÓWIEŃ"; ObjectID = "dwM-8E-G2r"; */
+"dwM-8E-G2r.normalTitle" = "PRZEJDŹ DO MOICH ZAMÓWIEŃ";
+
+/* Class = "UIButton"; normalTitle = "ZATWIERDŹ HASŁO"; ObjectID = "eAI-aQ-dA3"; */
+"eAI-aQ-dA3.normalTitle" = "ZATWIERDŹ HASŁO";
+
+/* Class = "UIButton"; normalTitle = "PRZEZ E-MAIL"; ObjectID = "eBZ-m1-bv9"; */
+"eBZ-m1-bv9.normalTitle" = "PRZEZ E-MAIL";
+
+/* Class = "UIButton"; normalTitle = "PRZEJDŹ DALEJ"; ObjectID = "eND-0x-rWU"; */
+"eND-0x-rWU.normalTitle" = "PRZEJDŹ DALEJ";
+
+/* Class = "UIButton"; normalTitle = "zapomniałem hasła"; ObjectID = "eOC-7M-5LY"; */
+"eOC-7M-5LY.normalTitle" = "zapomniałem hasła";
+
+/* Class = "UITextField"; placeholder = "Data od:"; ObjectID = "eTt-Wz-Fi1"; */
+"eTt-Wz-Fi1.placeholder" = "Data od:";
+
+/* Class = "UILabel"; text = "Nr karty"; ObjectID = "fRx-8K-UfL"; */
+"fRx-8K-UfL.text" = "Nr karty";
+
+/* Class = "UITextField"; placeholder = "powtórz hasło"; ObjectID = "fbu-Vj-3vm"; */
+"fbu-Vj-3vm.placeholder" = "powtórz hasło";
+
+/* Class = "UILabel"; text = "Data i czas"; ObjectID = "gMv-tl-wEG"; */
+"gMv-tl-wEG.text" = "Data i czas";
+
+/* Class = "UITextField"; placeholder = "Miasto"; ObjectID = "gTk-bU-wgj"; */
+"gTk-bU-wgj.placeholder" = "Miasto";
+
+/* Class = "UITextField"; placeholder = "Nr lokalu"; ObjectID = "gW8-pf-zhZ"; */
+"gW8-pf-zhZ.placeholder" = "Nr lokalu";
+
+/* Class = "UILabel"; text = "Numer"; ObjectID = "ggT-oi-dp5"; */
+"ggT-oi-dp5.text" = "Numer";
+
+/* Class = "UILabel"; text = "Krok 1: Dane konta"; ObjectID = "gri-HT-36T"; */
+"gri-HT-36T.text" = "Krok 1: Dane konta";
+
+/* Class = "UILabel"; text = "Data wygaśnięcia"; ObjectID = "gx2-Oa-UX0"; */
+"gx2-Oa-UX0.text" = "Data wygaśnięcia";
+
+/* Class = "UILabel"; text = "Saldo"; ObjectID = "hC1-ul-gYH"; */
+"hC1-ul-gYH.text" = "Saldo";
+
+/* Class = "UITextField"; placeholder = "Nr telefonu"; ObjectID = "hD9-0Q-8ok"; */
+"hD9-0Q-8ok.placeholder" = "Nr telefonu";
+
+/* Class = "UILabel"; text = "Imię"; ObjectID = "hJL-hh-HHn"; */
+"hJL-hh-HHn.text" = "Imię";
+
+/* Class = "UIButton"; normalTitle = "DALEJ"; ObjectID = "hTh-AC-Rke"; */
+"hTh-AC-Rke.normalTitle" = "DALEJ";
+
+/* Class = "UISegmentedControl"; i5c-Hi-uim.segmentTitles[0] = "WSPÓLNOTA"; ObjectID = "i5c-Hi-uim"; */
+"i5c-Hi-uim.segmentTitles[0]" = "WSPÓLNOTA";
+
+/* Class = "UISegmentedControl"; i5c-Hi-uim.segmentTitles[1] = "ZARZĄD"; ObjectID = "i5c-Hi-uim"; */
+"i5c-Hi-uim.segmentTitles[1]" = "ZARZĄD";
+
+/* Class = "UILabel"; text = "Nazwa"; ObjectID = "i7C-7o-p6m"; */
+"i7C-7o-p6m.text" = "Nazwa";
+
+/* Class = "UILabel"; text = "Krok 3: Załącz zdjęcia (opcjonalnie) "; ObjectID = "ibE-KJ-VN4"; */
+"ibE-KJ-VN4.text" = "Krok 3: Załącz zdjęcia (opcjonalnie) ";
+
+/* Class = "UILabel"; text = "Załączniki:"; ObjectID = "idl-CK-e0E"; */
+"idl-CK-e0E.text" = "Załączniki:";
+
+/* Class = "UITextField"; placeholder = "Ulica"; ObjectID = "iof-i5-Zsn"; */
+"iof-i5-Zsn.placeholder" = "Ulica";
+
+/* Class = "UITextField"; placeholder = "Nr mieszkania"; ObjectID = "iqS-MB-QcW"; */
+"iqS-MB-QcW.placeholder" = "Nr mieszkania";
+
+/* Class = "UIButton"; normalTitle = "Wybierz państwo"; ObjectID = "j5W-vu-Adn"; */
+"j5W-vu-Adn.normalTitle" = "Wybierz państwo";
+
+/* Class = "UILabel"; text = "Przypomnienie"; ObjectID = "j7b-Ic-EgS"; */
+"j7b-Ic-EgS.text" = "Przypomnienie";
+
+/* Class = "UILabel"; text = "Opis usterki"; ObjectID = "jHb-ph-QRz"; */
+"jHb-ph-QRz.text" = "Opis usterki";
+
+/* Class = "UIButton"; normalTitle = "ZAPISZ"; ObjectID = "jhz-jz-8H0"; */
+"jhz-jz-8H0.normalTitle" = "ZAPISZ";
+
+/* Class = "UILabel"; text = "Data i dystans"; ObjectID = "jsx-Xs-axD"; */
+"jsx-Xs-axD.text" = "Data i dystans";
+
+/* Class = "UILabel"; text = "Wpisz e-mail, na który zostanie wysłany link do zmiany hasła"; ObjectID = "k1Y-8c-jZJ"; */
+"k1Y-8c-jZJ.text" = "Wpisz e-mail, na który zostanie wysłany link do zmiany hasła";
+
+/* Class = "UIButton"; normalTitle = "ZŁÓŻ KOLEJNE ZLECENIE"; ObjectID = "k3X-QB-gK7"; */
+"k3X-QB-gK7.normalTitle" = "ZŁÓŻ KOLEJNE ZLECENIE";
+
+/* Class = "UILabel"; text = "Label"; ObjectID = "kSQ-VZ-PBB"; */
+"kSQ-VZ-PBB.text" = "Label";
+
+/* Class = "UIButton"; normalTitle = "ZAMKNIJ"; ObjectID = "kYu-RO-aHU"; */
+"kYu-RO-aHU.normalTitle" = "ZAMKNIJ";
+
+/* Class = "UILabel"; text = "Tytuł"; ObjectID = "kaw-a2-Yqi"; */
+"kaw-a2-Yqi.text" = "Tytuł";
+
+/* Class = "UILabel"; text = "Adres zamieszkania"; ObjectID = "l1b-72-XBj"; */
+"l1b-72-XBj.text" = "Adres zamieszkania";
+
+/* Class = "UILabel"; text = "From"; ObjectID = "l9l-bA-NuN"; */
+"l9l-bA-NuN.text" = "From";
+
+/* Class = "UISegmentedControl"; lEf-uo-wge.segmentTitles[0] = "WIADOMOŚCI EMAIL"; ObjectID = "lEf-uo-wge"; */
+"lEf-uo-wge.segmentTitles[0]" = "WIADOMOŚCI EMAIL";
+
+/* Class = "UIButton"; normalTitle = "PRZEJDŹ DALEJ"; ObjectID = "lEv-25-NYy"; */
+"lEv-25-NYy.normalTitle" = "PRZEJDŹ DALEJ";
+
+/* Class = "UITextField"; placeholder = "Ulica"; ObjectID = "m0I-96-DL6"; */
+"m0I-96-DL6.placeholder" = "Ulica";
+
+/* Class = "UITextField"; placeholder = "Kod pocztowy"; ObjectID = "mWj-47-TbF"; */
+"mWj-47-TbF.placeholder" = "Kod pocztowy";
+
+/* Class = "UITextField"; placeholder = "Kod pocztowy"; ObjectID = "mnh-sI-N9A"; */
+"mnh-sI-N9A.placeholder" = "Kod pocztowy";
+
+/* Class = "UITextField"; placeholder = "Data od:"; ObjectID = "nCz-rc-5Xl"; */
+"nCz-rc-5Xl.placeholder" = "Data od:";
+
+/* Class = "UITextField"; placeholder = "Data do:"; ObjectID = "nRI-nJ-0op"; */
+"nRI-nJ-0op.placeholder" = "Data do:";
+
+/* Class = "UILabel"; text = "email"; ObjectID = "nSr-qy-i2u"; */
+"nSr-qy-i2u.text" = "email";
+
+/* Class = "UILabel"; text = "Kategoria"; ObjectID = "o76-Mh-bF5"; */
+"o76-Mh-bF5.text" = "Kategoria";
+
+/* Class = "UILabel"; text = "Załączniki:"; ObjectID = "o9t-pn-Mpc"; */
+"o9t-pn-Mpc.text" = "Załączniki:";
+
+/* Class = "UITextField"; placeholder = "Adres e-mail"; ObjectID = "oN0-7w-ZDb"; */
+"oN0-7w-ZDb.placeholder" = "Adres e-mail";
+
+/* Class = "UIButton"; normalTitle = "SZCZEGÓŁY"; ObjectID = "oUO-CJ-3nF"; */
+"oUO-CJ-3nF.normalTitle" = "SZCZEGÓŁY";
+
+/* Class = "UIButton"; normalTitle = "regulamin"; ObjectID = "oXO-Jo-8ce"; */
+"oXO-Jo-8ce.normalTitle" = "regulamin";
+
+/* Class = "UILabel"; text = "Treść"; ObjectID = "ojE-15-VYY"; */
+"ojE-15-VYY.text" = "Treść";
+
+/* Class = "UILabel"; text = "Wykonawca:"; ObjectID = "orq-t5-ZLl"; */
+"orq-t5-ZLl.text" = "Wykonawca:";
+
+/* Class = "UITextField"; placeholder = "hasło"; ObjectID = "ozp-Hu-4Py"; */
+"ozp-Hu-4Py.placeholder" = "hasło";
+
+/* Class = "UILabel"; text = "Usługa:"; ObjectID = "p2t-j5-U2H"; */
+"p2t-j5-U2H.text" = "Usługa:";
+
+/* Class = "UITabBarItem"; title = "MÓJ PROFIL"; ObjectID = "p7m-Il-CGf"; */
+"p7m-Il-CGf.title" = "MÓJ PROFIL";
+
+/* Class = "UILabel"; text = "nazwa"; ObjectID = "pCf-Dw-deL"; */
+"pCf-Dw-deL.text" = "nazwa";
+
+/* Class = "UITextField"; placeholder = "Adres E-mail"; ObjectID = "q6x-mW-vuD"; */
+"q6x-mW-vuD.placeholder" = "Adres E-mail";
+
+/* Class = "UIButton"; normalTitle = "  ZAPYTAJ\nPONOWNIE"; ObjectID = "qH9-Qs-kT9"; */
+"qH9-Qs-kT9.normalTitle" = "  ZAPYTAJ\nPONOWNIE";
+
+/* Class = "UILabel"; text = "Label"; ObjectID = "qo3-cQ-Uqn"; */
+"qo3-cQ-Uqn.text" = "Label";
+
+/* Class = "UILabel"; text = "Data wystawienia"; ObjectID = "rDe-e1-iGW"; */
+"rDe-e1-iGW.text" = "Data wystawienia";
+
+/* Class = "UILabel"; text = "Label"; ObjectID = "rQM-BN-9PA"; */
+"rQM-BN-9PA.text" = "Label";
+
+/* Class = "UILabel"; text = "Opis usterki"; ObjectID = "rjA-7B-teE"; */
+"rjA-7B-teE.text" = "Opis usterki";
+
+/* Class = "UILabel"; text = "Wpisz hasło"; ObjectID = "rjE-7M-blB"; */
+"rjE-7M-blB.text" = "Wpisz hasło";
+
+/* Class = "UILabel"; text = "Kwota"; ObjectID = "rjh-5B-1xt"; */
+"rjh-5B-1xt.text" = "Kwota";
+
+/* Class = "UITextField"; placeholder = "Imię"; ObjectID = "rzn-Hf-ych"; */
+"rzn-Hf-ych.placeholder" = "Imię";
+
+/* Class = "UILabel"; text = "Na ten nr zostanie wysłany SMS, który będzie aktywował Twoje konto."; ObjectID = "sYk-PD-Lhl"; */
+"sYk-PD-Lhl.text" = "Na ten nr zostanie wysłany SMS, który będzie aktywował Twoje konto.";
+
+/* Class = "UITabBarItem"; title = "ZAPYTANIA"; ObjectID = "soW-o2-f8h"; */
+"soW-o2-f8h.title" = "ZAPYTANIA";
+
+/* Class = "UILabel"; text = "Opis szczegóły usługi"; ObjectID = "tJS-UN-TEo"; */
+"tJS-UN-TEo.text" = "Opis szczegóły usługi";
+
+/* Class = "UISegmentedControl"; tjp-ax-Gen.segmentTitles[0] = "SALDO"; ObjectID = "tjp-ax-Gen"; */
+"tjp-ax-Gen.segmentTitles[0]" = "SALDO";
+
+/* Class = "UISegmentedControl"; tjp-ax-Gen.segmentTitles[1] = "WPŁATY"; ObjectID = "tjp-ax-Gen"; */
+"tjp-ax-Gen.segmentTitles[1]" = "WPŁATY";
+
+/* Class = "UITabBarItem"; title = "Profil"; ObjectID = "tob-Ma-OAg"; */
+"tob-Ma-OAg.title" = "Profil";
+
+/* Class = "UIButton"; normalTitle = "ZATWIERDŹ"; ObjectID = "tr4-fD-kBQ"; */
+"tr4-fD-kBQ.normalTitle" = "ZATWIERDŹ";
+
+/* Class = "UINavigationItem"; title = "Finanse"; ObjectID = "uWv-pR-GU1"; */
+"uWv-pR-GU1.title" = "Finanse";
+
+/* Class = "UILabel"; text = "Telefon"; ObjectID = "uba-AQ-zkB"; */
+"uba-AQ-zkB.text" = "Telefon";
+
+/* Class = "UITextField"; placeholder = "Adres E-mail"; ObjectID = "uec-ie-OIG"; */
+"uec-ie-OIG.placeholder" = "Adres E-mail";
+
+/* Class = "UIButton"; normalTitle = "ZGŁOŚ AWARIĘ"; ObjectID = "ugC-4T-nQ5"; */
+"ugC-4T-nQ5.normalTitle" = "ZGŁOŚ AWARIĘ";
+
+/* Class = "UILabel"; text = "Załączniki:"; ObjectID = "ujm-1q-00u"; */
+"ujm-1q-00u.text" = "Załączniki:";
+
+/* Class = "UILabel"; text = "Krok 3: Aktywacja konta"; ObjectID = "uz8-JA-Gbp"; */
+"uz8-JA-Gbp.text" = "Krok 3: Aktywacja konta";
+
+/* Class = "UITextField"; placeholder = "Kod aktywujący"; ObjectID = "vbV-C7-vl9"; */
+"vbV-C7-vl9.placeholder" = "Kod aktywujący";
+
+/* Class = "UILabel"; text = "Wystawiona:"; ObjectID = "viD-kS-U2D"; */
+"viD-kS-U2D.text" = "Wystawiona:";
+
+/* Class = "UILabel"; text = "W celu lepszego opisania problemu załącz zdjęcia dotyczące zlecenia (max. 3)"; ObjectID = "vws-LX-lYt"; */
+"vws-LX-lYt.text" = "W celu lepszego opisania problemu załącz zdjęcia dotyczące zlecenia (max. 3)";
+
+/* Class = "UILabel"; text = "Priorytet"; ObjectID = "wch-Rk-RoS"; */
+"wch-Rk-RoS.text" = "Priorytet";
+
+/* Class = "UITextField"; placeholder = "Twój login"; ObjectID = "wcv-Y6-ZfI"; */
+"wcv-Y6-ZfI.placeholder" = "Twój login";
+
+/* Class = "UILabel"; text = "telefon"; ObjectID = "wg9-jO-DED"; */
+"wg9-jO-DED.text" = "telefon";
+
+/* Class = "UILabel"; text = "Termin płatności: "; ObjectID = "xAk-Ls-BTE"; */
+"xAk-Ls-BTE.text" = "Termin płatności: ";
+
+/* Class = "UITabBarItem"; title = "MOJE ZAMÓWIENIA"; ObjectID = "xOw-SX-Yhe"; */
+"xOw-SX-Yhe.title" = "MOJE ZAMÓWIENIA";
+
+/* Class = "UILabel"; text = "Data i czas"; ObjectID = "xtz-96-3Yi"; */
+"xtz-96-3Yi.text" = "Data i czas";
+
+/* Class = "UITextField"; placeholder = "Ulica"; ObjectID = "y5O-xB-kcg"; */
+"y5O-xB-kcg.placeholder" = "Ulica";
+
+/* Class = "UITextField"; placeholder = "Numer"; ObjectID = "yAU-s7-X6k"; */
+"yAU-s7-X6k.placeholder" = "Numer";
+
+/* Class = "UILabel"; text = "Usługa:"; ObjectID = "yB1-KA-3I2"; */
+"yB1-KA-3I2.text" = "Usługa:";
+
+/* Class = "UIButton"; normalTitle = "Wybierz typ konta"; ObjectID = "yDM-bU-z91"; */
+"yDM-bU-z91.normalTitle" = "Wybierz typ konta";
+
+/* Class = "UILabel"; text = "Dane zlecenia"; ObjectID = "yco-xw-oZg"; */
+"yco-xw-oZg.text" = "Dane zlecenia";
+
+/* Class = "UILabel"; text = "nr"; ObjectID = "z6I-qJ-nEp"; */
+"z6I-qJ-nEp.text" = "nr";
+
+/* Class = "UINavigationItem"; title = "Giełda usług"; ObjectID = "zM6-Qg-EhR"; */
+"zM6-Qg-EhR.title" = "Giełda usług";
+
+/* Class = "UILabel"; text = "Wykonawca:"; ObjectID = "zhl-3O-fVr"; */
+"zhl-3O-fVr.text" = "Wykonawca:";
+
+/* Class = "UINavigationItem"; title = "Giełda usług"; ObjectID = "ztP-V7-aHw"; */
+"ztP-V7-aHw.title" = "Giełda usług";
+
+/* Class = "UILabel"; text = "Opis usterki"; ObjectID = "zuE-CL-9CK"; */
+"zuE-CL-9CK.text" = "Opis usterki";
+
+/* Class = "UILabel"; text = "Data utworzenia:"; ObjectID = "zuE-fJ-RPD"; */
+"zuE-fJ-RPD.text" = "Data utworzenia:";
+
+/* Class = "UILabel"; text = "Załączniki"; ObjectID = "zv9-7w-0uv"; */
+"zv9-7w-0uv.text" = "Załączniki";

@@ -1,0 +1,10 @@
+"CFBundleDisplayName" = "ServiceApp";
+"CFBundleName" = "ServiceApp";
+"NSCalendarsUsageDescription" = "ServiceAppは承認された訪問予定とリマインダーを保存するためにカレンダーを使用します。";
+"NSCameraUsageDescription" = "ServiceAppは依頼やプロフィールに写真を添付するためにカメラを使用します。";
+"NSContactsUsageDescription" = "ServiceAppは友人をアプリに招待する際に連絡先を使用します。";
+"NSLocationWhenInUseUsageDescription" = "ServiceAppは近くの業者の表示、対応エリアの設定、依頼先へのナビゲーションに位置情報を使用します。";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "ServiceAppは承認された訪問日当日のみ、到着（200m以内）を顧客に通知するためにバックグラウンド位置情報を使用します。";
+"NSLocationAlwaysUsageDescription" = "ServiceAppは承認された訪問日当日のみ到着通知のためにバックグラウンド位置情報を使用します。";
+"NSPhotoLibraryUsageDescription" = "ServiceAppは依頼やプロフィールに写真を添付するために写真ライブラリを使用します。";
+"NSRemindersUsageDescription" = "ServiceAppは今後の訪問予定を通知するためにリマインダーを使用します。";

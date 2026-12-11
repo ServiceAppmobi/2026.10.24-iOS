@@ -1,0 +1,39 @@
+//
+//  AcceptedServiceRequest.swift
+//  iZarzadca
+//
+
+import Foundation
+import SwiftyJSON
+
+class AcceptedServiceRequest {
+    let distanceToCustomer: String
+    let street: String
+    let postalCode: String
+    let city: String
+    let lat: Double
+    let lng: Double
+    let id: String
+    let serviceName: String
+    var startDateTime: Date? = nil
+    var endDateTime: Date? = nil
+
+    init(_ json: JSON) {
+        self.distanceToCustomer = json["distanceToCustomer"].stringValue
+        self.street = json["street"].stringValue
+        self.postalCode = json["postalCode"].stringValue
+        self.city = json["city"].stringValue
+        self.serviceName = json["serviceName"].stringValue
+        self.lat = AndroidMapHelper.parseCoordinate(json, keys: ["lat", "latitude", "Lat", "Latitude"])
+        self.lng = AndroidMapHelper.parseCoordinate(json, keys: ["lng", "longitude", "Lng", "Longitude"])
+        self.id = json["id"].stringValue
+
+        let startRaw = json["startDateTime"].stringValue
+        self.startDateTime = Helper.dateFormat(Constants.DefaultDateTimeFormat).date(from: startRaw)
+            ?? Helper.dateFormat(Constants.DefaultDateTimeFormat2).date(from: startRaw)
+
+        let endRaw = json["endDateTime"].stringValue
+        self.endDateTime = Helper.dateFormat(Constants.DefaultDateTimeFormat).date(from: endRaw)
+            ?? Helper.dateFormat(Constants.DefaultDateTimeFormat2).date(from: endRaw)
+    }
+}

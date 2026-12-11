@@ -1,0 +1,10 @@
+"CFBundleDisplayName" = "ServiceApp";
+"CFBundleName" = "ServiceApp";
+"NSCalendarsUsageDescription" = "ServiceApp использует календарь для сохранения принятых визитов и напоминаний.";
+"NSCameraUsageDescription" = "ServiceApp использует камеру, чтобы вы могли прикреплять фото к заявкам и профилю.";
+"NSContactsUsageDescription" = "ServiceApp использует контакты только тогда, когда вы приглашаете друзей.";
+"NSLocationWhenInUseUsageDescription" = "ServiceApp использует геолокацию для поиска исполнителей рядом, настройки зоны работы и навигации к заказам.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "ServiceApp использует фоновую геолокацию только в день принятого визита для уведомления клиента о прибытии (200 м).";
+"NSLocationAlwaysUsageDescription" = "ServiceApp использует фоновую геолокацию только в день принятого визита для уведомлений о прибытии.";
+"NSPhotoLibraryUsageDescription" = "ServiceApp использует фотогалерею для прикрепления фото к заявкам и профилю.";
+"NSRemindersUsageDescription" = "ServiceApp использует напоминания для оповещений о предстоящих визитах.";

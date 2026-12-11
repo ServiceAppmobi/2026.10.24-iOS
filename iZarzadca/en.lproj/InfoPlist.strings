@@ -1,0 +1,10 @@
+"CFBundleDisplayName" = "ServiceApp";
+"CFBundleName" = "ServiceApp";
+"NSCalendarsUsageDescription" = "ServiceApp uses calendar access to save accepted service appointments and reminders.";
+"NSCameraUsageDescription" = "ServiceApp uses the camera so you can attach photos to service requests and your profile.";
+"NSContactsUsageDescription" = "ServiceApp uses contacts access when you choose to invite friends to the app.";
+"NSLocationWhenInUseUsageDescription" = "ServiceApp uses your location to show nearby service providers, configure your service area, and navigate to accepted orders.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "ServiceApp uses background location only on the day of an accepted service visit to notify the customer when you are approaching and confirm arrival within 200 m.";
+"NSLocationAlwaysUsageDescription" = "ServiceApp uses background location only on the day of an accepted service visit to notify the customer of your arrival.";
+"NSPhotoLibraryUsageDescription" = "ServiceApp uses photo library access so you can attach photos to service requests and your profile.";
+"NSRemindersUsageDescription" = "ServiceApp uses reminders access to schedule alerts for upcoming service appointments.";

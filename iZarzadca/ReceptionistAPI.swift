@@ -1,0 +1,614 @@
+import Foundation
+import UIKit
+import StripePaymentSheet
+
+/// Client for the ServiceApp AI Receptionist backend (`/api/*`).
+/// Identifies the tenant by its per-tenant API key (header `x-api-key`).
+final class ReceptionistAPI {
+
+    static let shared = ReceptionistAPI()
+
+    struct Config: Codable {
+        var tenantId: String
+        var apiKey: String
+        var baseURL: URL
+
+        private static let tenantKey = "serviceapp_receptionist_tenant_id"
+        private static let apiKeyKey = "serviceapp_receptionist_api_key"
+        private static let baseURLKey = "serviceapp_receptionist_base_url"
+
+        static func load() -> Config? {
+            let d = UserDefaults.standard
+            guard let id = d.string(forKey: tenantKey),
+                  let key = d.string(forKey: apiKeyKey) else { return nil }
+            let base = d.string(forKey: baseURLKey).flatMap(URL.init(string:))
+                ?? URL(string: "https://api-receptionist.serviceapp.mobi")!
+            return Config(tenantId: id, apiKey: key, baseURL: base)
+        }
+
+        func save() {
+            let d = UserDefaults.standard
+            d.set(tenantId, forKey: Config.tenantKey)
+            d.set(apiKey, forKey: Config.apiKeyKey)
+            d.set(baseURL.absoluteString, forKey: Config.baseURLKey)
+        }
+    }
+
+    struct ReceptionistConfig: Codable {
+        var businessName: String
+        var receptionistName: String
+        var greetingStyle: String      // "company" | "personal"
+        var greetingText: String?
+        var ownerName: String?
+        var servicesText: String?
+        var pricingText: String?
+        var hoursText: String?
+        var factsText: String?
+        var transferNumber: String?
+        var bookingEnabled: Bool
+        var voiceName: String?
+        var voiceLanguage: String?
+        var speakingStyle: String?
+        var mode: String?
+        var ringDelaySeconds: Int?
+        var visitDurationMinutes: Int?
+        var acceptedLanguages: String?
+        var smsConfirmation: Bool?
+        var whatsappSummaries: Bool?
+        var pushNotifications: Bool?
+
+        enum CodingKeys: String, CodingKey {
+            case businessName = "business_name"
+            case receptionistName = "receptionist_name"
+            case greetingStyle = "greeting_style"
+            case greetingText = "greeting_text"
+            case ownerName = "owner_name"
+            case servicesText = "services_text"
+            case pricingText = "pricing_text"
+            case hoursText = "hours_text"
+            case factsText = "facts_text"
+            case transferNumber = "transfer_number"
+            case bookingEnabled = "booking_enabled"
+            case voiceName = "voice_name"
+            case voiceLanguage = "voice_language"
+            case speakingStyle = "speaking_style"
+            case mode
+            case ringDelaySeconds = "ring_delay_seconds"
+            case visitDurationMinutes = "visit_duration_minutes"
+            case acceptedLanguages = "accepted_languages"
+            case smsConfirmation = "sms_confirmation"
+            case whatsappSummaries = "whatsapp_summaries"
+            case pushNotifications = "push_notifications"
+        }
+    }
+
+    struct VoiceOption: Codable {
+        var id: String
+        var name: String
+        var gender: String
+        var style: String
+        var languages: [String]
+    }
+
+    struct LiveTokenResponse: Codable {
+        var token: String
+        var model: String
+        var voiceName: String
+        var voiceLanguage: String
+        var webSocketUrl: String
+        var systemInstruction: String
+        var expiresAt: String
+
+        enum CodingKeys: String, CodingKey {
+            case token, model
+            case voiceName = "voice_name"
+            case voiceLanguage = "voice_language"
+            case webSocketUrl = "websocket_url"
+            case systemInstruction = "system_instruction"
+            case expiresAt = "expires_at"
+        }
+    }
+
+    struct Booking: Codable {
+        var id: String
+        var callerName: String
+        var callerPhone: String
+        var callerEmail: String?
+        var startsAt: String
+        var mode: String
+        var status: String
+        var notes: String?
+
+        var startsAtDate: Date {
+            ISO8601DateFormatter().date(from: startsAt) ?? Date()
+        }
+
+        enum CodingKeys: String, CodingKey {
+            case id, mode, status, notes
+            case callerName = "caller_name"
+            case callerPhone = "caller_phone"
+            case callerEmail = "caller_email"
+            case startsAt = "starts_at"
+        }
+    }
+
+    struct TranscriptLine: Codable {
+        var speaker: String?
+        var role: String?
+        var text: String
+    }
+
+    struct Call: Codable {
+        var id: String
+        var name: String
+        var service: String
+        var time: String
+        var dateLabel: String
+        var status: CallStatus
+        var phone: String?
+        var duration: String?
+        var summary: String?
+        var calendarNote: String?
+        var recordingUrl: String?
+        var transcript: [TranscriptLine]?
+
+        var startedAtDate: Date {
+            ISO8601DateFormatter().date(from: time) ?? Date()
+        }
+
+        enum CodingKeys: String, CodingKey {
+            case id, name, service, time, dateLabel, status, phone, duration, summary, transcript
+            case calendarNote
+            case calendarNoteSnake = "calendar_note"
+            case recordingUrl
+            case recordingUrlSnake = "recording_url"
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            id = try c.decode(String.self, forKey: .id)
+            name = try c.decode(String.self, forKey: .name)
+            service = try c.decode(String.self, forKey: .service)
+            time = try c.decode(String.self, forKey: .time)
+            dateLabel = try c.decode(String.self, forKey: .dateLabel)
+            status = try c.decode(CallStatus.self, forKey: .status)
+            phone = try c.decodeIfPresent(String.self, forKey: .phone)
+            duration = try c.decodeIfPresent(String.self, forKey: .duration)
+            summary = try c.decodeIfPresent(String.self, forKey: .summary)
+            calendarNote = try c.decodeIfPresent(String.self, forKey: .calendarNote)
+                ?? c.decodeIfPresent(String.self, forKey: .calendarNoteSnake)
+            recordingUrl = try c.decodeIfPresent(String.self, forKey: .recordingUrl)
+                ?? c.decodeIfPresent(String.self, forKey: .recordingUrlSnake)
+            transcript = try c.decodeIfPresent([TranscriptLine].self, forKey: .transcript)
+        }
+
+        func encode(to encoder: Encoder) throws {
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encode(id, forKey: .id)
+            try c.encode(name, forKey: .name)
+            try c.encode(service, forKey: .service)
+            try c.encode(time, forKey: .time)
+            try c.encode(dateLabel, forKey: .dateLabel)
+            try c.encode(status, forKey: .status)
+            try c.encodeIfPresent(phone, forKey: .phone)
+            try c.encodeIfPresent(duration, forKey: .duration)
+            try c.encodeIfPresent(summary, forKey: .summary)
+            try c.encodeIfPresent(calendarNote, forKey: .calendarNoteSnake)
+            try c.encodeIfPresent(recordingUrl, forKey: .recordingUrlSnake)
+            try c.encodeIfPresent(transcript, forKey: .transcript)
+        }
+    }
+
+    enum CallStatus: String, Codable {
+        case answered, missed, callback
+        var title: String { rawValue.capitalized }
+        var tint: UIColor { self == .missed ? .systemRed : .systemGreen }
+        var background: UIColor { tint.withAlphaComponent(0.12) }
+    }
+
+    struct TenantInfo: Codable {
+        var id: String
+        var apiKey: String?
+        var config: ReceptionistConfig?
+        var phones: [PhoneNumber]
+
+        enum CodingKeys: String, CodingKey {
+            case id, config, phones
+            case apiKey = "api_key"
+        }
+    }
+
+    struct PhoneNumber: Codable {
+        var id: String
+        var phone_number: String
+        var country: String
+        var status: String
+    }
+
+    struct ForwardingPayload: Codable {
+        var forwarding_number: String
+        var code_when_no_answer: String
+        var code_always: String
+        var disable_code: String
+    }
+
+    /// Hosted inside the existing ServiceApp Elastic Beanstalk backend (shared with iOS & Android).
+    private static let productionBaseURL = URL(string: IZURL.baseWebServiceUrl)!
+
+    private var cfg: Config?
+    private init() {
+        cfg = Config.load()
+        // Migrate any legacy dev/standalone URLs to the unified Elastic Beanstalk host
+        if let host = cfg?.baseURL.host,
+           (host == "localhost" || host == "127.0.0.1" || host == "192.168.1.132" || host == "api-receptionist.serviceapp.mobi") {
+            cfg?.baseURL = Self.productionBaseURL
+            cfg?.save()
+        }
+    }
+
+    var isLinked: Bool { cfg != nil }
+    var currentTenantId: String? { cfg?.tenantId }
+    var baseURL: URL? { cfg?.baseURL ?? Self.productionBaseURL }
+    var apiKey: String? { cfg?.apiKey }
+
+    /// Automatically provisions or retrieves the Receptionist tenant for the signed-in user on Elastic Beanstalk.
+    @discardableResult
+    func provisionTenantIfNeeded(userId: String?, businessName: String? = nil, ownerName: String? = nil, phone: String? = nil, language: String? = nil) async throws -> TenantInfo {
+        if isLinked {
+            return try await getTenantInfo()
+        }
+        struct Body: Encodable {
+            let user_id: String?
+            let business_name: String?
+            let owner_name: String?
+            let phone: String?
+            let language: String?
+        }
+        let url = Self.productionBaseURL.appendingPathComponent("api/tenants/provision")
+        var req = URLRequest(url: url)
+        req.httpMethod = "POST"
+        req.timeoutInterval = 10
+        req.setValue(Constants.APIKey, forHTTPHeaderField: "Api-Key")
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try JSONEncoder().encode(Body(
+            user_id: userId,
+            business_name: businessName,
+            owner_name: ownerName,
+            phone: phone,
+            language: language ?? ServiceAppI18n.currentLanguageCode
+        ))
+        let (data, resp) = try await URLSession.shared.data(for: req)
+        guard let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+            throw URLError(.badServerResponse)
+        }
+        let info = try JSONDecoder().decode(TenantInfo.self, from: data)
+        if let key = info.apiKey, !key.isEmpty {
+            link(tenantId: info.id, apiKey: key, baseURL: Self.productionBaseURL)
+        }
+        if let activePhone = info.phones.first(where: { $0.status == "active" })?.phone_number {
+            UserDefaults.standard.set(activePhone, forKey: "serviceapp_receptionist_forwarding_number")
+        }
+        return info
+    }
+
+    struct Plan: Codable {
+        var id: String
+        var name: String
+        var price_brl: Int
+        var minutes: Int
+    }
+
+    struct Usage: Codable {
+        var allowed: Bool
+        var reason: String?
+        var plan: String?
+        var minutes_used: Int?
+        var minutes_left: Int?
+        var upgraded: Bool?
+        var payment_failed: Bool?
+    }
+
+    func listPlans() async throws -> [Plan] {
+        let base = cfg?.baseURL ?? Self.productionBaseURL
+        var req = URLRequest(url: base.appendingPathComponent("api/billing/plans"))
+        req.timeoutInterval = 10
+        req.setValue(Constants.APIKey, forHTTPHeaderField: "Api-Key")
+        let (data, _) = try await URLSession.shared.data(for: req)
+        return try JSONDecoder().decode([Plan].self, from: data)
+    }
+
+    func usage() async throws -> Usage {
+        let (data, http) = try await request("GET", "api/tenants/\(cfg!.tenantId)/billing/usage")
+        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        return try JSONDecoder().decode(Usage.self, from: data)
+    }
+
+    /// Returns the Stripe Checkout URL for the chosen plan.
+    func checkoutURL(plan: String) async throws -> URL {
+        struct Body: Encodable { let plan: String }
+        struct Resp: Codable { let url: String }
+        let (data, http) = try await request("POST", "api/tenants/\(cfg!.tenantId)/billing/checkout", body: Body(plan: plan))
+        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        let r = try JSONDecoder().decode(Resp.self, from: data)
+        guard let url = URL(string: r.url) else { throw URLError(.badURL) }
+        return url
+    }
+
+    struct NativeSubscription: Codable {
+        var customerId: String
+        var ephemeralKeySecret: String?
+        var paymentIntentClientSecret: String?
+        var subscriptionId: String
+    }
+
+    struct PixSession: Codable {
+        var paymentIntentId: String
+        var status: String
+        var pixCode: String
+        var qrImageUrl: String?
+        var expiresAt: Int?
+    }
+
+    struct VerifyPaymentResult: Codable {
+        var status: String
+        var plan: String?
+    }
+
+    private var activePaymentSheet: PaymentSheet?
+
+    /// Native in-app subscription via Stripe PaymentSheet.
+    func subscribeNative(plan: String, email: String?, from vc: UIViewController) async throws -> Bool {
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        struct Body: Encodable { let plan: String; let email: String? }
+        let (data, http) = try await request("POST", "api/tenants/\(tenantId)/billing/subscribe-native", body: Body(plan: plan, email: email))
+        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        let sub = try JSONDecoder().decode(NativeSubscription.self, from: data)
+        guard let secret = sub.paymentIntentClientSecret, !secret.isEmpty else { throw URLError(.badServerResponse) }
+
+        var config = PaymentSheet.Configuration()
+        config.merchantDisplayName = "ServiceApp"
+        config.returnURL = Constants.stripeReturnURL
+        if let ek = sub.ephemeralKeySecret, !ek.isEmpty {
+            config.customer = .init(id: sub.customerId, ephemeralKeySecret: ek)
+        }
+        config.allowsDelayedPaymentMethods = true
+        if let email, !email.isEmpty { config.defaultBillingDetails.email = email }
+
+        let publishableKey = Constants.stripePublishableKey
+        if !publishableKey.isEmpty {
+            StripeAPI.defaultPublishableKey = publishableKey
+            STPAPIClient.shared.publishableKey = publishableKey
+        }
+
+        let paid: Bool = await withCheckedContinuation { continuation in
+            DispatchQueue.main.async { [weak self] in
+                let sheet = PaymentSheet(paymentIntentClientSecret: secret, configuration: config)
+                self?.activePaymentSheet = sheet
+                sheet.present(from: vc) { [weak self] result in
+                    self?.activePaymentSheet = nil
+                    switch result {
+                    case .completed: continuation.resume(returning: true)
+                    default: continuation.resume(returning: false)
+                    }
+                }
+            }
+        }
+        if paid {
+            _ = try? await verifyReceptionistPayment(paymentIntentId: nil, subscriptionId: sub.subscriptionId, plan: plan)
+        }
+        return paid
+    }
+
+    /// Creates a Brazilian PIX QR Code + Copia e Cola payment for the chosen Receptionist plan.
+    func createReceptionistPix(plan: String, payerName: String, payerEmail: String, taxId: String) async throws -> PixSession {
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        struct Body: Encodable {
+            let plan: String
+            let payerName: String
+            let payerEmail: String
+            let taxId: String
+        }
+        struct ErrBody: Codable { var error: String?; var message: String? }
+        let (data, http) = try await request(
+            "POST",
+            "api/tenants/\(tenantId)/billing/pix",
+            body: Body(plan: plan, payerName: payerName, payerEmail: payerEmail, taxId: taxId)
+        )
+        if http.statusCode >= 400 {
+            let errObj = try? JSONDecoder().decode(ErrBody.self, from: data)
+            let msg = errObj?.message ?? errObj?.error ?? "PIX payment creation failed"
+            throw NSError(domain: "ReceptionistPIX", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: msg])
+        }
+        return try JSONDecoder().decode(PixSession.self, from: data)
+    }
+
+    /// Checks whether a Card subscription or PIX PaymentIntent has been paid and activates the plan immediately.
+    func verifyReceptionistPayment(paymentIntentId: String?, subscriptionId: String?, plan: String) async throws -> VerifyPaymentResult {
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        struct Body: Encodable {
+            let paymentIntentId: String?
+            let subscriptionId: String?
+            let plan: String
+        }
+        let (data, http) = try await request(
+            "POST",
+            "api/tenants/\(tenantId)/billing/verify",
+            body: Body(paymentIntentId: paymentIntentId, subscriptionId: subscriptionId, plan: plan)
+        )
+        guard (200...299).contains(http.statusCode) else { throw URLError(.badServerResponse) }
+        return try JSONDecoder().decode(VerifyPaymentResult.self, from: data)
+    }
+
+    func cancelSubscription() async throws -> Bool {
+        struct Resp: Codable { let cancelled: Bool }
+        let (data, http) = try await request("POST", "api/tenants/\(cfg!.tenantId)/billing/cancel", body: Optional<String>.none as Encodable?)
+        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        return (try? JSONDecoder().decode(Resp.self, from: data).cancelled) ?? false
+    }
+    /// The Twilio number the user forwards unanswered calls to.
+    var forwardingNumber: String? {
+        // TODO: fetch from backend (GET /api/tenants/:id returns phones array)
+        UserDefaults.standard.string(forKey: "serviceapp_receptionist_forwarding_number")
+    }
+
+    /// Pair the app with a receptionist tenant (tenant id + per-tenant api key).
+    func link(tenantId: String, apiKey: String, baseURL: URL? = nil) {
+        cfg = Config(tenantId: tenantId, apiKey: apiKey,
+                     baseURL: baseURL ?? Self.productionBaseURL)
+        cfg?.save()
+    }
+
+    func unlink() {
+        cfg = nil
+        let d = UserDefaults.standard
+        d.removeObject(forKey: "serviceapp_receptionist_tenant_id")
+        d.removeObject(forKey: "serviceapp_receptionist_api_key")
+    }
+
+    private func request(_ method: String, _ path: String, queryItems: [URLQueryItem]? = nil, body: Encodable? = nil, timeout: TimeInterval = 12) async throws -> (Data, HTTPURLResponse) {
+        guard let cfg else { throw NSError(domain: "ReceptionistAPI", code: 401, userInfo: [NSLocalizedDescriptionKey: "Receptionist tenant not linked"]) }
+        var url = cfg.baseURL.appendingPathComponent(path)
+        if let queryItems, !queryItems.isEmpty, var comps = URLComponents(url: url, resolvingAgainstBaseURL: false) {
+            comps.queryItems = queryItems
+            if let built = comps.url { url = built }
+        }
+        var req = URLRequest(url: url)
+        req.httpMethod = method
+        req.timeoutInterval = timeout
+        req.setValue(Constants.APIKey, forHTTPHeaderField: "Api-Key")
+        req.setValue(cfg.apiKey, forHTTPHeaderField: "x-api-key")
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if let body { req.httpBody = try JSONEncoder().encode(AnyEncodable(body)) }
+        let (data, resp) = try await URLSession.shared.data(for: req)
+        guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        return (data, http)
+    }
+
+    func getTenantInfo() async throws -> TenantInfo {
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        let (data, http) = try await request("GET", "api/tenants/\(tenantId)")
+        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        let info = try JSONDecoder().decode(TenantInfo.self, from: data)
+        if let activePhone = info.phones.first(where: { $0.status == "active" })?.phone_number {
+            UserDefaults.standard.set(activePhone, forKey: "serviceapp_receptionist_forwarding_number")
+        }
+        return info
+    }
+
+    func getConfig() async throws -> ReceptionistConfig {
+        let info = try await getTenantInfo()
+        return info.config ?? ReceptionistConfig(
+            businessName: "", receptionistName: "Sofia",
+            greetingStyle: "company", greetingText: nil, ownerName: nil, servicesText: nil,
+            pricingText: nil, hoursText: nil, factsText: nil, transferNumber: nil, bookingEnabled: true,
+            voiceName: "Aoede", voiceLanguage: "pt-BR", speakingStyle: "warm_natural",
+            mode: "auto", ringDelaySeconds: 15, visitDurationMinutes: 60,
+            acceptedLanguages: "pt,es,en", smsConfirmation: true, whatsappSummaries: true, pushNotifications: true
+        )
+    }
+
+    func saveConfig(_ config: ReceptionistConfig) async throws {
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        let (_, http) = try await request("PUT", "api/tenants/\(tenantId)/config", body: config)
+        guard (200...299).contains(http.statusCode) else { throw URLError(.badServerResponse) }
+    }
+
+    /// Lists curated natural Gemini 4 Live voices available for the Receptionist.
+    func listVoices() async throws -> [VoiceOption] {
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        let (data, http) = try await request("GET", "api/tenants/\(tenantId)/voices")
+        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        return try JSONDecoder().decode([VoiceOption].self, from: data)
+    }
+
+    /// Requests a short-lived Gemini 4 Live ephemeral token from Elastic Beanstalk for live mic voice tests.
+    func requestLiveToken() async throws -> LiveTokenResponse {
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        let (data, http) = try await request("POST", "api/tenants/\(tenantId)/live-token", timeout: 20)
+        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        return try JSONDecoder().decode(LiveTokenResponse.self, from: data)
+    }
+
+    /// Synthesizes a short natural WAV audio preview using Gemini 4 Live instead of robotic AVSpeechSynthesizer.
+    func fetchVoicePreview(voiceName: String, language: String, text: String) async throws -> Data {
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        struct Body: Encodable {
+            let voice_name: String
+            let language: String
+            let text: String
+        }
+        let (data, http) = try await request(
+            "POST",
+            "api/tenants/\(tenantId)/voice-preview",
+            body: Body(voice_name: voiceName, language: language, text: text),
+            timeout: 20
+        )
+        guard http.statusCode == 200, !data.isEmpty else { throw URLError(.badServerResponse) }
+        return data
+    }
+
+    func registerPushToken(_ token: String, platform: String = "ios") async throws {
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        struct Body: Encodable { let token: String; let platform: String }
+        let (_, http) = try await request("POST", "api/tenants/\(tenantId)/push-token", body: Body(token: token, platform: platform))
+        guard (200...299).contains(http.statusCode) else { throw URLError(.badServerResponse) }
+    }
+
+    func updateCallStatus(callId: String, status: CallStatus) async throws {
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        struct Body: Encodable { let status: String }
+        let (_, http) = try await request("PATCH", "api/tenants/\(tenantId)/calls/\(callId)", body: Body(status: status.rawValue))
+        guard (200...299).contains(http.statusCode) else { throw URLError(.badServerResponse) }
+    }
+
+    func googleCalendarAuthURL() async throws -> URL {
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        struct Resp: Codable { let url: String }
+        let (data, http) = try await request("GET", "api/tenants/\(tenantId)/calendar/google/url")
+        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        let decoded = try JSONDecoder().decode(Resp.self, from: data)
+        guard let authURL = URL(string: decoded.url) else { throw URLError(.badURL) }
+        return authURL
+    }
+
+    func forwardingInfo() async throws -> ForwardingPayload {
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        let (data, http) = try await request("GET", "api/tenants/\(tenantId)/forwarding")
+        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        let payload = try JSONDecoder().decode(ForwardingPayload.self, from: data)
+        UserDefaults.standard.set(payload.forwarding_number, forKey: "serviceapp_receptionist_forwarding_number")
+        return payload
+    }
+
+    func verifyForwarding(since: Date) async throws -> Bool {
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        struct Resp: Codable { let verified: Bool }
+        let iso = ISO8601DateFormatter().string(from: since)
+        let (data, http) = try await request(
+            "GET",
+            "api/tenants/\(tenantId)/forwarding/verify",
+            queryItems: [URLQueryItem(name: "since", value: iso)]
+        )
+        guard http.statusCode == 200 else { return false }
+        return (try? JSONDecoder().decode(Resp.self, from: data).verified) ?? false
+    }
+
+    func listBookings() async throws -> [Booking] {
+        let (data, http) = try await request("GET", "api/tenants/\(cfg!.tenantId)/bookings")
+        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        return try JSONDecoder().decode([Booking].self, from: data)
+    }
+
+    func listCalls() async throws -> [Call] {
+        let (data, http) = try await request("GET", "api/tenants/\(cfg!.tenantId)/calls")
+        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        return try JSONDecoder().decode([Call].self, from: data)
+    }
+}
+
+/// Type-erasure helper so `request` can accept any Encodable body.
+private struct AnyEncodable: Encodable {
+    private let encodeFn: (Encoder) throws -> Void
+    init(_ wrapped: Encodable) { encodeFn = wrapped.encode }
+    func encode(to encoder: Encoder) throws { try encodeFn(encoder) }
+}

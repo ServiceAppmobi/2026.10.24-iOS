@@ -1,0 +1,10 @@
+"CFBundleDisplayName" = "ServiceApp";
+"CFBundleName" = "ServiceApp";
+"NSCalendarsUsageDescription" = "ServiceApp gebruikt de agenda om geaccepteerde afspraken en herinneringen op te slaan.";
+"NSCameraUsageDescription" = "ServiceApp gebruikt de camera om foto's toe te voegen aan aanvragen en uw profiel.";
+"NSContactsUsageDescription" = "ServiceApp gebruikt contacten alleen wanneer u vrienden uitnodigt voor de app.";
+"NSLocationWhenInUseUsageDescription" = "ServiceApp gebruikt uw locatie om dienstverleners in de buurt te tonen, uw werkgebied in te stellen en naar opdrachten te navigeren.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "ServiceApp gebruikt achtergrondlocatie alleen op de dag van een geaccepteerd bezoek om de klant bij aankomst (200 m) te informeren.";
+"NSLocationAlwaysUsageDescription" = "ServiceApp gebruikt achtergrondlocatie alleen op de dag van een geaccepteerd bezoek voor aankomstmeldingen.";
+"NSPhotoLibraryUsageDescription" = "ServiceApp gebruikt de fotobibliotheek om foto's bij aanvragen en uw profiel te voegen.";
+"NSRemindersUsageDescription" = "ServiceApp gebruikt herinneringen om meldingen voor komende afspraken in te plannen.";

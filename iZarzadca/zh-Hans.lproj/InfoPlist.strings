@@ -1,0 +1,10 @@
+"CFBundleDisplayName" = "ServiceApp";
+"CFBundleName" = "ServiceApp";
+"NSCalendarsUsageDescription" = "ServiceApp 使用日历以保存已接受的服务预约和提醒。";
+"NSCameraUsageDescription" = "ServiceApp 使用相机以便您为服务请求和个人资料添加照片。";
+"NSContactsUsageDescription" = "ServiceApp 仅在您邀请好友时访问通讯录。";
+"NSLocationWhenInUseUsageDescription" = "ServiceApp 使用您的位置来显示附近的服务商、设置服务区域并导航至订单地址。";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "ServiceApp 仅在已接受预约当天使用后台位置，以便在接近或到达（200米）时通知客户。";
+"NSLocationAlwaysUsageDescription" = "ServiceApp 仅在已接受预约当天使用后台位置发送到达通知。";
+"NSPhotoLibraryUsageDescription" = "ServiceApp 使用相册以便为服务请求和个人资料添加照片。";
+"NSRemindersUsageDescription" = "ServiceApp 使用提醒事项来安排即将到来的服务预约提醒。";

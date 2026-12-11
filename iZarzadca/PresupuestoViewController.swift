@@ -1,0 +1,769 @@
+//
+//  PresupuestoViewController.swift
+//  ServiceApp — "Presupuesto + Garantía + Manual de Uso" document wizard for service providers.
+//
+//  Four steps (data → package → simulated payment → send) on in-memory sample data.
+//  Document wording stays Spanish (the documents target Latin America); UI chrome goes through DK.tr.
+//
+
+import UIKit
+
+// MARK: - Sample data (from the design prototype)
+
+private struct PresupuestoCountry {
+    let name: String
+    let law: String
+    let desc: String
+}
+
+private struct PresupuestoService: Equatable {
+    let name: String
+    let price: Double
+}
+
+private struct PresupuestoForm {
+    var company = "Test"
+    var taxId = "30-12883837"
+    var whatsapp = "+353877889225"
+    var emailCompany = "karolak.pawel@gmail.com"
+    var client = "Mariana Lopez"
+    var emailClient = "pawel.karolak@serviceapp.mobi"
+    var docNumber = "123"
+    var address = "Calle Sol 12, Marbella"
+    var date = "15/06/2026"
+    var installDate = "20/06/2026"
+    var labor = "89000"
+    var materials = "54000"
+    var discount = "2"
+    var paymentMethod = "Tarjeta"
+}
+
+private struct PresupuestoCardForm {
+    var number = ""
+    var expiry = ""
+    var cvc = ""
+    var name = ""
+    var emailCompany = PresupuestoForm().emailCompany
+    var emailClient = PresupuestoForm().emailClient
+}
+
+private enum PresupuestoPackage {
+    case inicio, completo
+
+    var name: String { self == .inicio ? "INICIO" : "COMPLETO" }
+    var price: Double { self == .inicio ? 2.99 : 9.99 }
+    var listPrice: String { self == .inicio ? "2,99 USD" : "9,99 USD" }
+    var chargePrice: String { String(format: "%.2f USD", price) }
+}
+
+private enum PresupuestoChannel: CaseIterable {
+    case sms, whatsapp, email
+
+    var name: String {
+        switch self {
+        case .sms: return "SMS"
+        case .whatsapp: return "WhatsApp"
+        case .email: return DK.tr("E-mail", "Email")
+        }
+    }
+}
+
+private enum PresupuestoData {
+
+    static let deepBlue = DK.rgb(0x1D5FC2)
+    static let emerald = DK.rgb(0x10B981)
+    static let amberFill = DK.rgb(0xFBBF24)
+
+    static let countries: [PresupuestoCountry] = [
+        PresupuestoCountry(name: "Argentina", law: "Ley N.º 24.240 — Defensa del Consumidor", desc: "El documento incluye garantía legal, derecho a reparación y plazos claros de reclamo para el consumidor."),
+        PresupuestoCountry(name: "Brasil", law: "Código de Defesa do Consumidor — Ley N.º 8.078/1990", desc: "El documento respeta la garantía legal, la información clara y el derecho a reparación o reembolso."),
+        PresupuestoCountry(name: "Bolivia", law: "Ley N.º 453 - Derechos de las Usuarias y los Usuarios y de las Consumidoras y los Consumidores", desc: "Este documento se emite conforme a la Ley N.º 453. El cliente tiene derecho a información clara, trato digno, garantía del servicio y reclamo ante la autoridad competente."),
+        PresupuestoCountry(name: "Chile", law: "Ley N.º 19.496 — Protección de los Derechos de los Consumidores", desc: "El documento garantiza información veraz, garantía del servicio y derecho a reclamar por defectos o incumplimientos."),
+        PresupuestoCountry(name: "Colombia", law: "Ley 1480 de 2011 — Estatuto del Consumidor", desc: "El documento incluye garantía legal, información clara sobre precio y alcance, y derecho a efectividad de la garantía."),
+        PresupuestoCountry(name: "Perú", law: "Código de Protección y Defensa del Consumidor — Ley N.º 29571", desc: "El documento asegura información veraz, garantía del servicio y mecanismos de reclamo para el consumidor."),
+        PresupuestoCountry(name: "Ecuador", law: "Ley Orgánica de Defensa del Consumidor", desc: "El documento garantiza información clara, garantía del servicio y derecho a reclamar ante la autoridad competente."),
+        PresupuestoCountry(name: "Paraguay", law: "Ley N.º 1334/98 — Defensa del Consumidor y del Usuario", desc: "El documento incluye garantía, información clara y derecho a reclamar por servicios defectuosos."),
+        PresupuestoCountry(name: "Uruguay", law: "Ley N.º 17.250 — Defensa del Consumidor", desc: "El documento respeta la garantía legal, la información veraz y el derecho a reclamar."),
+        PresupuestoCountry(name: "Venezuela", law: "Ley Orgánica de Precios Justos y Defensa al Consumidor", desc: "El documento incluye precio claro, garantía del servicio y derecho a reclamar."),
+        PresupuestoCountry(name: "Guyana", law: "Consumer Affairs Act — Guyana", desc: "El documento incluye información clara, garantía del servicio y derecho a reclamar."),
+        PresupuestoCountry(name: "Suriname", law: "Wet Consumentenbescherming — Suriname", desc: "El documento incluye información clara, garantía del servicio y derecho a reclamar."),
+        PresupuestoCountry(name: "Otro", law: "Normativa local de defensa del consumidor", desc: "El documento se adapta a la normativa local de defensa del consumidor vigente en tu país.")
+    ]
+
+    static let trades = [
+        "Aire Acondicionado", "Electricista", "Plomero / Fontanero", "Técnico en Refrigeración", "Instalador de Gas",
+        "Instalador de Energía Solar", "Cámaras / Alarmas", "Albañil / Constructor", "Carpintero", "Herrería / Vidriería",
+        "Mecánico / Taller", "Servicio Técnico", "Fumigación", "Salón de Belleza / Barbería", "Limpieza / Empleada Doméstica",
+        "Jardinería / Piscina", "Fotógrafo / Videógrafo", "Entrenador Personal / Catering"
+    ]
+
+    static let services: [String: [PresupuestoService]] = [
+        "Electricista": [s("Instalación de tablero", 92000), s("Punto de luz", 18000), s("Instalación de ventilador", 35000), s("Cambio de cableado", 76000), s("Diagnóstico de falla", 22000)],
+        "Aire Acondicionado": [s("Instalación de split", 95000), s("Mantenimiento", 28000), s("Carga de gas", 42000), s("Reparación de compresor", 68000)],
+        "Plomero / Fontanero": [s("Reparación de fuga", 25000), s("Instalación de grifería", 32000), s("Destape de cañería", 38000), s("Instalación de tanque", 72000)],
+        "Técnico en Refrigeración": [s("Reparación de heladera", 45000), s("Cambio de termostato", 30000), s("Mantenimiento de freezer", 35000), s("Carga de refrigerante", 48000)],
+        "Instalador de Gas": [s("Instalación de calefón", 78000), s("Revisión de fuga de gas", 35000), s("Instalación de cocina", 42000), s("Habilitación de gas", 55000)],
+        "Instalador de Energía Solar": [s("Instalación de panel solar", 180000), s("Mantenimiento de paneles", 45000), s("Instalación de inversor", 95000), s("Diagnóstico de sistema", 30000)],
+        "Cámaras / Alarmas": [s("Instalación de cámara", 48000), s("Kit de 4 cámaras", 145000), s("Instalación de alarma", 62000), s("Mantenimiento de sistema", 28000)],
+        "Albañil / Constructor": [s("Revoque de pared", 55000), s("Construcción de muro", 125000), s("Colocación de cerámica", 68000), s("Reparación de techo", 88000)],
+        "Carpintero": [s("Mueble a medida", 135000), s("Reparación de puerta", 32000), s("Instalación de placard", 98000), s("Lustrado de mueble", 38000)],
+        "Herrería / Vidriería": [s("Reja a medida", 95000), s("Colocación de vidrio", 42000), s("Portón de hierro", 165000), s("Reparación de ventana", 30000)],
+        "Mecánico / Taller": [s("Service completo", 65000), s("Cambio de frenos", 52000), s("Diagnóstico computarizado", 22000), s("Cambio de correa", 48000)],
+        "Servicio Técnico": [s("Reparación de lavarropas", 38000), s("Reparación de TV", 42000), s("Mantenimiento de PC", 28000), s("Diagnóstico técnico", 18000)],
+        "Fumigación": [s("Fumigación de casa", 45000), s("Control de cucarachas", 32000), s("Control de roedores", 48000), s("Fumigación de jardín", 38000)],
+        "Salón de Belleza / Barbería": [s("Corte + peinado", 18000), s("Manicura completa", 22000), s("Coloración", 45000), s("Barbería + afeitado", 20000)],
+        "Limpieza / Empleada Doméstica": [s("Limpieza profunda", 55000), s("Limpieza semanal", 35000), s("Limpieza post-obra", 78000), s("Limpieza de tapizados", 42000)],
+        "Jardinería / Piscina": [s("Mantenimiento de piscina", 42000), s("Corte de césped", 22000), s("Limpieza de piscina", 35000), s("Poda de árboles", 48000)],
+        "Fotógrafo / Videógrafo": [s("Sesión de fotos", 85000), s("Cobertura de evento", 145000), s("Video de evento", 125000), s("Edición de fotos", 32000)],
+        "Entrenador Personal / Catering": [s("Plan de entrenamiento", 38000), s("Sesión personal", 25000), s("Catering para 20 personas", 145000), s("Clase grupal", 30000)]
+    ]
+
+    /// Values are written into the document, so they stay Spanish; the hint explains them in the UI language.
+    static var paymentMethods: [(value: String, hint: String)] {
+        [("Tarjeta", DK.tr("karta", "card")), ("Efectivo", DK.tr("gotówka", "cash")), ("Transferencia", DK.tr("przelew", "bank transfer"))]
+    }
+
+    private static func s(_ name: String, _ price: Double) -> PresupuestoService {
+        PresupuestoService(name: name, price: price)
+    }
+}
+
+// MARK: - Small views
+
+/// Tappable wrapper around arbitrary content (trade tiles, service rows, package cards, send buttons).
+private final class PresupuestoTapView: UIControl {
+
+    var onTap: (() -> Void)?
+
+    init(_ contentView: UIView, insets: UIEdgeInsets = .zero, background: UIColor = .clear, cornerRadius: CGFloat = 16,
+         border: UIColor? = nil, label: String) {
+        super.init(frame: .zero)
+        translatesAutoresizingMaskIntoConstraints = false
+        backgroundColor = background
+        layer.cornerRadius = cornerRadius
+        if let border = border {
+            layer.borderWidth = 1
+            layer.borderColor = border.cgColor
+        }
+        contentView.isUserInteractionEnabled = false
+        contentView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(contentView)
+        NSLayoutConstraint.activate([
+            contentView.topAnchor.constraint(equalTo: topAnchor, constant: insets.top),
+            contentView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: insets.left),
+            contentView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -insets.right),
+            contentView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -insets.bottom)
+        ])
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        accessibilityLabel = label
+        addTarget(self, action: #selector(tapped), for: .touchUpInside)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var isHighlighted: Bool {
+        didSet { alpha = isHighlighted ? 0.6 : 1 }
+    }
+
+    override var isSelected: Bool {
+        didSet { accessibilityTraits = isSelected ? [.button, .selected] : .button }
+    }
+
+    @objc private func tapped() {
+        onTap?()
+    }
+}
+
+/// Frame-based pill used inside `PresupuestoFlowView`.
+private final class PresupuestoChip: UIControl {
+
+    var onTap: (() -> Void)?
+    private let label: UILabel
+    private var fill: UIView?
+
+    init(title: String, selected: Bool) {
+        label = DK.label(title, size: 12, weight: .bold, color: selected ? .white : DK.text, lines: 1, alignment: .center)
+        super.init(frame: .zero)
+        backgroundColor = DK.tile
+        clipsToBounds = true
+        if selected {
+            let gradient = DKGradientView()
+            gradient.isUserInteractionEnabled = false
+            addSubview(gradient)
+            fill = gradient
+        }
+        addSubview(label)
+        isAccessibilityElement = true
+        accessibilityLabel = title
+        accessibilityTraits = selected ? [.button, .selected] : .button
+        addTarget(self, action: #selector(tapped), for: .touchUpInside)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+        let text = label.intrinsicContentSize
+        return CGSize(width: ceil(text.width) + 24, height: ceil(text.height) + 16)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        layer.cornerRadius = bounds.height / 2
+        fill?.frame = bounds
+        label.frame = bounds
+    }
+
+    override var isHighlighted: Bool {
+        didSet { alpha = isHighlighted ? 0.6 : 1 }
+    }
+
+    @objc private func tapped() {
+        onTap?()
+    }
+}
+
+/// Wrapping row layout (the prototype's `flex-wrap`); its height follows the width it is given.
+private final class PresupuestoFlowView: UIView {
+
+    private let spacing: CGFloat
+    private var contentHeight: CGFloat = 0
+
+    init(_ views: [UIView], spacing: CGFloat = 6) {
+        self.spacing = spacing
+        super.init(frame: .zero)
+        views.forEach { addSubview($0) }
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override var intrinsicContentSize: CGSize {
+        CGSize(width: UIView.noIntrinsicMetric, height: contentHeight)
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(bounds.size)
+            if x > 0, x + size.width > bounds.width {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            view.frame = CGRect(x: x, y: y, width: min(size.width, bounds.width), height: size.height)
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+        let height = y + rowHeight
+        if abs(height - contentHeight) > 0.5 {
+            contentHeight = height
+            invalidateIntrinsicContentSize()
+        }
+    }
+}
+
+/// Share-sheet item that also carries an e-mail subject and the data type (used for the PDF).
+private final class PresupuestoShareItem: NSObject, UIActivityItemSource {
+
+    private let item: Any
+    private let subject: String
+    private let typeIdentifier: String
+
+    init(item: Any, subject: String, typeIdentifier: String) {
+        self.item = item
+        self.subject = subject
+        self.typeIdentifier = typeIdentifier
+    }
+
+    func activityViewControllerPlaceholderItem(_ activityViewController: UIActivityViewController) -> Any {
+        item
+    }
+
+    func activityViewController(_ activityViewController: UIActivityViewController,
+                                itemForActivityType activityType: UIActivity.ActivityType?) -> Any? {
+        item
+    }
+
+    func activityViewController(_ activityViewController: UIActivityViewController,
+                                subjectForActivityType activityType: UIActivity.ActivityType?) -> String {
+        subject
+    }
+
+    func activityViewController(_ activityViewController: UIActivityViewController,
+                                dataTypeIdentifierForActivityType activityType: UIActivity.ActivityType?) -> String {
+        typeIdentifier
+    }
+}
+
+// MARK: - Screen
+
+final class PresupuestoViewController: DKScreenViewController {
+
+    private var step = 1
+    private var countryIndex = 2            // Bolivia, as in the prototype
+    private var trade = "Electricista"
+    private var form = PresupuestoForm()
+    private var selected: [PresupuestoService] = []
+    private var package: PresupuestoPackage?
+    private var card = PresupuestoCardForm()
+    private var isPaying = false
+    private var transaction = ""
+    private var sentChannels: [PresupuestoChannel] = []
+
+    // Views refreshed in place while typing, so text fields keep focus
+    private let tradeSearch = DKSearchField(placeholder: "Ej: electricista, piscina...")
+    private let tradeList = UIStackView()
+    private let tradeLabel = UILabel()
+    private let servicesList = DK.vstack([], spacing: 6)
+    private var totalLabels: [UILabel] = []
+    private var breakdownLabels: [UILabel] = []
+
+    init() {
+        super.init(nibName: nil, bundle: nil)
+        title = "Presupuesto"
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidLoad() {
+        tradeList.axis = .vertical
+        tradeSearch.onChange = { [weak self] _ in self?.renderTrades() }
+        super.viewDidLoad()
+    }
+
+    private var country: PresupuestoCountry { PresupuestoData.countries[countryIndex] }
+
+    private static func number(_ text: String) -> Double {
+        Double(text.filter { "0123456789.-".contains($0) }) ?? 0
+    }
+
+    private static func money(_ value: Double) -> String {
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "es_ES")
+        formatter.numberStyle = .decimal
+        formatter.usesGroupingSeparator = true
+        formatter.maximumFractionDigits = 2
+        return formatter.string(from: NSNumber(value: value)) ?? String(Int(value))
+    }
+
+    private var servicesSum: Double { selected.reduce(0) { $0 + $1.price } }
+
+    private var total: Double {
+        max(0, Self.number(form.labor) + Self.number(form.materials) + servicesSum - Self.number(form.discount))
+    }
+
+    private func go(to newStep: Int) {
+        step = newStep
+        rebuild()
+        scrollView.setContentOffset(.zero, animated: false)
+    }
+
+    override func buildContent() -> [UIView] {
+        totalLabels = []
+        breakdownLabels = []
+        var views: [UIView] = [headerCard()]
+        switch step {
+        case 1: views.append(contentsOf: dataStep())
+        case 2: views.append(contentsOf: packageStep())
+        case 3: views.append(contentsOf: paymentStep())
+        default: views.append(contentsOf: sendStep())
+        }
+        return views
+    }
+
+    // MARK: Header with step indicator
+
+    private func headerCard() -> UIView {
+        let labels = ["1 Datos", "2 Paquete", DK.tr("3 Płatność", "3 Payment"), "4 Enviar"]
+        let steps = DK.hstack([], spacing: 4, alignment: .top, distribution: .fillEqually)
+        for (index, text) in labels.enumerated() {
+            let number = index + 1
+            let reached = step >= number
+            let dot = DK.label(step > number ? "✓" : "\(number)", size: 12, weight: .bold, color: reached ? DK.blue : .white, lines: 1, alignment: .center)
+            dot.backgroundColor = reached ? .white : UIColor.white.withAlphaComponent(0.25)
+            dot.layer.cornerRadius = 13
+            dot.clipsToBounds = true
+            dot.translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([dot.widthAnchor.constraint(equalToConstant: 26), dot.heightAnchor.constraint(equalToConstant: 26)])
+            steps.addArrangedSubview(DK.vstack([dot, DK.label(text, size: 10, weight: .bold, color: .white, lines: 1, alignment: .center)], spacing: 4, alignment: .center))
+        }
+        let stack = DK.vstack([
+            DK.label("Presupuesto + Garantía + Manual de Uso.", size: 18, weight: .bold, color: .white),
+            DK.label("Genera documentos profesionales para Sudamérica en minutos.", size: 12, color: UIColor.white.withAlphaComponent(0.9)),
+            DK.label("Presupuesto · \(DK.tr("Nowy dokument", "New document")) · Paso \(step) / 4", size: 11, weight: .bold, color: UIColor.white.withAlphaComponent(0.85)),
+            steps
+        ], spacing: 8)
+        let hero = DKGradientView(cornerRadius: 24, colors: [PresupuestoData.deepBlue, DK.blue])
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        hero.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: hero.topAnchor, constant: 18),
+            stack.bottomAnchor.constraint(equalTo: hero.bottomAnchor, constant: -18),
+            stack.leadingAnchor.constraint(equalTo: hero.leadingAnchor, constant: 18),
+            stack.trailingAnchor.constraint(equalTo: hero.trailingAnchor, constant: -18)
+        ])
+        return hero
+    }
+
+    private func box(_ views: [UIView], background: UIColor, spacing: CGFloat = 4) -> UIView {
+        let wrap = DK.padded(DK.vstack(views, spacing: spacing), UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12))
+        wrap.backgroundColor = background
+        wrap.layer.cornerRadius = 16
+        return wrap
+    }
+
+    private func totalLabel(size: CGFloat, color: UIColor) -> UILabel {
+        let label = DK.label("TOTAL $ \(Self.money(total))", size: size, weight: .bold, color: color, lines: 1)
+        totalLabels.append(label)
+        return label
+    }
+
+    private func refreshTotals() {
+        totalLabels.forEach { $0.text = "TOTAL $ \(Self.money(total))" }
+        let values = [Self.number(form.labor), Self.number(form.materials), servicesSum, -Self.number(form.discount)]
+        for (label, value) in zip(breakdownLabels, values) {
+            label.text = (value < 0 ? "−$" : "$") + Self.money(abs(value))
+        }
+    }
+
+    // MARK: Step 1 — data
+
+    private func dataStep() -> [UIView] {
+        // Country + trade
+        let chips = PresupuestoData.countries.enumerated().map { index, item -> UIView in
+            let chip = PresupuestoChip(title: item.name, selected: index == countryIndex)
+            chip.onTap = { [weak self] in
+                self?.countryIndex = index
+                self?.rebuild()
+            }
+            return chip
+        }
+        renderTrades()
+        let countryCard = DKCard([
+            DK.label("1 · Completa los datos", size: 16, weight: .bold),
+            DK.caption("País"),
+            PresupuestoFlowView(chips),
+            box([DK.label(country.law, size: 12, weight: .bold, color: PresupuestoData.deepBlue), DK.label(country.desc, size: 12, color: DK.text)], background: DK.blueSoft),
+            DK.label("2 · Busca tu oficio", size: 16, weight: .bold),
+            tradeSearch,
+            tradeList,
+            tradeLabel
+        ], spacing: 10)
+
+        // Document fields
+        let example = DKButton(title: "Ejemplo completado", symbol: "wand.and.stars", style: .soft(tint: DK.blue, background: DK.blueSoft), height: 40, fontSize: 12)
+        example.onTap = { [weak self] in
+            self?.form = PresupuestoForm()
+            self?.selected = []
+            self?.rebuild()
+            self?.toast("Ejemplo completado")
+        }
+        typealias Field = (String, WritableKeyPath<PresupuestoForm, String>, UIKeyboardType)
+        let fields: [Field] = [
+            ("Nombre empresa", \.company, .default), ("CUIT/RUT", \.taxId, .default), ("WhatsApp", \.whatsapp, .phonePad),
+            ("E-mail empresa/prestador", \.emailCompany, .emailAddress), ("Nombre cliente", \.client, .default),
+            ("E-mail cliente", \.emailClient, .emailAddress), ("N° documento", \.docNumber, .default),
+            ("Dirección instalación", \.address, .default), ("Fecha", \.date, .numbersAndPunctuation),
+            ("Fecha instalación", \.installDate, .numbersAndPunctuation), ("Precio mano de obra", \.labor, .decimalPad),
+            ("Materiales", \.materials, .decimalPad), ("Descuento", \.discount, .decimalPad)
+        ]
+        var formViews: [UIView] = [DK.label("3 · Datos del documento", size: 16, weight: .bold), example]
+        for (caption, keyPath, keyboard) in fields {
+            let field = DKTextField(placeholder: caption, text: form[keyPath: keyPath], keyboard: keyboard)
+            field.autocapitalizationType = (keyboard == .emailAddress) ? .none : .sentences
+            field.onChange = { [weak self] value in
+                self?.form[keyPath: keyPath] = value
+                self?.refreshTotals()
+            }
+            formViews.append(DK.field(caption, field))
+        }
+        let methods = PresupuestoData.paymentMethods
+        let methodTabs = DKPillTabs(titles: methods.map { $0.value }, selectedIndex: methods.firstIndex { $0.value == form.paymentMethod } ?? 0)
+        methodTabs.onChange = { [weak self] index in self?.form.paymentMethod = methods[index].value }
+        formViews.append(DK.field("Forma de pago", methodTabs))
+
+        var breakdown: [UIView] = [DK.caption("Total en vivo")]
+        for caption in ["Mano de obra", "Materiales", "Servicios agregados", "Descuento"] {
+            let value = DK.label("", size: 12, weight: .bold, lines: 1, alignment: .right)
+            breakdownLabels.append(value)
+            breakdown.append(DK.hstack([DK.label(caption, size: 12, color: DK.muted), DK.spacer(), value]))
+        }
+        breakdown.append(totalLabel(size: 18, color: PresupuestoData.deepBlue))
+        formViews.append(box(breakdown, background: DK.soft, spacing: 6))
+
+        // Live preview with suggested services
+        renderServices()
+        let preview = DKCard([
+            DK.caption("Vista previa en vivo"),
+            DK.label("PRESUPUESTO — \(form.company.isEmpty ? "Test" : form.company)", size: 15, weight: .bold),
+            DK.label("Cliente \(form.client.isEmpty ? "Mariana Lopez" : form.client) · \(trade) · \(country.name)", size: 12, color: DK.muted),
+            DK.label(country.law, size: 11, color: DK.faint),
+            DK.label("Servicios sugeridos — toca para agregar:", size: 12, weight: .bold, color: DK.text),
+            servicesList,
+            totalLabel(size: 16, color: DK.ink)
+        ], spacing: 8)
+
+        let next = DKButton(title: "Continuar al pago →", height: 54)
+        next.onTap = { [weak self] in
+            guard let self = self else { return }
+            if self.form.company.trimmingCharacters(in: .whitespaces).isEmpty || self.form.client.trimmingCharacters(in: .whitespaces).isEmpty {
+                self.toast(DK.tr("Podaj nazwę firmy i klienta", "Enter the company and client names"))
+            } else {
+                self.go(to: 2)
+            }
+        }
+        refreshTotals()
+        return [countryCard, DKCard(formViews, spacing: 10), preview, next]
+    }
+
+    private func renderTrades() {
+        let query = tradeSearch.text.trimmingCharacters(in: .whitespaces).lowercased()
+        let trades = PresupuestoData.trades.filter { query.isEmpty || $0.lowercased().contains(query) }
+        let chips = trades.map { name -> UIView in
+            let chip = PresupuestoChip(title: name == trade ? "\(name) ✓" : name, selected: name == trade)
+            chip.onTap = { [weak self] in
+                guard let self = self else { return }
+                self.trade = name
+                self.selected = []
+                self.renderTrades()
+                self.renderServices()
+                self.refreshTotals()
+            }
+            return chip
+        }
+        tradeList.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        tradeList.addArrangedSubview(PresupuestoFlowView(chips))
+        tradeLabel.attributedText = {
+            let text = NSMutableAttributedString(string: "Oficio seleccionado: ", attributes: [.font: DK.font(12), .foregroundColor: DK.muted])
+            text.append(NSAttributedString(string: trade, attributes: [.font: DK.font(12, .bold), .foregroundColor: DK.ink]))
+            return text
+        }()
+    }
+
+    private func renderServices() {
+        servicesList.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        for service in PresupuestoData.services[trade] ?? [] {
+            let added = selected.contains(service)
+            let row = DK.hstack([
+                DK.label("\(added ? "✓ " : "+ ")\(service.name)", size: 12, weight: .bold, color: added ? PresupuestoData.emerald : DK.ink),
+                DK.spacer(),
+                DK.label("$\(Self.money(service.price))", size: 12, weight: .bold, lines: 1)
+            ])
+            let tap = PresupuestoTapView(row, insets: UIEdgeInsets(top: 10, left: 12, bottom: 10, right: 12),
+                                         background: added ? DK.greenSoft : DK.soft, cornerRadius: 12, label: service.name)
+            tap.onTap = { [weak self] in
+                guard let self = self else { return }
+                if let index = self.selected.firstIndex(of: service) { self.selected.remove(at: index) } else { self.selected.append(service) }
+                self.renderServices()
+                self.refreshTotals()
+            }
+            servicesList.addArrangedSubview(tap)
+        }
+        if !selected.isEmpty {
+            servicesList.addArrangedSubview(DK.label("Agregados: \(selected.map { $0.name }.joined(separator: ", "))", size: 11, color: DK.muted))
+        }
+    }
+
+    // MARK: Step 2 — package
+
+    private func packageStep() -> [UIView] {
+        func packageCard(_ option: PresupuestoPackage, subtitle: String, bullets: [String]) -> UIView {
+            let isSelected = (package == option)
+            var header: [UIView] = [DK.vstack([
+                DK.label(option.name, size: 13, weight: .bold, color: isSelected ? DK.blue : DK.muted),
+                DK.label(option.listPrice, size: 22, weight: .bold)
+            ], spacing: 2), DK.spacer()]
+            if isSelected { header.append(DKIconTile(symbol: "checkmark", size: 30, gradient: true)) }
+            var views: [UIView] = [DK.hstack(header, alignment: .top), DK.label(subtitle, size: 12, weight: .bold, color: DK.text)]
+            views.append(contentsOf: bullets.map { DK.label("• \($0)", size: 12, color: DK.muted) })
+            let tap = PresupuestoTapView(DK.vstack(views, spacing: 6), insets: UIEdgeInsets(top: 16, left: 16, bottom: 16, right: 16),
+                                         background: isSelected ? DK.blueSoft : .white, cornerRadius: 22,
+                                         border: isSelected ? DK.blue : DK.line, label: "\(option.name) \(option.listPrice)")
+            tap.onTap = { [weak self] in
+                self?.package = option
+                self?.rebuild()
+            }
+            return tap
+        }
+        let back = DKButton(title: DK.tr("Wstecz", "Back"), style: .outline)
+        back.onTap = { [weak self] in self?.go(to: 1) }
+        let next = DKButton(title: "Continuar")
+        next.isEnabled = (package != nil)
+        next.onTap = { [weak self] in
+            guard let self = self else { return }
+            self.card.emailCompany = self.form.emailCompany
+            self.card.emailClient = self.form.emailClient
+            self.go(to: 3)
+        }
+        return [
+            DK.label("Elige tu paquete", size: 18, weight: .bold),
+            packageCard(.inicio, subtitle: "1 documento", bullets: ["1 presupuesto + garantía + manual", "Los 18 oficios"]),
+            packageCard(.completo, subtitle: "Paquete Completo, 3 documentos",
+                        bullets: ["Paquete Completo, 3 documentos", "Los 18 oficios", "Ejemplos completados", "Guardar documentos",
+                                  "Países: AR BR BO CL CO PE EC PY UY VE GY SR"]),
+            DK.hstack([back, next], spacing: 8, distribution: .fillEqually)
+        ]
+    }
+
+    // MARK: Step 3 — payment (simulated, no charge is made)
+
+    private func paymentStep() -> [UIView] {
+        let chosen = package ?? .inicio
+        let numberField = DKTextField(placeholder: "4242 4242 4242 4242", text: card.number, keyboard: .numberPad)
+        numberField.onChange = { [weak self, weak numberField] value in
+            let digits = String(value.filter { $0.isNumber }.prefix(16))
+            var grouped = ""
+            for (index, digit) in digits.enumerated() {
+                if index > 0 && index % 4 == 0 { grouped.append(" ") }
+                grouped.append(digit)
+            }
+            numberField?.text = grouped
+            self?.card.number = grouped
+        }
+        let expiryField = DKTextField(placeholder: "MM/AA", text: card.expiry, keyboard: .numberPad)
+        expiryField.onChange = { [weak self, weak expiryField] value in
+            let digits = String(value.filter { $0.isNumber }.prefix(4))
+            let formatted = digits.count > 2 ? "\(digits.prefix(2))/\(digits.dropFirst(2))" : digits
+            expiryField?.text = formatted
+            self?.card.expiry = formatted
+        }
+        let cvcField = DKTextField(placeholder: "123", text: card.cvc, keyboard: .numberPad)
+        cvcField.isSecureTextEntry = true
+        cvcField.onChange = { [weak self, weak cvcField] value in
+            let digits = String(value.filter { $0.isNumber }.prefix(4))
+            cvcField?.text = digits
+            self?.card.cvc = digits
+        }
+        let nameField = DKTextField(placeholder: "Como figura en la tarjeta", text: card.name)
+        nameField.onChange = { [weak self] in self?.card.name = $0 }
+        let companyMail = DKTextField(placeholder: "E-mail", text: card.emailCompany, keyboard: .emailAddress)
+        companyMail.autocapitalizationType = .none
+        companyMail.onChange = { [weak self] in self?.card.emailCompany = $0 }
+        let clientMail = DKTextField(placeholder: "E-mail", text: card.emailClient, keyboard: .emailAddress)
+        clientMail.autocapitalizationType = .none
+        clientMail.onChange = { [weak self] in self?.card.emailClient = $0 }
+
+        let summary = "Resumen: \(chosen == .completo ? "COMPLETO — 3 documentos" : "INICIO — 1 documento") · \(chosen.chargePrice)"
+        let paymentCard = DKCard([
+            DK.label("4 - Pagar para generar y enviar por e-mail", size: 16, weight: .bold),
+            DK.label("Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente.", size: 12, color: DK.muted),
+            box([DK.hstack([DK.icon("creditcard", size: 14, color: DK.blue), DK.label(summary, size: 12, weight: .bold, color: DK.text)])], background: DK.blueSoft),
+            DK.field("Número de tarjeta", numberField),
+            DK.hstack([DK.field("MM/AA", expiryField), DK.field("CVC", cvcField)], spacing: 8, alignment: .top, distribution: .fillEqually),
+            DK.field("Nombre en la tarjeta", nameField),
+            DK.field("E-mail empresa", companyMail),
+            DK.field("E-mail cliente", clientMail),
+            DK.hstack([DK.icon("lock", size: 11, color: DK.faint),
+                       DK.label(DK.tr("Symulacja płatności — karta nie zostanie obciążona.", "Payment simulation — no real charge is made."), size: 11, color: DK.faint)])
+        ], spacing: 10)
+
+        let back = DKButton(title: DK.tr("Wstecz", "Back"), style: .outline)
+        back.isEnabled = !isPaying
+        back.onTap = { [weak self] in self?.go(to: 2) }
+        let pay = DKButton(title: isPaying ? "Procesando pago..." : "Pagar \(chosen.chargePrice)", symbol: isPaying ? nil : "lock")
+        pay.isEnabled = !isPaying
+        pay.onTap = { [weak self] in self?.pay() }
+        return [paymentCard, DK.hstack([back, pay], spacing: 8, distribution: .fillEqually)]
+    }
+
+    private func pay() {
+        view.endEditing(true)
+        let digits = card.number.filter { $0.isNumber }
+        let expiryParts = card.expiry.split(separator: "/")
+        if digits.count != 16 { return toast("La tarjeta debe tener 16 dígitos") }
+        if expiryParts.count != 2 || expiryParts.contains(where: { $0.count != 2 }) { return toast("Formato de vencimiento: MM/AA") }
+        if card.cvc.count < 3 { return toast("Ingresa el CVC") }
+        if card.name.trimmingCharacters(in: .whitespaces).isEmpty { return toast("Ingresa el nombre en la tarjeta") }
+        isPaying = true
+        rebuild()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+            guard let self = self, self.isPaying else { return }
+            self.isPaying = false
+            let code = String((0..<6).compactMap { _ in "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".randomElement() })
+            self.transaction = "TXN-\(code)-\(String(Int(Date().timeIntervalSince1970)).suffix(6))"
+            // The card is used only for the simulation and is not kept.
+            self.card = PresupuestoCardForm()
+            self.go(to: 4)
+            self.toast("Pago confirmado")
+        }
+    }
+
+    // MARK: Step 4 — send
+
+    private func message(for channel: PresupuestoChannel) -> String {
+        let client = form.client.isEmpty ? "Mariana Lopez" : form.client
+        if channel == .email {
+            return "Hola \(client),\n\nTe envío tu Presupuesto + Garantía + Manual de Uso.\n\nEmpresa: \(form.company)\nOficio: \(trade)\nPaís: \(country.name)\nN° documento: \(form.docNumber)\nDirección: \(form.address)\nFecha de instalación: \(form.installDate)\nTotal: $\(Self.money(total))\n\n\(country.law)\n\nAdjunto: Presupuesto + Garantía + Manual de Uso (PDF).\n\nGracias,\n\(form.company)"
+        }
+        return "Hola \(client), te envío tu Presupuesto + Garantía + Manual de Uso. Total $\(Self.money(total)). Empresa: \(form.company) · \(trade) · \(country.name). N° \(form.docNumber). \(country.law). ¡Gracias!"
+    }
+
+    private func sendStep() -> [UIView] {
+        let chosen = package ?? .inicio
+        let paid = DKCard([
+            DK.hstack([DK.spacer(), DKIconTile(symbol: "checkmark", tint: PresupuestoData.emerald, background: DK.greenSoft, size: 52), DK.spacer()]),
+            DK.label("Pago confirmado", size: 18, weight: .bold, alignment: .center),
+            DK.label("Transacción simulada: \(transaction)", size: 12, color: DK.muted, alignment: .center),
+            DK.label("Paquete \(chosen.name) · \(chosen.chargePrice)", size: 12, weight: .bold, color: DK.text, alignment: .center)
+        ], spacing: 6)
+
+        var sendViews: [UIView] = [
+            DK.label("Enviar documento", size: 16, weight: .bold),
+            DK.label("Enviados: \(sentChannels.count)" + (sentChannels.isEmpty ? "" : " · \(sentChannels.map { $0.name }.joined(separator: ", "))"), size: 12, color: DK.muted)
+        ]
+        for channel in PresupuestoChannel.allCases {
+            let sent = sentChannels.contains(channel)
+            let button = DKButton(title: "Enviar por \(channel.name)" + (sent ? " · Enviado ✓" : ""),
+                                  symbol: channel == .email ? "envelope" : "message",
+                                  style: sent ? .soft(tint: DK.green, background: DK.greenSoft) : .soft(tint: DK.blue, background: DK.blueSoft))
+            button.onTap = { [weak self, weak button] in
+                guard let self = self, let button = button else { return }
+                self.share(channel, from: button)
+            }
+            sendViews.append(button)
+        }
+        sendViews.append(box([
+            DK.caption("Vista previa del documento"),
+            DK.label("PRESUPUESTO — \(form.company)", size: 14, weight: .bold),
+            DK.label("Cliente \(form.client) · \(trade) · \(country.name)", size: 12, color: DK.muted),
+            DK.label("Total: $ \(Self.money(total)) · \(country.law)", size: 12, color: DK.text)
+        ], background: DK.soft))
+
+        let restart = DKButton(title: DK.tr("Nowy dokument", "New document"), symbol: "plus", style: .outline)
+        restart.onTap = { [weak self] in
+            guard let self = self else { return }
+            self.form = PresupuestoForm()
+            self.selected = []
+            self.package = nil
+            self.sentChannels = []
+            self.transaction = ""
+            self.go(to: 1)
+        }
+        return [paid, DKCard(sendViews, spacing: 10), restart]
+    }
+
+    private func share(_ channel: PresupuestoChannel, from source: UIView) {
+        let item = PresupuestoShareItem(item: message(for: channel), subject: "Presupuesto + Garantía + Manual de Uso", typeIdentifier: "public.plain-text")
+        let activity = UIActivityViewController(activityItems: [item], applicationActivities: nil)
+        activity.popoverPresentationController?.sourceView = source
+        activity.popoverPresentationController?.sourceRect = source.bounds
+        activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
+            guard let self = self, completed else { return }
+            if !self.sentChannels.contains(channel) { self.sentChannels.append(channel) }
+            self.rebuild()
+            self.toast("Enviado por \(channel.name)")
+        }
+        present(activity, animated: true)
+    }
+}

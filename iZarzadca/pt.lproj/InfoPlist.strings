@@ -1,0 +1,10 @@
+"CFBundleDisplayName" = "ServiceApp";
+"CFBundleName" = "ServiceApp";
+"NSCalendarsUsageDescription" = "O ServiceApp usa o calendário para salvar compromissos de serviço aceitos e lembretes.";
+"NSCameraUsageDescription" = "O ServiceApp usa a câmera para anexar fotos às solicitações de serviço e ao seu perfil.";
+"NSContactsUsageDescription" = "O ServiceApp usa seus contatos apenas quando você escolhe convidar amigos.";
+"NSLocationWhenInUseUsageDescription" = "O ServiceApp usa sua localização para mostrar prestadores próximos, configurar sua área de atuação e navegar até os pedidos.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "O ServiceApp usa a localização em segundo plano apenas no dia da visita aceita para avisar o cliente da sua chegada (200 m).";
+"NSLocationAlwaysUsageDescription" = "O ServiceApp usa a localização em segundo plano apenas no dia da visita aceita para notificar sua chegada.";
+"NSPhotoLibraryUsageDescription" = "O ServiceApp usa a galeria de fotos para anexar imagens às solicitações e ao seu perfil.";
+"NSRemindersUsageDescription" = "O ServiceApp usa lembretes para agendar alertas de próximos compromissos.";

@@ -1,0 +1,10 @@
+"CFBundleDisplayName" = "ServiceApp";
+"CFBundleName" = "ServiceApp";
+"NSCalendarsUsageDescription" = "ServiceApp, kabul edilen randevuları ve hatırlatıcıları kaydetmek için takvime erişir.";
+"NSCameraUsageDescription" = "ServiceApp, taleplerinize ve profilinize fotoğraf eklemek için kamerayı kullanır.";
+"NSContactsUsageDescription" = "ServiceApp, yalnızca arkadaşlarınızı davet etmeyi seçtiğinizde kişilere erişir.";
+"NSLocationWhenInUseUsageDescription" = "ServiceApp, yakındaki hizmet sağlayıcıları göstermek, hizmet alanınızı ayarlamak ve siparişlere yönlendirmek için konumunuzu kullanır.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "ServiceApp, yalnızca kabul edilen ziyaret gününde müşteriye varışınızı (200 m) bildirmek için arka plan konumunu kullanır.";
+"NSLocationAlwaysUsageDescription" = "ServiceApp, yalnızca kabul edilen ziyaret gününde varış bildirimi için arka plan konumunu kullanır.";
+"NSPhotoLibraryUsageDescription" = "ServiceApp, taleplere ve profilinize fotoğraf eklemek için fotoğraf kitaplığına erişir.";
+"NSRemindersUsageDescription" = "ServiceApp, yaklaşan hizmet randevuları için uyarılar planlamak amacıyla hatırlatıcıları kullanır.";

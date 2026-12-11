@@ -1,0 +1,10 @@
+"CFBundleDisplayName" = "ServiceApp";
+"CFBundleName" = "ServiceApp";
+"NSCalendarsUsageDescription" = "ServiceApp utilise le calendrier pour enregistrer les rendez-vous acceptés et les rappels.";
+"NSCameraUsageDescription" = "ServiceApp utilise l'appareil photo pour joindre des photos à vos demandes et votre profil.";
+"NSContactsUsageDescription" = "ServiceApp utilise vos contacts uniquement lorsque vous choisissez d'inviter des amis.";
+"NSLocationWhenInUseUsageDescription" = "ServiceApp utilise votre position pour afficher les prestataires proches, configurer votre zone et naviguer vers vos commandes.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "ServiceApp utilise la position en arrière-plan uniquement le jour d'une visite acceptée pour avertir le client de votre arrivée (200 m).";
+"NSLocationAlwaysUsageDescription" = "ServiceApp utilise la position en arrière-plan uniquement le jour d'une visite acceptée pour notifier votre arrivée.";
+"NSPhotoLibraryUsageDescription" = "ServiceApp utilise la photothèque pour joindre des photos aux demandes et à votre profil.";
+"NSRemindersUsageDescription" = "ServiceApp utilise les rappels pour planifier des alertes pour vos prochains rendez-vous.";
