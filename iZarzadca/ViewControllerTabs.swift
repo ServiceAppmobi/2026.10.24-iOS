@@ -219,10 +219,12 @@ class ViewControllerTabs: UITabBarController {
             cleanTabs.remove(at: idx)
         }
 
-        // Rightmost bottom tab: "Receptionist" — available to ALL ServiceApp users regardless of role/position
+        // Rightmost bottom tab: "Receptionist" — shown ONLY when the user's
+        // country has AI Receptionist = Yes in Dynamics (Country/new_panstwo,
+        // field new_aireceptionist), reported by Account/GetUserData as
+        // aiReceptionist. Hidden by default for every country until confirmed.
         let recNav = UINavigationController(rootViewController: ReceptionistViewController())
         self.receptionistNav = recNav
-        cleanTabs.append(recNav)
 
         self.setViewControllers(cleanTabs, animated: false)
         rebuildBottomBar()
@@ -331,11 +333,16 @@ class ViewControllerTabs: UITabBarController {
         Helper.refreshGeofenceOverflowMenus(in: self)
     }
 
-    private func updateReceptionistTabVisibility() {
+    private func updateReceptionistTabVisibility(enabled: Bool) {
         guard let recNav = receptionistNav else { return }
         var vcs = self.viewControllers ?? []
-        if !vcs.contains(recNav) {
+        if enabled && !vcs.contains(recNav) {
             vcs.append(recNav)
+            setViewControllers(vcs, animated: false)
+            rebuildBottomBar()
+        } else if !enabled && vcs.contains(recNav) {
+            if selectedViewController === recNav { selectedIndex = 0 }
+            vcs.removeAll { $0 === recNav }
             setViewControllers(vcs, animated: false)
             rebuildBottomBar()
         }
@@ -353,6 +360,8 @@ class ViewControllerTabs: UITabBarController {
                           response.response?.statusCode == 200,
                           let data = response.result.value else { return }
                     let user = User(JSON(data))
+                    let aiReceptionistEnabled = JSON(data)["aiReceptionist"].boolValue
+                        || JSON(data)["AiReceptionist"].boolValue
                     if !user.accountType.isEmpty {
                         Helper.saveAccountTypeId(user.accountType)
                     }
@@ -362,6 +371,7 @@ class ViewControllerTabs: UITabBarController {
                     DispatchQueue.main.async {
                         guard let self = self else { return }
                         self.updateProviderTabVisibility()
+                        self.updateReceptionistTabVisibility(enabled: aiReceptionistEnabled)
                         if AccountType(rawValue: Helper.accountTypeId) == .ServiceProvider {
                             ArrivalTrackingManager.shared.startPeriodicReconciliation()
                             ArrivalTrackingManager.shared.presentConsentIfNeeded(from: self)
@@ -378,9 +388,6 @@ class ViewControllerTabs: UITabBarController {
                        response.response?.statusCode == 200,
                        let val = response.result.value {
                         Helper.saveIsCommunityMember(val)
-                        DispatchQueue.main.async {
-                            self?.updateReceptionistTabVisibility()
-                        }
                     }
                 }
         }
