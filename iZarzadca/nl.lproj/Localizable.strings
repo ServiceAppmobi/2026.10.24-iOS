@@ -885,3 +885,6 @@
 "Silne" = "Sterk";
 "Pokaż hasło" = "Wachtwoord tonen";
 /* END profile form and change password */
+
+"Usuń konto" = "Account verwijderen";
+"Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "Weet je zeker dat je je account wilt verwijderen? Dit kan niet ongedaan worden gemaakt.";

@@ -43,6 +43,7 @@ extension IZURL {
     // MARK: - Profile Avatar Image (AWS Contact Image)
     static let uploadUserImageEndpoint = URL(string: baseWebServiceUrl + "/api/Account/contacts/image/upload")
     static let deleteUserImageEndpoint = URL(string: baseWebServiceUrl + "/api/Account/contacts/image/delete")
+    static let deleteAccountEndpoint = URL(string: baseWebServiceUrl + "/api/Account/deleteContact")
 
     // MARK: - Legacy aliases kept for compilation compatibility
     static let secureBaseWebServiceUrl = baseWebServiceUrl

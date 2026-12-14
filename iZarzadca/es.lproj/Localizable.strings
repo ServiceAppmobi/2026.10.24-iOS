@@ -909,3 +909,6 @@
 "Silne" = "Fuerte";
 "Pokaż hasło" = "Mostrar contraseña";
 /* END profile form and change password */
+
+"Usuń konto" = "Eliminar cuenta";
+"Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "¿Seguro que quieres eliminar tu cuenta? Esto no se puede deshacer.";

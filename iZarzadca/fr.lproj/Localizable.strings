@@ -885,3 +885,6 @@
 "Silne" = "Fort";
 "Pokaż hasło" = "Afficher le mot de passe";
 /* END profile form and change password */
+
+"Usuń konto" = "Supprimer le compte";
+"Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "Voulez-vous vraiment supprimer votre compte ? Cette action est irréversible.";

@@ -885,3 +885,6 @@
 "Silne" = "強い";
 "Pokaż hasło" = "パスワードを表示";
 /* END profile form and change password */
+
+"Usuń konto" = "アカウントを削除";
+"Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "アカウントを削除してもよろしいですか？この操作は元に戻せません。";

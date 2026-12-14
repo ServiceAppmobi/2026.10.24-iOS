@@ -765,6 +765,13 @@ class ProfileViewController: UIViewController, UIImagePickerControllerDelegate, 
             action: #selector(logout)
         ))
 
+        stack.addArrangedSubview(makeAccountActionRow(
+            title: ServiceAppI18n.localizedBundleString(forKey: "Usuń konto", fallback: "Delete account"),
+            iconName: "person.crop.circle.badge.minus",
+            tintColor: ServiceTheme.m3Error,
+            action: #selector(deleteAccount)
+        ))
+
         return card
     }
 
@@ -988,6 +995,43 @@ class ProfileViewController: UIViewController, UIImagePickerControllerDelegate, 
     @objc func logout() {
         Helper.removeTokenInfo()
         dismiss(animated: true)
+    }
+
+    @objc private func deleteAccount() {
+        let alert = UIAlertController(
+            title: ServiceAppI18n.localizedBundleString(forKey: "Usuń konto", fallback: "Delete account"),
+            message: ServiceAppI18n.localizedBundleString(forKey: "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć.", fallback: "Are you sure you want to delete your account? This cannot be undone."),
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: ServiceAppI18n.tr("cancel"), style: .cancel))
+        alert.addAction(UIAlertAction(
+            title: ServiceAppI18n.localizedBundleString(forKey: "Usuń konto", fallback: "Delete account"),
+            style: .destructive
+        ) { [weak self] _ in
+            self?.performDeleteAccount()
+        })
+        present(alert, animated: true)
+    }
+
+    private func performDeleteAccount() {
+        guard let token = Helper.getToken(),
+              let url = IZURL.deleteAccountEndpoint else { return }
+        LoadingView.cover()
+        AlamofireSessionManager.sharedInstance
+            .request(url, method: .delete, headers: ["Authorization": token])
+            .responseData { [weak self] response in
+                LoadingView.hide()
+                guard let self = self else { return }
+                let code = response.response?.statusCode ?? 0
+                if (200...299).contains(code) {
+                    Helper.removeTokenInfo()
+                    self.dismiss(animated: true)
+                } else {
+                    let msg = (response.data.flatMap { try? JSON(data: $0)["message"].string })
+                        ?? Constants.defaultErrorMessage
+                    self.present(Helper.standardAlert(msg), animated: true)
+                }
+            }
     }
 
     func notifyContacts(_ contacts: [NotificationContact], _ notificationType: Int) {

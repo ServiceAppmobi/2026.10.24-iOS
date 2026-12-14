@@ -299,3 +299,6 @@
 "✓ Zweryfikowana grupa odbiorców w Twojej strefie" = "✓ Verified audience in your area";
 "Średnia" = "Medium";
 "Świadczone usługi" = "Provided services";
+
+"Usuń konto" = "Delete account";
+"Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "Are you sure you want to delete your account? This cannot be undone.";

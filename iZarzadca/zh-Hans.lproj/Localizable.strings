@@ -885,3 +885,6 @@
 "Silne" = "强";
 "Pokaż hasło" = "显示密码";
 /* END profile form and change password */
+
+"Usuń konto" = "删除账户";
+"Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "确定要删除您的账户吗？此操作无法撤销。";

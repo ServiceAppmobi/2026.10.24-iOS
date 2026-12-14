@@ -885,3 +885,6 @@
 "Silne" = "Stark";
 "Pokaż hasło" = "Passwort anzeigen";
 /* END profile form and change password */
+
+"Usuń konto" = "Konto löschen";
+"Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "Möchten Sie Ihr Konto wirklich löschen? Dies kann nicht rückgängig gemacht werden.";
