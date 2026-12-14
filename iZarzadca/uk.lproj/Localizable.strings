@@ -885,3 +885,6 @@
 "Silne" = "Надійний";
 "Pokaż hasło" = "Показати пароль";
 /* END profile form and change password */
+
+"Usuń konto" = "Видалити акаунт";
+"Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "Ви впевнені, що хочете видалити акаунт? Це не можна скасувати.";

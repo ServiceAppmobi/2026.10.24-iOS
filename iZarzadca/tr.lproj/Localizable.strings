@@ -885,3 +885,6 @@
 "Silne" = "Güçlü";
 "Pokaż hasło" = "Parolayı göster";
 /* END profile form and change password */
+
+"Usuń konto" = "Hesabı sil";
+"Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "Hesabınızı silmek istediğinizden emin misiniz? Bu geri alınamaz.";
