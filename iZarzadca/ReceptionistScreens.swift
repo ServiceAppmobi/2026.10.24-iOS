@@ -1943,6 +1943,18 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
         present(alert, animated: true)
     }
 
+    /// Shows a simple notice alert (e.g. voice preview errors).
+    private func showNotice(_ title: String, _ message: String) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
+    }
+
+    /// Syncs the current config (including selected voice) to the backend.
+    private func syncConfigToBackend() {
+        syncToBackend()
+    }
+
     /// Pushes all Receptionist settings to the backend when the tenant is linked.
     private func syncToBackend() {
         guard ReceptionistAPI.shared.isLinked else { return }
