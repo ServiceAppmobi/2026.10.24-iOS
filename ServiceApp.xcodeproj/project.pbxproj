@@ -134,9 +134,7 @@
 		3650B44D20B7F97E00530A6A /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E57555391E9671B3007D6967 /* UIKit.framework */; };
 		3650B44E20B7F97E00530A6A /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E57555371E9671A9007D6967 /* Security.framework */; };
 		3650B45020B7F97E00530A6A /* CoreLocation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A549EEC01D207FB6002B8126 /* CoreLocation.framework */; };
-		3650B45320B7F97E00530A6A /* bnr iPhone EN.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = E5B7DBE41EC5B69900E71381 /* bnr iPhone EN.mp4 */; };
 		3650B45420B7F97E00530A6A /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = EF0FF5BB204A6DD9000C1313 /* InfoPlist.strings */; };
-		3650B45520B7F97E00530A6A /* bnr iPhone PL.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = E5091D331ECB06F8007101DD /* bnr iPhone PL.mp4 */; };
 		3650B45620B7F97E00530A6A /* Lato-Heavy.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A5E269AB1D38D7B000DAB7D3 /* Lato-Heavy.ttf */; };
 		3650B45720B7F97E00530A6A /* Lato-ThinItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A5E269B61D38D7B000DAB7D3 /* Lato-ThinItalic.ttf */; };
 		3650B45820B7F97E00530A6A /* Lato-Light.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A5E269AE1D38D7B000DAB7D3 /* Lato-Light.ttf */; };
@@ -147,11 +145,9 @@
 		3650B45D20B7F97E00530A6A /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = EF0FF5C0204A6DDB000C1313 /* Localizable.strings */; };
 		3650B45E20B7F97E00530A6A /* Lato-SemiboldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A5E269B41D38D7B000DAB7D3 /* Lato-SemiboldItalic.ttf */; };
 		3650B45F20B7F97E00530A6A /* Lato-BlackItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A5E269A61D38D7B000DAB7D3 /* Lato-BlackItalic.ttf */; };
-		3650B46020B7F97E00530A6A /* bnr iPhone PT.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 36DAF92C2077FE92005BCCBB /* bnr iPhone PT.mp4 */; };
 		3650B46120B7F97E00530A6A /* Lato-HeavyItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A5E269AC1D38D7B000DAB7D3 /* Lato-HeavyItalic.ttf */; };
 		3650B46220B7F97E00530A6A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A5CBD93A1C97254000B2FF39 /* Assets.xcassets */; };
 		3650B46320B7F97E00530A6A /* Lato-HairlineItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A5E269AA1D38D7B000DAB7D3 /* Lato-HairlineItalic.ttf */; };
-		3650B46420B7F97E00530A6A /* bnr iPhone DE.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 36DAF92A2077FE92005BCCBB /* bnr iPhone DE.mp4 */; };
 		3650B46520B7F97E00530A6A /* Lato-BoldItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A5E269A81D38D7B000DAB7D3 /* Lato-BoldItalic.ttf */; };
 		3650B46620B7F97E00530A6A /* Lato-Semibold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A5E269B31D38D7B000DAB7D3 /* Lato-Semibold.ttf */; };
 		3650B46720B7F97E00530A6A /* Lato-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A5E269B01D38D7B000DAB7D3 /* Lato-Medium.ttf */; };
@@ -161,10 +157,6 @@
 		3650B46B20B7F97E00530A6A /* Lato-Thin.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A5E269B51D38D7B000DAB7D3 /* Lato-Thin.ttf */; };
 		3650B46C20B7F97E00530A6A /* Lato-LightItalic.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A5E269AF1D38D7B000DAB7D3 /* Lato-LightItalic.ttf */; };
 		3650B46D20B7F97E00530A6A /* Lato-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A5E269B21D38D7B000DAB7D3 /* Lato-Regular.ttf */; };
-		3650B46E20B7F97E00530A6A /* bnr iPhone ES.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 36DAF92B2077FE92005BCCBB /* bnr iPhone ES.mp4 */; };
-		36DAF92D2077FE92005BCCBB /* bnr iPhone DE.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 36DAF92A2077FE92005BCCBB /* bnr iPhone DE.mp4 */; };
-		36DAF92E2077FE92005BCCBB /* bnr iPhone ES.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 36DAF92B2077FE92005BCCBB /* bnr iPhone ES.mp4 */; };
-		36DAF92F2077FE92005BCCBB /* bnr iPhone PT.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = 36DAF92C2077FE92005BCCBB /* bnr iPhone PT.mp4 */; };
 		A50416661D41364A0097F507 /* AcceptedOrdersViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A50416651D41364A0097F507 /* AcceptedOrdersViewController.swift */; };
 		A50416681D41381F0097F507 /* PendingOrdersViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A50416671D41381F0097F507 /* PendingOrdersViewController.swift */; };
 		A504166A1D4138960097F507 /* FinishedOrdersViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A50416691D4138960097F507 /* FinishedOrdersViewController.swift */; };
@@ -244,7 +236,6 @@
 		E5091D2E1EC9C9CF007101DD /* Email.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5091D2D1EC9C9CF007101DD /* Email.swift */; };
 		E5091D301EC9CE76007101DD /* EmailTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5091D2F1EC9CE76007101DD /* EmailTableViewCell.swift */; };
 		E5091D321EC9F0C2007101DD /* EmailMessageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5091D311EC9F0C2007101DD /* EmailMessageViewController.swift */; };
-		E5091D341ECB06FC007101DD /* bnr iPhone PL.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = E5091D331ECB06F8007101DD /* bnr iPhone PL.mp4 */; };
 		E51F8D651E96403F00BA58DC /* PaymentHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = E51F8D641E96403F00BA58DC /* PaymentHelper.swift */; };
 		E51F8D671E9651B400BA58DC /* PaymentInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = E51F8D661E9651B400BA58DC /* PaymentInfo.swift */; };
 		E539B10A1E9B79AC0033E84F /* CommunityContactDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = E539B1091E9B79AC0033E84F /* CommunityContactDetails.swift */; };
@@ -273,7 +264,6 @@
 		E57555401E9671D6007D6967 /* libz.tbd in Frameworks */ = {isa = PBXBuildFile; fileRef = E575553F1E9671D6007D6967 /* libz.tbd */; };
 		E59301EF1EA77B9500EA3514 /* Announcement.swift in Sources */ = {isa = PBXBuildFile; fileRef = E59301EE1EA77B9500EA3514 /* Announcement.swift */; };
 		E59301F11EA77EAE00EA3514 /* AnnouncementTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E59301F01EA77EAE00EA3514 /* AnnouncementTableViewCell.swift */; };
-		E5B7DBE51EC5B77400E71381 /* bnr iPhone EN.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = E5B7DBE41EC5B69900E71381 /* bnr iPhone EN.mp4 */; };
 		E5B7DBE71EC5B86F00E71381 /* BannerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5B7DBE61EC5B86F00E71381 /* BannerViewController.swift */; };
 		E5B7DBEA1EC5F56000E71381 /* MessagesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5B7DBE91EC5F56000E71381 /* MessagesViewController.swift */; };
 		E5B7DBEC1EC5F5A800E71381 /* EmailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5B7DBEB1EC5F5A800E71381 /* EmailViewController.swift */; };
@@ -414,9 +404,6 @@
 		36DAF9272077ACDE005BCCBB /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		36DAF9282077ACDF005BCCBB /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/Localizable.strings; sourceTree = "<group>"; };
 		36DAF9292077ACE1005BCCBB /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/LaunchScreen.strings; sourceTree = "<group>"; };
-		36DAF92A2077FE92005BCCBB /* bnr iPhone DE.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "bnr iPhone DE.mp4"; sourceTree = "<group>"; };
-		36DAF92B2077FE92005BCCBB /* bnr iPhone ES.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "bnr iPhone ES.mp4"; sourceTree = "<group>"; };
-		36DAF92C2077FE92005BCCBB /* bnr iPhone PT.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "bnr iPhone PT.mp4"; sourceTree = "<group>"; };
 		5670E6A08150E41AFD8E2293 /* Pods-iZarzadca.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-iZarzadca.release.xcconfig"; path = "Pods/Target Support Files/Pods-iZarzadca/Pods-iZarzadca.release.xcconfig"; sourceTree = "<group>"; };
 		85E61BD6503CB88BFFB6642A /* Pods_iZarzadca.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_iZarzadca.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		A1B2C3D42026000200000001 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -518,7 +505,6 @@
 		E5091D2D1EC9C9CF007101DD /* Email.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Email.swift; sourceTree = "<group>"; };
 		E5091D2F1EC9CE76007101DD /* EmailTableViewCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EmailTableViewCell.swift; sourceTree = "<group>"; };
 		E5091D311EC9F0C2007101DD /* EmailMessageViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EmailMessageViewController.swift; sourceTree = "<group>"; };
-		E5091D331ECB06F8007101DD /* bnr iPhone PL.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "bnr iPhone PL.mp4"; sourceTree = "<group>"; };
 		E51F8D641E96403F00BA58DC /* PaymentHelper.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PaymentHelper.swift; sourceTree = "<group>"; };
 		E51F8D661E9651B400BA58DC /* PaymentInfo.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PaymentInfo.swift; sourceTree = "<group>"; };
 		E539B1091E9B79AC0033E84F /* CommunityContactDetails.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CommunityContactDetails.swift; sourceTree = "<group>"; };
@@ -546,7 +532,6 @@
 		E575553F1E9671D6007D6967 /* libz.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libz.tbd; path = usr/lib/libz.tbd; sourceTree = SDKROOT; };
 		E59301EE1EA77B9500EA3514 /* Announcement.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Announcement.swift; sourceTree = "<group>"; };
 		E59301F01EA77EAE00EA3514 /* AnnouncementTableViewCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AnnouncementTableViewCell.swift; sourceTree = "<group>"; };
-		E5B7DBE41EC5B69900E71381 /* bnr iPhone EN.mp4 */ = {isa = PBXFileReference; lastKnownFileType = file; path = "bnr iPhone EN.mp4"; sourceTree = "<group>"; };
 		E5B7DBE61EC5B86F00E71381 /* BannerViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BannerViewController.swift; sourceTree = "<group>"; };
 		E5B7DBE91EC5F56000E71381 /* MessagesViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = MessagesViewController.swift; sourceTree = "<group>"; };
 		E5B7DBEB1EC5F5A800E71381 /* EmailViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EmailViewController.swift; sourceTree = "<group>"; };
@@ -942,11 +927,6 @@
 		A5E2697F1D38D73300DAB7D3 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				36DAF92A2077FE92005BCCBB /* bnr iPhone DE.mp4 */,
-				36DAF92B2077FE92005BCCBB /* bnr iPhone ES.mp4 */,
-				36DAF92C2077FE92005BCCBB /* bnr iPhone PT.mp4 */,
-				E5B7DBE41EC5B69900E71381 /* bnr iPhone EN.mp4 */,
-				E5091D331ECB06F8007101DD /* bnr iPhone PL.mp4 */,
 				A5E269801D38D73E00DAB7D3 /* Fonts */,
 			);
 			name = Resources;
@@ -1258,9 +1238,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3650B45320B7F97E00530A6A /* bnr iPhone EN.mp4 in Resources */,
 				3650B45420B7F97E00530A6A /* InfoPlist.strings in Resources */,
-				3650B45520B7F97E00530A6A /* bnr iPhone PL.mp4 in Resources */,
 				3650B45620B7F97E00530A6A /* Lato-Heavy.ttf in Resources */,
 				3650B45720B7F97E00530A6A /* Lato-ThinItalic.ttf in Resources */,
 				3650B45820B7F97E00530A6A /* Lato-Light.ttf in Resources */,
@@ -1271,11 +1249,9 @@
 				3650B45D20B7F97E00530A6A /* Localizable.strings in Resources */,
 				3650B45E20B7F97E00530A6A /* Lato-SemiboldItalic.ttf in Resources */,
 				3650B45F20B7F97E00530A6A /* Lato-BlackItalic.ttf in Resources */,
-				3650B46020B7F97E00530A6A /* bnr iPhone PT.mp4 in Resources */,
 				3650B46120B7F97E00530A6A /* Lato-HeavyItalic.ttf in Resources */,
 				3650B46220B7F97E00530A6A /* Assets.xcassets in Resources */,
 				3650B46320B7F97E00530A6A /* Lato-HairlineItalic.ttf in Resources */,
-				3650B46420B7F97E00530A6A /* bnr iPhone DE.mp4 in Resources */,
 				3650B46520B7F97E00530A6A /* Lato-BoldItalic.ttf in Resources */,
 				3650B46620B7F97E00530A6A /* Lato-Semibold.ttf in Resources */,
 				3650B46720B7F97E00530A6A /* Lato-Medium.ttf in Resources */,
@@ -1289,7 +1265,6 @@
 				F01450110000000000000002 /* Poppins-Medium.ttf in Resources */,
 				F01450110000000000000003 /* Poppins-SemiBold.ttf in Resources */,
 				F01450110000000000000004 /* Poppins-Bold.ttf in Resources */,
-				3650B46E20B7F97E00530A6A /* bnr iPhone ES.mp4 in Resources */,
 				F0145002000000000000000F /* Promote.storyboard in Resources */,
 				F01450210000000000000002 /* PrivacyInfo.xcprivacy in Resources */,
 			);
@@ -1299,9 +1274,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E5B7DBE51EC5B77400E71381 /* bnr iPhone EN.mp4 in Resources */,
 				EF0FF5B9204A6DD9000C1313 /* InfoPlist.strings in Resources */,
-				E5091D341ECB06FC007101DD /* bnr iPhone PL.mp4 in Resources */,
 				A5E269BD1D38D7B000DAB7D3 /* Lato-Heavy.ttf in Resources */,
 				A5E269C81D38D7B000DAB7D3 /* Lato-ThinItalic.ttf in Resources */,
 				A5E269C01D38D7B000DAB7D3 /* Lato-Light.ttf in Resources */,
@@ -1312,11 +1285,9 @@
 				EF0FF5BE204A6DDB000C1313 /* Localizable.strings in Resources */,
 				A5E269C61D38D7B000DAB7D3 /* Lato-SemiboldItalic.ttf in Resources */,
 				A5E269B81D38D7B000DAB7D3 /* Lato-BlackItalic.ttf in Resources */,
-				36DAF92F2077FE92005BCCBB /* bnr iPhone PT.mp4 in Resources */,
 				A5E269BE1D38D7B000DAB7D3 /* Lato-HeavyItalic.ttf in Resources */,
 				A5CBD93B1C97254000B2FF39 /* Assets.xcassets in Resources */,
 				A5E269BC1D38D7B000DAB7D3 /* Lato-HairlineItalic.ttf in Resources */,
-				36DAF92D2077FE92005BCCBB /* bnr iPhone DE.mp4 in Resources */,
 				A5E269BA1D38D7B000DAB7D3 /* Lato-BoldItalic.ttf in Resources */,
 				A5E269C51D38D7B000DAB7D3 /* Lato-Semibold.ttf in Resources */,
 				A5E269C21D38D7B000DAB7D3 /* Lato-Medium.ttf in Resources */,
@@ -1330,7 +1301,6 @@
 				F01450120000000000000002 /* Poppins-Medium.ttf in Resources */,
 				F01450120000000000000003 /* Poppins-SemiBold.ttf in Resources */,
 				F01450120000000000000004 /* Poppins-Bold.ttf in Resources */,
-				36DAF92E2077FE92005BCCBB /* bnr iPhone ES.mp4 in Resources */,
 				F0145001000000000000000F /* Promote.storyboard in Resources */,
 				F01450210000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 			);

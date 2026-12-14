@@ -311,20 +311,6 @@ class OrderServiceStep1ViewController: UIViewController  {
         ])
     }
     
-//    fileprivate func playVideo() throws {
-//        guard let path = Bundle.main.path(forResource: "concBANNER01_3", ofType:"mp4") else {
-//            throw AppError.invalidResource("concBANNER01_3", "mp4")
-//        }
-//        let player = AVPlayer(url: Foundation.URL(fileURLWithPath: path))
-//        let playerController = AVPlayerViewController()
-//        playerController.showsPlaybackControls = false
-//        playerController.player = player
-//        
-//        
-//        //self.presentViewController(playerController, animated: true) {
-//            //player.play()
-//        //}
-//    }
     
     @IBAction func showServiceGroupOrDismiss(_ sender: AnyObject) {
         if serviceGroupDropDown.isHidden {
