@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F01450210000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F01450200000000000000001 /* PrivacyInfo.xcprivacy */; };
+		F01450210000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F01450200000000000000001 /* PrivacyInfo.xcprivacy */; };
 		3650B3D620B7F97E00530A6A /* CreditCardDetailsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF6A021E1DEBA60D0041D9C4 /* CreditCardDetailsViewController.swift */; };
 		06FB4A3EC5E983E9C88985B7 /* ReceptionistAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 194111FC0C0ACF021FA449B8 /* ReceptionistAPI.swift */; };
 		06FB4A3EC5E983E9C88985B6 /* ReceptionistAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 194111FC0C0ACF021FA449B8 /* ReceptionistAPI.swift */; };
@@ -471,6 +473,7 @@
 		A5CBD93A1C97254000B2FF39 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A5CBD93D1C97254000B2FF39 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		A5CBD93F1C97254000B2FF39 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F01450200000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A5CBD9481C97254000B2FF39 /* iZarzadcaTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iZarzadcaTests.swift; sourceTree = "<group>"; };
 		A5CBD94A1C97254000B2FF39 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A5CBD9531C97254000B2FF39 /* iZarzadcaUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iZarzadcaUITests.swift; sourceTree = "<group>"; };
@@ -853,6 +856,7 @@
 				A5CBD93A1C97254000B2FF39 /* Assets.xcassets */,
 				A5CBD93C1C97254000B2FF39 /* LaunchScreen.storyboard */,
 				A5CBD93F1C97254000B2FF39 /* Info.plist */,
+				F01450200000000000000001 /* PrivacyInfo.xcprivacy */,
 			);
 			name = "Supporting files";
 			sourceTree = "<group>";
@@ -1287,6 +1291,7 @@
 				F01450110000000000000004 /* Poppins-Bold.ttf in Resources */,
 				3650B46E20B7F97E00530A6A /* bnr iPhone ES.mp4 in Resources */,
 				F0145002000000000000000F /* Promote.storyboard in Resources */,
+				F01450210000000000000002 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1327,6 +1332,7 @@
 				F01450120000000000000004 /* Poppins-Bold.ttf in Resources */,
 				36DAF92E2077FE92005BCCBB /* bnr iPhone ES.mp4 in Resources */,
 				F0145001000000000000000F /* Promote.storyboard in Resources */,
+				F01450210000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
