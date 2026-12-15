@@ -72,7 +72,7 @@ extension Constants {
     static let defaultLiveStripePublishableKey = "pk_live_51RaEuhJfsGTuLiItehzBCpSwFQdwaoWEFfOnGPk3CpTU6kHYWvqjLy9e2K3rkqTYAroKWsQJ7dIwn2OfeAcZWdN800B3Lk9vDF"
 
     /// Return URL scheme registered in Info.plist CFBundleURLTypes for Stripe 3DS / BLIK / P24 / PIX redirects
-    static let stripeReturnURL = "com.izarzadca.bepro://stripe-redirect"
+    static let stripeReturnURL = "com.izarzadca.bepro.ServiceApp://stripe-redirect"
 
     static var stripePublishableKey: String {
         let configured = (Bundle.main.object(forInfoDictionaryKey: "StripePublishableKey") as? String ?? "")
