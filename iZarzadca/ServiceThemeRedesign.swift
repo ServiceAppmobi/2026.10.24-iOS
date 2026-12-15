@@ -126,36 +126,42 @@ enum ServiceTheme {
         ]
         control.setTitleTextAttributes(normalAttrs, for: .normal)
         control.setTitleTextAttributes(selectedAttrs, for: .selected)
-        // White track like the bottom bar; selected segment uses the same
-        // #2F80FF -> #00C6FF gradient, r=16 corners and blue glow shadow.
+        control.setTitleTextAttributes(selectedAttrs, for: .highlighted)
+        // White track like the bottom bar. The selected pill itself is drawn by
+        // ServiceAppPillSegmentedControl (gradient layer inset inside the segment,
+        // exactly like ServiceAppBottomBar tabs) — a stretched background image
+        // filled the whole segment with square edges and no shadow.
         control.backgroundColor = .white
         control.selectedSegmentTintColor = .clear
-        control.tintColor = DK.blue
-        let gradient = UIGraphicsImageRenderer(size: CGSize(width: 120, height: 44)).image { ctx in
-            let colors = [DK.blue.cgColor, DK.cyan.cgColor] as CFArray
-            if let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
-                ctx.cgContext.addPath(UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: 120, height: 44), cornerRadius: 16).cgPath); ctx.cgContext.clip(); ctx.cgContext.drawLinearGradient(grad, start: .zero, end: CGPoint(x: 120, y: 44), options: [])
-            }
-        }.resizableImage(withCapInsets: UIEdgeInsets(top: 0, left: 20, bottom: 0, right: 20))
-        let white = UIGraphicsImageRenderer(size: CGSize(width: 1, height: 1)).image { ctx in
-            UIColor.white.setFill(); ctx.fill(CGRect(x: 0, y: 0, width: 1, height: 1))
+        control.tintColor = .clear
+        let clear = UIGraphicsImageRenderer(size: CGSize(width: 1, height: 1)).image { ctx in
+            UIColor.clear.setFill(); ctx.fill(CGRect(x: 0, y: 0, width: 1, height: 1))
         }
-        control.setBackgroundImage(white, for: .normal, barMetrics: .default)
-        control.setBackgroundImage(gradient, for: .selected, barMetrics: .default)
-        control.setDividerImage(white, forLeftSegmentState: .normal, rightSegmentState: .normal, barMetrics: .default)
-        control.layer.cornerRadius = 16
+        for state: UIControl.State in [.normal, .selected, .highlighted, .disabled] {
+            control.setBackgroundImage(clear, for: state, barMetrics: .default)
+        }
+        for left: UIControl.State in [.normal, .selected, .highlighted, .disabled] {
+            for right: UIControl.State in [.normal, .selected, .highlighted, .disabled] {
+                control.setDividerImage(clear, forLeftSegmentState: left, rightSegmentState: right, barMetrics: .default)
+            }
+        }
+        control.layer.cornerRadius = 0
         control.layer.masksToBounds = false
-        control.layer.shadowColor = DK.blueGlow.cgColor
-        control.layer.shadowOffset = CGSize(width: 0, height: 4)
-        control.layer.shadowRadius = 6
-        control.layer.shadowOpacity = 0.85
-        // Inset from screen edges like the bottom menu (storyboard pins full-width)
+        control.layer.shadowOpacity = 0
+        // Inset from screen edges like the content below (storyboard pins full-width).
+        // Storyboard stores the trailing constraint reversed
+        // (superview.trailing = control.trailing + constant), so the sign depends
+        // on which item is the control; setting -16 unconditionally pushed the
+        // control 16pt past the right edge and clipped the last segment.
         if let sv = control.superview {
             for c in sv.constraints where c.firstItem === control || c.secondItem === control {
-                if c.firstAttribute == .leading || c.secondAttribute == .leading { c.constant = 16 }
-                if c.firstAttribute == .trailing || c.secondAttribute == .trailing { c.constant = -16 }
+                if c.firstItem === control && c.firstAttribute == .leading { c.constant = 16 }
+                if c.secondItem === control && c.secondAttribute == .leading { c.constant = -16 }
+                if c.firstItem === control && c.firstAttribute == .trailing { c.constant = -16 }
+                if c.secondItem === control && c.secondAttribute == .trailing { c.constant = 16 }
             }
         }
+        (control as? ServiceAppPillSegmentedControl)?.refreshPill(animated: false)
     }
 
     /// Styles a UIButton to match the unified bottom-bar visual style (#2F80FF -> #00C6FF, r=16, Poppins-Bold, blueGlow shadow)
@@ -166,7 +172,7 @@ enum ServiceTheme {
         button.titleLabel?.font = boldFont(15)
         button.layer.cornerRadius = 16
         button.clipsToBounds = false
-        button.layer.shadowColor = DK.blueGlow.cgColor
+        button.layer.shadowColor = DK.blue.withAlphaComponent(0.32).cgColor
         button.layer.shadowOffset = CGSize(width: 0, height: 4)
         button.layer.shadowRadius = 6
         button.layer.shadowOpacity = 1.0
@@ -185,7 +191,8 @@ enum ServiceTheme {
     static func refreshAndroidGradientFrame(_ button: UIButton) {
         let r = min(16, button.bounds.height > 0 ? button.bounds.height / 2 : 16)
         button.layer.cornerRadius = r
-        if let grad = button.layer.sublayers?.first(where: { $0.name == "sa_android_grad" }) {
+        if let grad = button.layer.sublayers?.first(where: { $0.name == "sa_android_grad" }),
+           button.bounds.width > 0 && button.bounds.height > 0 {
             grad.frame = button.bounds
             grad.cornerRadius = r
         }
@@ -462,6 +469,87 @@ final class ServiceAppTopBarButton: UIControl {
     }
 }
 
+
+/// Top segmented menu (Enquiry / My orders) drawn exactly like the bottom bar:
+/// white track, selected segment is a #2F80FF -> #00C6FF gradient pill inset
+/// inside its segment (r=16, blue shadow offset 4 / radius 6), unselected
+/// titles muted. Native segment backgrounds are cleared in
+/// `ServiceTheme.styleAndroidTabControl`; this class only positions the pill.
+final class ServiceAppPillSegmentedControl: UISegmentedControl {
+    private let pillView = UIView()
+    private let pillGradient = DK.gradientLayer()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        commonInit()
+    }
+
+    override init(items: [Any]?) {
+        super.init(items: items)
+        commonInit()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        commonInit()
+    }
+
+    private func commonInit() {
+        backgroundColor = .white
+        pillView.isUserInteractionEnabled = false
+        pillView.backgroundColor = .clear
+        pillView.layer.cornerRadius = 16
+        pillView.layer.shadowColor = DK.blue.withAlphaComponent(0.32).cgColor
+        pillView.layer.shadowOffset = CGSize(width: 0, height: 4)
+        pillView.layer.shadowRadius = 6
+        pillView.layer.shadowOpacity = 1
+        pillGradient.cornerRadius = 16
+        pillView.layer.insertSublayer(pillGradient, at: 0)
+        insertSubview(pillView, at: 0)
+        addTarget(self, action: #selector(selectionChanged), for: .valueChanged)
+    }
+
+    @objc private func selectionChanged() {
+        refreshPill(animated: true)
+    }
+
+    func refreshPill(animated: Bool) {
+        guard numberOfSegments > 0, bounds.width > 0, bounds.height > 0,
+              selectedSegmentIndex >= 0, selectedSegmentIndex < numberOfSegments else {
+            pillView.isHidden = true
+            return
+        }
+        pillView.isHidden = false
+        let segmentWidth = bounds.width / CGFloat(numberOfSegments)
+        let segmentRect = CGRect(x: segmentWidth * CGFloat(selectedSegmentIndex),
+                                 y: 0, width: segmentWidth, height: bounds.height)
+        // Same spacing as the bottom bar stack (4pt between pills, pill height
+        // fills the track minus a small vertical inset).
+        let pillRect = segmentRect.insetBy(dx: 2, dy: 3)
+        let apply = {
+            self.pillView.frame = pillRect
+            self.pillGradient.frame = self.pillView.bounds
+            self.pillView.layer.shadowPath =
+                UIBezierPath(roundedRect: self.pillView.bounds, cornerRadius: 16).cgPath
+        }
+        if animated {
+            UIView.animate(withDuration: 0.2, animations: apply)
+        } else {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            apply()
+            CATransaction.commit()
+        }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        // Keep the pill behind the segment titles (native backgrounds are clear).
+        sendSubviewToBack(pillView)
+        refreshPill(animated: false)
+    }
+}
+
 final class ServiceAppGradientButton: UIButton {
     private let gradLayer = DK.gradientLayer()
 
@@ -481,7 +569,7 @@ final class ServiceAppGradientButton: UIButton {
         layer.cornerRadius = 16
         gradLayer.cornerRadius = 16
         clipsToBounds = false
-        layer.shadowColor = DK.blueGlow.cgColor
+        layer.shadowColor = DK.blue.withAlphaComponent(0.32).cgColor
         layer.shadowOffset = CGSize(width: 0, height: 4)
         layer.shadowRadius = 6
         layer.shadowOpacity = 1.0
@@ -957,7 +1045,10 @@ extension ServiceTheme {
 
     /// Bottom-menu gradient style (r=16, #2F80FF -> #00C6FF, blue glow shadow)
     static func makeAndroidSolidBlueButton(title: String, iconName: String? = nil, height: CGFloat = 52) -> UIButton {
-        let btn = UIButton(type: .system)
+        // ServiceAppGradientButton resizes its gradient in layoutSubviews; a plain
+        // UIButton styled once at creation kept a zero-frame gradient (white text
+        // on white) when refresh ran before the button had bounds.
+        let btn = ServiceAppGradientButton(type: .system)
         btn.backgroundColor = .clear
         btn.setTitleColor(.white, for: .normal)
         btn.tintColor = .white
@@ -965,7 +1056,6 @@ extension ServiceTheme {
         btn.layer.cornerRadius = 16
         btn.translatesAutoresizingMaskIntoConstraints = false
         btn.heightAnchor.constraint(equalToConstant: height).isActive = true
-        styleAndroidGradientButton(btn)
         if let iconName = iconName, let img = UIImage(systemName: iconName, withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)) {
             btn.setImage(img, for: .normal)
             btn.setTitle("  " + title, for: .normal)
@@ -989,7 +1079,7 @@ extension ServiceTheme {
 
     /// Bottom-menu gradient style (r=16, #2F80FF -> #00C6FF, blue glow shadow)
     static func makeAndroidPromotionButton(title: String, iconName: String? = "megaphone.fill", height: CGFloat = 52) -> UIButton {
-        let btn = UIButton(type: .system)
+        let btn = ServiceAppGradientButton(type: .system)
         btn.backgroundColor = .clear
         btn.setTitleColor(.white, for: .normal)
         btn.tintColor = .white
@@ -997,7 +1087,6 @@ extension ServiceTheme {
         btn.layer.cornerRadius = 16
         btn.translatesAutoresizingMaskIntoConstraints = false
         btn.heightAnchor.constraint(equalToConstant: height).isActive = true
-        styleAndroidGradientButton(btn)
         if let iconName = iconName, let img = UIImage(systemName: iconName, withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)) {
             btn.setImage(img, for: .normal)
             btn.setTitle("  " + title, for: .normal)
@@ -1726,6 +1815,10 @@ final class AndroidEmptyStateView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        // Gradient frames must follow bounds on every layout pass; the metrics
+        // guard below previously froze them at zero (invisible buttons).
+        [refreshButton, promoteButton, modifyAreaButton].compactMap { $0 }
+            .forEach { ServiceTheme.refreshAndroidGradientFrame($0) }
         let m = ResponsiveMetrics.forView(self)
         guard m != lastMetrics else { return }
         lastMetrics = m
@@ -1855,6 +1948,8 @@ final class AndroidEnquiryBottomBar: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        [refreshBtn, areaBtn, promoteBtn].compactMap { $0 }
+            .forEach { ServiceTheme.refreshAndroidGradientFrame($0) }
         let m = ResponsiveMetrics.forView(self)
         guard m != lastMetrics else { return }
         lastMetrics = m
