@@ -2,7 +2,8 @@
 //  ReceptionistScreens.swift
 //  ServiceApp — "Moja Recepcjonistka" (AI receptionist): home, settings, call summary, live call, help.
 //
-//  Demo module: in-memory sample data only, no networking, persistence or telephony APIs.
+//  Demo example calls use the natural recordings from receptionist.serviceapp.mobi
+//  (ServiceApp-owned website audio, /audio/{language}-{scenario}.mp3).
 //
 
 import UIKit
@@ -107,8 +108,147 @@ private struct ReceptionistCallRecord {
     let transcript: [ReceptionistLine]
     var originalLanguageCode: String = "pt"
     var recordingUrl: String? = nil
+    /// Website example scenario index (0=plumber, 1=electrician, 2=HVAC) for demo calls.
+    var exampleScenarioIndex: Int? = nil
     var fromLive = false
     var isRealBackendCall = false
+}
+
+
+/// Natural example-call recordings hosted on Pawel's Receptionist website.
+/// Mapping: Pedro Silva (tap/plumbing) -> scenario 0, Mateo Garcia (electrical) -> 1,
+/// Ana Costa (air conditioning) -> 2. Website languages en/es/pt/fr map 1:1 to the
+/// same mobile app language codes; other app languages keep translated TTS fallback.
+private enum ReceptionistExampleAudio {
+    static let supportedLanguageCodes: Set<String> = ["en", "es", "pt", "fr"]
+
+    static func url(languageCode: String, scenarioIndex: Int) -> URL? {
+        guard supportedLanguageCodes.contains(languageCode) else { return nil }
+        return URL(string: "https://receptionist.serviceapp.mobi/audio/\(languageCode)-\(scenarioIndex).mp3")
+    }
+
+    static func lines(languageCode: String, scenarioIndex: Int) -> [ReceptionistLine]? {
+        transcripts[languageCode]?[scenarioIndex]
+    }
+
+    private static let transcripts: [String: [Int: [ReceptionistLine]]] = [
+        "en": [
+            0: [
+                ReceptionistLine(speaker: .client, text: "Hi, my pipe burst! Water is everywhere."),
+                ReceptionistLine(speaker: .ai, text: "Hello, this is Receptionist for plumbing services. How can I help you?"),
+                ReceptionistLine(speaker: .client, text: "I need a plumber urgently. Can someone come tomorrow morning?"),
+                ReceptionistLine(speaker: .ai, text: "Of course. I have tomorrow at 9:00. What is your address?"),
+                ReceptionistLine(speaker: .client, text: "Yes, 9:00 works. It’s 12 Maple Street."),
+                ReceptionistLine(speaker: .ai, text: "Perfect, I booked it in the calendar and I’m sending you an SMS / WhatsApp confirmation right now. See you tomorrow!"),
+                ReceptionistLine(speaker: .client, text: "Thank you so much! See you tomorrow."),
+            ],
+            1: [
+                ReceptionistLine(speaker: .client, text: "Hi, half my kitchen has no power. The lights keep flickering."),
+                ReceptionistLine(speaker: .ai, text: "Hello, this is Receptionist for electrical services. How can I help?"),
+                ReceptionistLine(speaker: .client, text: "I need an electrician today, in the afternoon if possible."),
+                ReceptionistLine(speaker: .ai, text: "I have today at 4:30. What is your address and phone number?"),
+                ReceptionistLine(speaker: .client, text: "Yes, 4:30 is perfect. It’s 8 Oak Avenue."),
+                ReceptionistLine(speaker: .ai, text: "Perfect, I booked it in the calendar and I’m sending you an SMS / WhatsApp confirmation right now. See you today!"),
+                ReceptionistLine(speaker: .client, text: "Great, thank you! See you at 4:30."),
+            ],
+            2: [
+                ReceptionistLine(speaker: .client, text: "Hi, our air conditioning stopped cooling. It is so hot inside."),
+                ReceptionistLine(speaker: .ai, text: "Hello, this is Receptionist for air conditioning services. How can I help?"),
+                ReceptionistLine(speaker: .client, text: "Can someone check it tomorrow morning?"),
+                ReceptionistLine(speaker: .ai, text: "Yes, I have tomorrow at 11:00. What is your address?"),
+                ReceptionistLine(speaker: .client, text: "Yes, 11:00 works for me. It’s 45 Pine Road."),
+                ReceptionistLine(speaker: .ai, text: "Perfect, I booked it in the calendar and I’m sending you an SMS / WhatsApp confirmation right now. See you tomorrow!"),
+                ReceptionistLine(speaker: .client, text: "Thank you! See you tomorrow."),
+            ],
+        ],
+        "es": [
+            0: [
+                ReceptionistLine(speaker: .client, text: "Hola, ¡se me reventó una tubería! Hay agua por todos lados."),
+                ReceptionistLine(speaker: .ai, text: "Hola, soy Recepcionista de servicios de fontanería. ¿Cómo puedo ayudarte?"),
+                ReceptionistLine(speaker: .client, text: "Necesito un fontanero urgente. ¿Puede venir alguien mañana por la mañana?"),
+                ReceptionistLine(speaker: .ai, text: "Claro. Tengo mañana a las 9:00. ¿Cuál es tu dirección?"),
+                ReceptionistLine(speaker: .client, text: "Sí, las 9:00 me viene bien. Es Maple Street 12."),
+                ReceptionistLine(speaker: .ai, text: "Perfecto, lo he reservado en el calendario y te envío ahora mismo la confirmación por SMS / WhatsApp. ¡Nos vemos mañana!"),
+                ReceptionistLine(speaker: .client, text: "¡Muchas gracias! ¡Nos vemos mañana!"),
+            ],
+            1: [
+                ReceptionistLine(speaker: .client, text: "Hola, la mitad de mi cocina no tiene luz. Las luces parpadean."),
+                ReceptionistLine(speaker: .ai, text: "Hola, soy Recepcionista de servicios eléctricos. ¿Cómo puedo ayudarte?"),
+                ReceptionistLine(speaker: .client, text: "Necesito un electricista hoy, por la tarde si es posible."),
+                ReceptionistLine(speaker: .ai, text: "Tengo hoy a las 4:30. ¿Cuál es tu dirección y teléfono?"),
+                ReceptionistLine(speaker: .client, text: "Sí, las 4:30 es perfecto. Es Oak Avenue 8."),
+                ReceptionistLine(speaker: .ai, text: "Perfecto, lo he reservado en el calendario y te envío ahora mismo la confirmación por SMS / WhatsApp. ¡Nos vemos hoy!"),
+                ReceptionistLine(speaker: .client, text: "¡Genial, gracias! Nos vemos a las 4:30."),
+            ],
+            2: [
+                ReceptionistLine(speaker: .client, text: "Hola, nuestro aire acondicionado dejó de enfriar. Hace mucho calor dentro."),
+                ReceptionistLine(speaker: .ai, text: "Hola, soy Recepcionista de servicios de climatización. ¿Cómo puedo ayudarte?"),
+                ReceptionistLine(speaker: .client, text: "¿Puede alguien revisarlo mañana por la mañana?"),
+                ReceptionistLine(speaker: .ai, text: "Sí, tengo mañana a las 11:00. ¿Cuál es tu dirección?"),
+                ReceptionistLine(speaker: .client, text: "Sí, las 11:00 me viene bien. Es Pine Road 45."),
+                ReceptionistLine(speaker: .ai, text: "Perfecto, lo he reservado en el calendario y te envío ahora mismo la confirmación por SMS / WhatsApp. ¡Nos vemos mañana!"),
+                ReceptionistLine(speaker: .client, text: "¡Gracias! ¡Nos vemos mañana!"),
+            ],
+        ],
+        "pt": [
+            0: [
+                ReceptionistLine(speaker: .client, text: "Olá, meu cano estourou! Água por todo lado!"),
+                ReceptionistLine(speaker: .ai, text: "Olá, aqui é a Recepcionista de serviços de encanamento. Como posso ajudar?"),
+                ReceptionistLine(speaker: .client, text: "Preciso de um encanador urgente. Alguém pode vir amanhã de manhã?"),
+                ReceptionistLine(speaker: .ai, text: "Claro. Tenho amanhã às 9h. Qual é o seu endereço?"),
+                ReceptionistLine(speaker: .client, text: "Sim, 9h funciona. É Maple Street, 12."),
+                ReceptionistLine(speaker: .ai, text: "Perfeito, agendei no calendário e estou enviando agora a confirmação por SMS / WhatsApp. Até amanhã!"),
+                ReceptionistLine(speaker: .client, text: "Muito obrigada! Até amanhã!"),
+            ],
+            1: [
+                ReceptionistLine(speaker: .client, text: "Olá, metade da minha cozinha está sem energia. As luzes estão piscando."),
+                ReceptionistLine(speaker: .ai, text: "Olá, aqui é a Recepcionista de serviços elétricos. Como posso ajudar?"),
+                ReceptionistLine(speaker: .client, text: "Preciso de um eletricista hoje, à tarde se possível."),
+                ReceptionistLine(speaker: .ai, text: "Tenho hoje às 16h30. Qual é o seu endereço e telefone?"),
+                ReceptionistLine(speaker: .client, text: "Sim, 16h30 é perfeito. É Oak Avenue, 8."),
+                ReceptionistLine(speaker: .ai, text: "Perfeito, agendei no calendário e estou enviando agora a confirmação por SMS / WhatsApp. Até hoje!"),
+                ReceptionistLine(speaker: .client, text: "Ótimo, obrigada! Até às 16h30."),
+            ],
+            2: [
+                ReceptionistLine(speaker: .client, text: "Olá, nosso ar-condicionado parou de gelar. Está muito quente aqui dentro."),
+                ReceptionistLine(speaker: .ai, text: "Olá, aqui é a Recepcionista de serviços de climatização. Como posso ajudar?"),
+                ReceptionistLine(speaker: .client, text: "Alguém pode verificar amanhã de manhã?"),
+                ReceptionistLine(speaker: .ai, text: "Sim, tenho amanhã às 11h. Qual é o seu endereço?"),
+                ReceptionistLine(speaker: .client, text: "Sim, 11h funciona para mim. É Pine Road, 45."),
+                ReceptionistLine(speaker: .ai, text: "Perfeito, agendei no calendário e estou enviando agora a confirmação por SMS / WhatsApp. Até amanhã!"),
+                ReceptionistLine(speaker: .client, text: "Obrigada! Até amanhã!"),
+            ],
+        ],
+        "fr": [
+            0: [
+                ReceptionistLine(speaker: .client, text: "Bonjour, mon tuyau a éclaté ! Il y a de l’eau partout !"),
+                ReceptionistLine(speaker: .ai, text: "Bonjour, c’est Réceptionniste pour les services de plomberie. Comment puis-je vous aider ?"),
+                ReceptionistLine(speaker: .client, text: "J’ai besoin d’un plombier en urgence. Quelqu’un peut venir demain matin ?"),
+                ReceptionistLine(speaker: .ai, text: "Bien sûr. J’ai demain à 9h00. Quelle est votre adresse ?"),
+                ReceptionistLine(speaker: .client, text: "Oui, 9h00 me convient. C’est au 12, rue Maple."),
+                ReceptionistLine(speaker: .ai, text: "Parfait, j’ai réservé dans le calendrier et je vous envoie tout de suite la confirmation par SMS / WhatsApp. À demain !"),
+                ReceptionistLine(speaker: .client, text: "Merci beaucoup ! À demain !"),
+            ],
+            1: [
+                ReceptionistLine(speaker: .client, text: "Bonjour, la moitié de ma cuisine n’a plus de courant. Les lumières clignotent."),
+                ReceptionistLine(speaker: .ai, text: "Bonjour, c’est Réceptionniste pour les services électriques. Comment puis-je vous aider ?"),
+                ReceptionistLine(speaker: .client, text: "J’ai besoin d’un électricien aujourd’hui, l’après-midi si possible."),
+                ReceptionistLine(speaker: .ai, text: "J’ai aujourd’hui à 16h30. Quelle est votre adresse et votre numéro ?"),
+                ReceptionistLine(speaker: .client, text: "Oui, 16h30 c’est parfait. C’est au 8, avenue Oak."),
+                ReceptionistLine(speaker: .ai, text: "Parfait, j’ai réservé dans le calendrier et je vous envoie tout de suite la confirmation par SMS / WhatsApp. À tout à l’heure !"),
+                ReceptionistLine(speaker: .client, text: "Super, merci ! À 16h30."),
+            ],
+            2: [
+                ReceptionistLine(speaker: .client, text: "Bonjour, notre climatisation ne refroidit plus. Il fait très chaud à l’intérieur."),
+                ReceptionistLine(speaker: .ai, text: "Bonjour, c’est Réceptionniste pour la climatisation. Comment puis-je vous aider ?"),
+                ReceptionistLine(speaker: .client, text: "Quelqu’un peut vérifier demain matin ?"),
+                ReceptionistLine(speaker: .ai, text: "Oui, j’ai demain à 11h00. Quelle est votre adresse ?"),
+                ReceptionistLine(speaker: .client, text: "Oui, 11h00 me convient. C’est au 45, rue Pine."),
+                ReceptionistLine(speaker: .ai, text: "Parfait, j’ai réservé dans le calendrier et je vous envoie tout de suite la confirmation par SMS / WhatsApp. À demain !"),
+                ReceptionistLine(speaker: .client, text: "Merci ! À demain !"),
+            ],
+        ],
+    ]
 }
 
 private struct ReceptionistService: Codable, Equatable {
@@ -651,47 +791,31 @@ private final class ReceptionistDemoStore {
     var calls: [ReceptionistCallRecord] = ReceptionistPrefs.demoDataPurged ? [] : [
         ReceptionistCallRecord(
             id: "call-1", name: "Pedro Silva", service: DK.tr("Naprawa kranu", "Tap repair"), time: "10:15",
-            dateLabel: DK.tr("Czwartek 9:00 • Zapisano", "Thursday 09:00 • Booked"), phone: "+55 11 98412-3456", duration: "02:34", status: .booked,
-            summary: DK.tr("Klient: cieknie kran w kuchni, chce termin w czwartek rano", "Pedro Silva — leaking kitchen tap. Booked for Thursday 09:00 at Rua Augusta 120."),
-            calendarNote: DK.tr("Zapisano w kalendarzu: Czwartek 9:00, Calle Sol 12", "Saved to calendar: Thursday 09:00 • Rua Augusta 120, apt 14, São Paulo"),
-            transcript: [
-                ReceptionistLine(speaker: .ai, text: "AI: Bom dia, recepcionista virtual do ServiceApp. Pode me informar seu nome e sobrenome, por favor?", i18nKey: "rec_c1_1"),
-                ReceptionistLine(speaker: .client, text: "Pedro: Bom dia, meu nome é Pedro Silva.", i18nKey: "rec_c1_2"),
-                ReceptionistLine(speaker: .ai, text: "AI: Obrigada, Pedro. Qual problema ou assunto o senhor gostaria de tratar?", i18nKey: "rec_c1_3"),
-                ReceptionistLine(speaker: .client, text: "Pedro: A torneira da minha cozinha está vazando bastante e precisa de conserto.", i18nKey: "rec_c1_4"),
-                ReceptionistLine(speaker: .ai, text: "AI: O senhor prefere que o profissional retorne a ligação ou deseja agendar uma visita — e para qual data e horário?", i18nKey: "rec_c1_5"),
-                ReceptionistLine(speaker: .client, text: "Pedro: Quero agendar uma visita para quinta-feira às 09:00.", i18nKey: "rec_c1_6"),
-                ReceptionistLine(speaker: .ai, text: "AI: Quinta-feira às 09:00 está disponível. Qual é o endereço completo onde o profissional deve comparecer?", i18nKey: "rec_c1_7"),
-                ReceptionistLine(speaker: .client, text: "Pedro: Rua Augusta 120, apartamento 14, São Paulo.", i18nKey: "rec_c1_8"),
-                ReceptionistLine(speaker: .ai, text: "AI: Agendado para Pedro Silva: conserto de torneira na quinta-feira às 09:00, Rua Augusta 120. Obrigada!", i18nKey: "rec_c1_9")
-            ],
-            originalLanguageCode: "pt"),
+            dateLabel: DK.tr("Jutro 9:00 • Zapisano", "Tomorrow 09:00 • Booked"), phone: "+55 11 98412-3456", duration: "00:34", status: .booked,
+            summary: "Pedro Silva — burst pipe, water everywhere. Booked for tomorrow 09:00 at 12 Maple Street.",
+            calendarNote: "Saved to calendar: Tomorrow 09:00 • 12 Maple Street",
+            transcript: ReceptionistExampleAudio.lines(languageCode: "pt", scenarioIndex: 0) ?? [],
+            originalLanguageCode: "pt",
+            recordingUrl: "https://receptionist.serviceapp.mobi/audio/pt-0.mp3",
+            exampleScenarioIndex: 0),
         ReceptionistCallRecord(
             id: "call-2", name: "Ana Costa", service: "AC Maintenance", time: "09:40",
-            dateLabel: DK.tr("Piątek 14:00", "Friday 14:00 • Booked"), phone: "+55 11 99122-3344", duration: "01:48", status: .booked,
-            summary: "Ana Costa — air-conditioning maintenance (off-topic question politely redirected). Booked Friday 14:00.",
-            calendarNote: "Saved to calendar: Friday 14:00 • Av. Paulista 900, São Paulo",
-            transcript: [
-                ReceptionistLine(speaker: .ai, text: "AI: Bom dia, recepcionista virtual do ServiceApp. Pode me informar seu nome e sobrenome, por favor?", i18nKey: "rec_c1_1"),
-                ReceptionistLine(speaker: .client, text: "Ana: Olá, meu nome é Ana Costa. Preciso de manutenção no ar-condicionado — aliás, qual marca você recomenda comprar?", i18nKey: "rec_c2_2"),
-                ReceptionistLine(speaker: .ai, text: "AI: Peço desculpas, apenas atendo para registrar recados ou agendar horários — outros assuntos devem ser tratados diretamente com o profissional. Prefere retorno de ligação ou agendar data e hora?", i18nKey: "rec_c2_3"),
-                ReceptionistLine(speaker: .client, text: "Ana: Entendido, vamos agendar para sexta-feira às 14:00. O endereço é Av. Paulista 900, São Paulo.", i18nKey: "rec_c2_4"),
-                ReceptionistLine(speaker: .ai, text: "AI: Confirmado para Ana Costa: sexta-feira às 14:00 na Av. Paulista 900. Obrigada!", i18nKey: "rec_c2_5")
-            ],
-            originalLanguageCode: "pt"),
+            dateLabel: DK.tr("Jutro 11:00 • Zapisano", "Tomorrow 11:00 • Booked"), phone: "+55 11 99122-3344", duration: "00:32", status: .booked,
+            summary: "Ana Costa — air conditioning stopped cooling. Booked for tomorrow 11:00 at 45 Pine Road.",
+            calendarNote: "Saved to calendar: Tomorrow 11:00 • 45 Pine Road",
+            transcript: ReceptionistExampleAudio.lines(languageCode: "pt", scenarioIndex: 2) ?? [],
+            originalLanguageCode: "pt",
+            recordingUrl: "https://receptionist.serviceapp.mobi/audio/pt-2.mp3",
+            exampleScenarioIndex: 2),
         ReceptionistCallRecord(
             id: "call-3", name: "Mateo García", service: DK.tr("Konsultacja", "Electrical inspection"), time: "08:55",
-            dateLabel: DK.tr("Brak terminu", "Call back requested • No booking"), phone: "+34 612 111 999", duration: "00:52", status: .callback,
-            summary: "Mateo García — electrical inspection. Requested a call back (no appointment booked).",
-            calendarNote: DK.tr("Brak rezerwacji — klient prosi o oddzwonienie", "No calendar booking — caller requested a call back"),
-            transcript: [
-                ReceptionistLine(speaker: .ai, text: "AI: Buenos días, recepcionista virtual de ServiceApp. ¿Me puede indicar su nombre y apellido, por favor?", i18nKey: "rec_c1_1"),
-                ReceptionistLine(speaker: .client, text: "Mateo: Hola, me llamo Mateo García. Quiero comentar una revisión eléctrica.", i18nKey: "rec_c3_2"),
-                ReceptionistLine(speaker: .ai, text: "AI: ¿Prefiere que le devuelvan la llamada o desea agendar una cita — y para qué fecha y hora?", i18nKey: "rec_c1_5"),
-                ReceptionistLine(speaker: .client, text: "Mateo: Prefiero que la persona me devuelva la llamada primero — no reserve cita todavía.", i18nKey: "rec_c3_3"),
-                ReceptionistLine(speaker: .ai, text: "AI: Por supuesto, Mateo García. No he reservado cita; dejé anotado su problema y la solicitud de llamada. ¡Gracias!", i18nKey: "rec_c3_4")
-            ],
-            originalLanguageCode: "es")
+            dateLabel: DK.tr("Dziś 16:30 • Zapisano", "Today 16:30 • Booked"), phone: "+34 612 111 999", duration: "00:30", status: .booked,
+            summary: "Mateo García — half the kitchen has no power, lights flickering. Booked today 16:30 at 8 Oak Avenue.",
+            calendarNote: "Saved to calendar: Today 16:30 • 8 Oak Avenue",
+            transcript: ReceptionistExampleAudio.lines(languageCode: "es", scenarioIndex: 1) ?? [],
+            originalLanguageCode: "es",
+            recordingUrl: "https://receptionist.serviceapp.mobi/audio/es-1.mp3",
+            exampleScenarioIndex: 1)
     ]
 
     let scenarios: [ReceptionistScenario] = [
@@ -2762,11 +2886,23 @@ final class ReceptionistLiveCallViewController: DKScreenViewController, AVSpeech
     }
 
     private func setupRemoteAudioIfNeeded() {
-        // Remote raw audio is only used when playing in Original mode
-        guard playbackLanguageMode == .original,
-              let raw = recordedCall?.recordingUrl,
-              !raw.isEmpty,
-              let url = URL(string: raw) else {
+        // Demo example calls: natural website recording in the selected language.
+        // Original mode uses the call's original language; app-language mode uses
+        // the same scenario in the app language (en/es/pt/fr). Real backend calls
+        // keep using their recording_url in Original mode only.
+        let url: URL? = {
+            guard let call = recordedCall else { return nil }
+            if let scenarioIndex = call.exampleScenarioIndex {
+                let languageCode = playbackLanguageMode == .appLanguage
+                    ? ServiceAppI18n.currentLanguageCode
+                    : call.originalLanguageCode
+                return ReceptionistExampleAudio.url(languageCode: languageCode, scenarioIndex: scenarioIndex)
+            }
+            guard playbackLanguageMode == .original,
+                  let raw = call.recordingUrl, !raw.isEmpty else { return nil }
+            return URL(string: raw)
+        }()
+        guard let url else {
             audioPlayer = nil
             return
         }
@@ -2793,6 +2929,17 @@ final class ReceptionistLiveCallViewController: DKScreenViewController, AVSpeech
             return
         }
         playbackLanguageMode = .appLanguage
+        // Demo example in a website language: play the natural recording and show
+        // the matching website transcript instead of robotic TTS.
+        if let scenarioIndex = call.exampleScenarioIndex,
+           let exampleLines = ReceptionistExampleAudio.lines(
+               languageCode: ServiceAppI18n.currentLanguageCode,
+               scenarioIndex: scenarioIndex) {
+            translatedLines = exampleLines.map { ($0.speaker, $0.text) }
+            isTranslating = false
+            replayRecording()
+            return
+        }
         stopPlayback()
         isTranslating = true
         refresh()
