@@ -44,6 +44,13 @@ post_install do |installer|
     aggregate_target.user_project.native_targets.each do |target|
       target.build_configurations.each do |config|
         config.build_settings['ENABLE_USER_SCRIPT_SANDBOXING'] = 'NO'
+        # App target inherits -Owholemodule from project Release config;
+        # override the same way as pods (see above).
+        config.build_settings['SWIFT_COMPILATION_MODE'] = 'incremental'
+        config.build_settings['COMPILER_INDEX_STORE_ENABLE'] = 'NO'
+        if config.name == 'Release'
+          config.build_settings['SWIFT_OPTIMIZATION_LEVEL'] = '-O'
+        end
       end
     end
     aggregate_target.user_project.save
