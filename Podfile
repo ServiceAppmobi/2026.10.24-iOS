@@ -27,6 +27,14 @@ post_install do |installer|
       config.build_settings['SWIFT_VERSION'] = '5.0'
       config.build_settings['ENABLE_BITCODE'] = 'NO'
       config.build_settings['ENABLE_USER_SCRIPT_SANDBOXING'] = 'NO'
+      # Archive on GitHub macOS runners (3 cores / 7 GB) timed out (>60 min)
+      # compiling pods with whole-module optimisation. Incremental -O
+      # parallelises per file and uses far less memory.
+      config.build_settings['SWIFT_COMPILATION_MODE'] = 'incremental'
+      config.build_settings['COMPILER_INDEX_STORE_ENABLE'] = 'NO'
+      if config.name == 'Release'
+        config.build_settings['SWIFT_OPTIMIZATION_LEVEL'] = '-O'
+      end
       if target.respond_to?(:product_type) && target.product_type == "com.apple.product-type.bundle"
         config.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'
       end
@@ -36,6 +44,13 @@ post_install do |installer|
     aggregate_target.user_project.native_targets.each do |target|
       target.build_configurations.each do |config|
         config.build_settings['ENABLE_USER_SCRIPT_SANDBOXING'] = 'NO'
+        # App target inherits -Owholemodule from project Release config;
+        # override the same way as pods (see above).
+        config.build_settings['SWIFT_COMPILATION_MODE'] = 'incremental'
+        config.build_settings['COMPILER_INDEX_STORE_ENABLE'] = 'NO'
+        if config.name == 'Release'
+          config.build_settings['SWIFT_OPTIMIZATION_LEVEL'] = '-O'
+        end
       end
     end
     aggregate_target.user_project.save
