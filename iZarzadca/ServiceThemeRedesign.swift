@@ -126,16 +126,36 @@ enum ServiceTheme {
         ]
         control.setTitleTextAttributes(normalAttrs, for: .normal)
         control.setTitleTextAttributes(selectedAttrs, for: .selected)
-        control.backgroundColor = DK.tile
-        if #available(iOS 13.0, *) {
-            control.selectedSegmentTintColor = DK.blue
-        }
+        // White track like the bottom bar; selected segment uses the same
+        // #2F80FF -> #00C6FF gradient, r=16 corners and blue glow shadow.
+        control.backgroundColor = .white
+        control.selectedSegmentTintColor = .clear
         control.tintColor = DK.blue
+        let gradient = UIGraphicsImageRenderer(size: CGSize(width: 120, height: 44)).image { ctx in
+            let colors = [DK.blue.cgColor, DK.cyan.cgColor] as CFArray
+            if let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
+                ctx.cgContext.addPath(UIBezierPath(roundedRect: CGRect(x: 0, y: 0, width: 120, height: 44), cornerRadius: 16).cgPath); ctx.cgContext.clip(); ctx.cgContext.drawLinearGradient(grad, start: .zero, end: CGPoint(x: 120, y: 44), options: [])
+            }
+        }.resizableImage(withCapInsets: UIEdgeInsets(top: 0, left: 20, bottom: 0, right: 20))
+        let white = UIGraphicsImageRenderer(size: CGSize(width: 1, height: 1)).image { ctx in
+            UIColor.white.setFill(); ctx.fill(CGRect(x: 0, y: 0, width: 1, height: 1))
+        }
+        control.setBackgroundImage(white, for: .normal, barMetrics: .default)
+        control.setBackgroundImage(gradient, for: .selected, barMetrics: .default)
+        control.setDividerImage(white, forLeftSegmentState: .normal, rightSegmentState: .normal, barMetrics: .default)
         control.layer.cornerRadius = 16
+        control.layer.masksToBounds = false
         control.layer.shadowColor = DK.blueGlow.cgColor
         control.layer.shadowOffset = CGSize(width: 0, height: 4)
         control.layer.shadowRadius = 6
         control.layer.shadowOpacity = 0.85
+        // Inset from screen edges like the bottom menu (storyboard pins full-width)
+        if let sv = control.superview {
+            for c in sv.constraints where c.firstItem === control || c.secondItem === control {
+                if c.firstAttribute == .leading || c.secondAttribute == .leading { c.constant = 16 }
+                if c.firstAttribute == .trailing || c.secondAttribute == .trailing { c.constant = -16 }
+            }
+        }
     }
 
     /// Styles a UIButton to match the unified bottom-bar visual style (#2F80FF -> #00C6FF, r=16, Poppins-Bold, blueGlow shadow)
@@ -914,12 +934,16 @@ extension ServiceTheme {
     static func makeAndroidOutlinedButton(title: String, iconName: String? = nil, height: CGFloat = 52) -> UIButton {
         let btn = UIButton(type: .system)
         btn.backgroundColor = .white
-        btn.setTitleColor(androidMain, for: .normal)
-        btn.tintColor = androidMain
+        btn.setTitleColor(DK.blue, for: .normal)
+        btn.tintColor = DK.blue
         btn.titleLabel?.font = mediumFont(15)
-        btn.layer.cornerRadius = 10
+        btn.layer.cornerRadius = 16
         btn.layer.borderWidth = 1.2
-        btn.layer.borderColor = androidMain.cgColor
+        btn.layer.borderColor = DK.blue.cgColor
+        btn.layer.shadowColor = DK.blueGlow.cgColor
+        btn.layer.shadowOffset = CGSize(width: 0, height: 4)
+        btn.layer.shadowRadius = 6
+        btn.layer.shadowOpacity = 0.85
         btn.translatesAutoresizingMaskIntoConstraints = false
         btn.heightAnchor.constraint(equalToConstant: height).isActive = true
         if let iconName = iconName, let img = UIImage(systemName: iconName, withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)) {
@@ -931,16 +955,17 @@ extension ServiceTheme {
         return btn
     }
 
-    /// Exact match for Android @style/ServiceApp.Button (minHeight 52dp, r=10, solid #3F9CFF)
+    /// Bottom-menu gradient style (r=16, #2F80FF -> #00C6FF, blue glow shadow)
     static func makeAndroidSolidBlueButton(title: String, iconName: String? = nil, height: CGFloat = 52) -> UIButton {
         let btn = UIButton(type: .system)
-        btn.backgroundColor = androidMain
+        btn.backgroundColor = .clear
         btn.setTitleColor(.white, for: .normal)
         btn.tintColor = .white
-        btn.titleLabel?.font = mediumFont(15)
-        btn.layer.cornerRadius = 10
+        btn.titleLabel?.font = boldFont(15)
+        btn.layer.cornerRadius = 16
         btn.translatesAutoresizingMaskIntoConstraints = false
         btn.heightAnchor.constraint(equalToConstant: height).isActive = true
+        styleAndroidGradientButton(btn)
         if let iconName = iconName, let img = UIImage(systemName: iconName, withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)) {
             btn.setImage(img, for: .normal)
             btn.setTitle("  " + title, for: .normal)
@@ -962,16 +987,17 @@ extension ServiceTheme {
         return btn
     }
 
-    /// Exact match for Android @style/ServiceApp.Button.Promotion (minHeight 52dp, r=10, royal blue #2152E5)
+    /// Bottom-menu gradient style (r=16, #2F80FF -> #00C6FF, blue glow shadow)
     static func makeAndroidPromotionButton(title: String, iconName: String? = "megaphone.fill", height: CGFloat = 52) -> UIButton {
         let btn = UIButton(type: .system)
-        btn.backgroundColor = royalBlue
+        btn.backgroundColor = .clear
         btn.setTitleColor(.white, for: .normal)
         btn.tintColor = .white
         btn.titleLabel?.font = boldFont(15)
-        btn.layer.cornerRadius = 10
+        btn.layer.cornerRadius = 16
         btn.translatesAutoresizingMaskIntoConstraints = false
         btn.heightAnchor.constraint(equalToConstant: height).isActive = true
+        styleAndroidGradientButton(btn)
         if let iconName = iconName, let img = UIImage(systemName: iconName, withConfiguration: UIImage.SymbolConfiguration(pointSize: 16, weight: .semibold)) {
             btn.setImage(img, for: .normal)
             btn.setTitle("  " + title, for: .normal)
@@ -988,7 +1014,7 @@ extension ServiceTheme {
         btn.setTitleColor(.white, for: .normal)
         btn.tintColor = .white
         btn.titleLabel?.font = boldFont(15)
-        btn.layer.cornerRadius = 10
+        btn.layer.cornerRadius = 16
         btn.translatesAutoresizingMaskIntoConstraints = false
         btn.heightAnchor.constraint(equalToConstant: height).isActive = true
         let cfg = UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)
@@ -1612,7 +1638,7 @@ final class AndroidEmptyStateView: UIView {
             : nil
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
-        backgroundColor = ServiceTheme.androidInputBg
+        backgroundColor = .white
 
         let scroll = UIScrollView()
         scroll.alwaysBounceVertical = true
@@ -1716,7 +1742,8 @@ final class AndroidEmptyStateView: UIView {
         }
         let allButtons = [refreshButton, promoteButton, modifyAreaButton].compactMap { $0 }
         for btn in allButtons {
-            btn.layer.cornerRadius = m.buttonCornerRadius
+            btn.layer.cornerRadius = 16
+            ServiceTheme.refreshAndroidGradientFrame(btn)
             let isPromote = (btn === promoteButton)
             btn.titleLabel?.font = isPromote
                 ? ServiceTheme.boldFont(m.fontSize(15))
@@ -1766,7 +1793,7 @@ final class AndroidEnquiryBottomBar: UIView {
             : nil
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
-        backgroundColor = ServiceTheme.androidInputBg
+        backgroundColor = .white
 
         let topBorder = UIView()
         topBorder.backgroundColor = ServiceTheme.androidLineColor
@@ -1836,6 +1863,7 @@ final class AndroidEnquiryBottomBar: UIView {
         refreshBtn.constraints.first(where: { $0.firstAttribute == .height })?.constant = m.compactButtonHeight
         areaBtn.constraints.first(where: { $0.firstAttribute == .height })?.constant = m.compactButtonHeight
         promoteBtn?.constraints.first(where: { $0.firstAttribute == .height })?.constant = m.secondaryButtonHeight
+        [refreshBtn, areaBtn, promoteBtn].compactMap { $0 }.forEach { ServiceTheme.refreshAndroidGradientFrame($0) }
     }
 
     @objc private func handleRefresh() { onRefresh() }

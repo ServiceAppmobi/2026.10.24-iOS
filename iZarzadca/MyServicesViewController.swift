@@ -37,7 +37,7 @@ class MyServicesViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = ServiceTheme.androidInputBg
+        view.backgroundColor = .white
         contentView.backgroundColor = ServiceTheme.androidInputBg
         navigationItem.title = ServiceAppI18n.tr("tab_enquiry")
 
