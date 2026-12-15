@@ -341,7 +341,7 @@ private enum ReceptionistPrefs {
     static var currencySymbol: String { "R$" }
 
     static var mode: ReceptionistWorkMode {
-        get { ReceptionistWorkMode(rawValue: defaults.object(forKey: "serviceapp_receptionist_mode") as? Int ?? 1) ?? .auto }
+        get { ReceptionistWorkMode(rawValue: defaults.object(forKey: "serviceapp_receptionist_mode") as? Int ?? 0) ?? .manual }
         set { defaults.set(newValue.rawValue, forKey: "serviceapp_receptionist_mode") }
     }
 
@@ -426,7 +426,7 @@ private enum ReceptionistPrefs {
     }
 
     static var autoCalendarEnabled: Bool {
-        get { defaults.object(forKey: "serviceapp_receptionist_auto_calendar") == nil ? true : defaults.bool(forKey: "serviceapp_receptionist_auto_calendar") }
+        get { defaults.object(forKey: "serviceapp_receptionist_auto_calendar") == nil ? false : defaults.bool(forKey: "serviceapp_receptionist_auto_calendar") }
         set { defaults.set(newValue, forKey: "serviceapp_receptionist_auto_calendar") }
     }
 
@@ -1373,14 +1373,34 @@ final class ReceptionistViewController: DKScreenViewController {
         let tabs = DKPillTabs(titles: ReceptionistWorkMode.allCases.map { $0.title }, selectedIndex: mode.rawValue)
         tabs.onChange = { [weak self] index in
             guard let self = self else { return }
-            let chosen = ReceptionistWorkMode(rawValue: index) ?? .auto
-            ReceptionistPrefs.mode = chosen
-            if chosen == .calendar {
-                ReceptionistPrefs.autoCalendarEnabled = true
+            let chosen = ReceptionistWorkMode(rawValue: index) ?? .manual
+            if chosen == .manual {
+                ReceptionistPrefs.mode = .manual
+                self.syncActiveModeToBackend(.manual)
+                self.rebuild()
+                self.toast("\(chosen.title) — \(chosen.detail)")
+                return
             }
-            self.syncActiveModeToBackend(chosen)
-            self.rebuild()
-            self.toast("\(chosen.title) — \(chosen.detail)")
+            // Paid gate: Auto / Auto Calendar require an active paid subscription.
+            Task { [weak self] in
+                guard let self else { return }
+                let usage = try? await ReceptionistAPI.shared.usage()
+                await MainActor.run {
+                    if usage?.allowed == true && usage?.plan != nil && usage?.plan != "free" {
+                        ReceptionistPrefs.mode = chosen
+                        if chosen == .calendar {
+                            ReceptionistPrefs.autoCalendarEnabled = true
+                        }
+                        self.syncActiveModeToBackend(chosen)
+                        self.rebuild()
+                        self.toast("\(chosen.title) — \(chosen.detail)")
+                    } else {
+                        self.rebuild()
+                        self.toast(DK.tr("Wymagana płatna subskrypcja Recepcjonistki AI", "A paid AI Receptionist subscription is required"))
+                        self.navigationController?.pushViewController(ReceptionistPlansViewController(), animated: true)
+                    }
+                }
+            }
         }
 
         // Mode description box right below Answer / Auto / Auto - calendar tabs (per original graphic design)
@@ -1712,12 +1732,31 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
             DK.field(DK.tr("Czas trwania wizyty", "Visit duration"), durationTabs),
             toggle(DK.tr("Automatyczna rezerwacja w kalendarzu", "Automatic calendar booking"), nil, autoCalendar) { [weak self] isOn in
                 guard let self else { return }
-                self.autoCalendar = isOn
-                ReceptionistPrefs.autoCalendarEnabled = isOn
-                if isOn && ReceptionistPrefs.mode == .auto {
-                    ReceptionistPrefs.mode = .calendar
-                } else if !isOn && ReceptionistPrefs.mode == .calendar {
-                    ReceptionistPrefs.mode = .auto
+                if !isOn {
+                    self.autoCalendar = false
+                    ReceptionistPrefs.autoCalendarEnabled = false
+                    if ReceptionistPrefs.mode == .calendar {
+                        ReceptionistPrefs.mode = .auto
+                    }
+                    return
+                }
+                // Paid gate: Auto Calendar requires an active paid subscription.
+                Task { [weak self] in
+                    guard let self else { return }
+                    let usage = try? await ReceptionistAPI.shared.usage()
+                    await MainActor.run {
+                        if usage?.allowed == true && usage?.plan != nil && usage?.plan != "free" {
+                            self.autoCalendar = true
+                            ReceptionistPrefs.autoCalendarEnabled = true
+                            ReceptionistPrefs.mode = .calendar
+                        } else {
+                            self.autoCalendar = false
+                            ReceptionistPrefs.autoCalendarEnabled = false
+                            self.rebuild()
+                            self.toast(DK.tr("Wymagana płatna subskrypcja Recepcjonistki AI", "A paid AI Receptionist subscription is required"))
+                            self.navigationController?.pushViewController(ReceptionistPlansViewController(), animated: true)
+                        }
+                    }
                 }
             },
             toggle("Google Calendar", DK.tr("Połącz konto Google", "Connect Google account"), draft.google) { [weak self] isOn in
@@ -1755,7 +1794,7 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
         }
 
         // Subscription management (shows Cancel only when active, otherwise Choose a plan)
-        let hasActiveSub = (activeUsage?.allowed == true) && (activeUsage?.plan != nil)
+        let hasActiveSub = (activeUsage?.allowed == true) && (activeUsage?.plan != nil) && (activeUsage?.plan != "free")
         let subActionButton: DKButton
         if hasActiveSub {
             subActionButton = DKButton(title: DK.tr("Anuluj subskrypcję", "Cancel subscription"), symbol: "xmark.circle", style: .danger, height: 44, fontSize: 13)
