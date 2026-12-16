@@ -438,7 +438,26 @@ final class ReceptionistAPI {
         var upgraded: Bool?
         var payment_failed: Bool?
         var subscription_status: String?
+        var paid_until_utc: String?
         var cancel_at_period_end: Bool?
+
+        /// True once a paid plan is (or was, within its paid period) active:
+        /// Stripe active/trialing, a PIX month still running, or the backend
+        /// gate allowing Auto. Deliberately not just `allowed`, which also
+        /// turns false when minutes run out mid-subscription.
+        var hasPaidPlan: Bool {
+            guard let plan, !plan.isEmpty, plan.lowercased() != "free" else { return false }
+            if allowed { return true }
+            let status = (subscription_status ?? "").lowercased()
+            if status == "active" || status == "trialing" { return true }
+            if let paid_until_utc {
+                let iso = ISO8601DateFormatter()
+                iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+                let date = iso.date(from: paid_until_utc) ?? ISO8601DateFormatter().date(from: paid_until_utc)
+                if let date, date > Date() { return true }
+            }
+            return false
+        }
     }
 
     /// Plans for the device country. The backend picks the region, currency,
