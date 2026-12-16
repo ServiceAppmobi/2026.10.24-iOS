@@ -236,6 +236,7 @@ final class DrawerRowView: UIControl {
     private let tileGradient = DK.gradientLayer()
     private let iconView = UIImageView()
     private let initialsLabel = UILabel()
+    private let photoImageView = UIImageView()
     private let titleLabel = UILabel()
     private let subtitleLabel = UILabel()
     private let chevron = UIImageView()
@@ -258,6 +259,17 @@ final class DrawerRowView: UIControl {
         initialsLabel.font = ServiceTheme.boldFont(15)
         initialsLabel.textColor = .white
         initialsLabel.textAlignment = .center
+        photoImageView.contentMode = .scaleAspectFill
+        photoImageView.clipsToBounds = true
+        photoImageView.isHidden = true
+        photoImageView.translatesAutoresizingMaskIntoConstraints = false
+        tile.addSubview(photoImageView)
+        NSLayoutConstraint.activate([
+            photoImageView.topAnchor.constraint(equalTo: tile.topAnchor),
+            photoImageView.leadingAnchor.constraint(equalTo: tile.leadingAnchor),
+            photoImageView.trailingAnchor.constraint(equalTo: tile.trailingAnchor),
+            photoImageView.bottomAnchor.constraint(equalTo: tile.bottomAnchor)
+        ])
         for inner in [iconView, initialsLabel] {
             inner.translatesAutoresizingMaskIntoConstraints = false
             tile.addSubview(inner)
@@ -316,6 +328,8 @@ final class DrawerRowView: UIControl {
     }
 
     func configure(symbolName: String, title: String, subtitle: String?, style: Style) {
+        photoImageView.isHidden = true
+        photoImageView.image = nil
         initialsLabel.isHidden = true
         iconView.isHidden = false
         iconView.image = UIImage(systemName: symbolName, withConfiguration: UIImage.SymbolConfiguration(pointSize: 17, weight: .medium))
@@ -345,10 +359,20 @@ final class DrawerRowView: UIControl {
         accessibilityTraits = (style == .active) ? [.button, .selected] : .button
     }
 
-    func configureAvatar(initials: String, title: String, subtitle: String) {
+    func configureAvatar(initials: String, title: String, subtitle: String, photo: UIImage? = nil) {
         iconView.isHidden = true
-        initialsLabel.isHidden = false
         initialsLabel.text = initials
+        // Profile photo (circular, same 44pt tile) when available;
+        // initials on the gradient remain the fallback.
+        if let photo {
+            photoImageView.image = photo
+            photoImageView.isHidden = false
+            initialsLabel.isHidden = true
+        } else {
+            photoImageView.image = nil
+            photoImageView.isHidden = true
+            initialsLabel.isHidden = false
+        }
         tileSizeConstraint.constant = 44
         tile.layer.cornerRadius = 22
         tileGradient.isHidden = false
@@ -574,6 +598,21 @@ class DrawerMenuTableViewController: UITableViewController {
         tableView.bringSubviewToFront(footerView)
     }
 
+    /// Same Base64 profile photo the Profile screen shows (`user.image`,
+    /// optionally a data: URI). Nil/empty/undecodable -> initials fallback.
+    private static func decodeProfilePhoto(_ raw: String?) -> UIImage? {
+        guard var s = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !s.isEmpty else {
+            return nil
+        }
+        if let range = s.range(of: "base64,") {
+            s = String(s[range.upperBound...])
+        }
+        guard let data = Data(base64Encoded: s, options: .ignoreUnknownCharacters) else {
+            return nil
+        }
+        return UIImage(data: data)
+    }
+
     private func refreshProfileRow() {
         let user = Helper.getUserData().flatMap { (try? NSKeyedUnarchiver.unarchiveTopLevelObjectWithData($0)) as? User }
         let fullName = [user?.name, user?.lastname]
@@ -587,7 +626,8 @@ class DrawerMenuTableViewController: UITableViewController {
         profileRow.configureAvatar(
             initials: initials.isEmpty ? "•" : initials,
             title: fullName.isEmpty ? NSLocalizedString("Profil", comment: "") : fullName,
-            subtitle: role
+            subtitle: role,
+            photo: Self.decodeProfilePhoto(user?.image)
         )
     }
 
