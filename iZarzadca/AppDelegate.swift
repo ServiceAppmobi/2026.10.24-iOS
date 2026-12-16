@@ -585,21 +585,18 @@ final class ServiceAppNotificationManager {
 
         switch lower {
         case "geofence_arrival", "arrival", "orderaccepted", "order_accepted", "servicecalendarreminder", "calendar_reminder":
-            // Route to My Orders (Tab 1) -> Accepted
-            if tabs.viewControllers?.count ?? 0 > 1 {
-                tabs.selectedIndex = 1
-            }
+            tabs.selectTab(.myOrders)
 
         case "ordercompleted", "order_completed", "orderexpired", "order_expired":
-            if tabs.viewControllers?.count ?? 0 > 1 {
-                tabs.selectedIndex = 1
-            }
+            tabs.selectTab(.myOrders)
 
         case "newenquiry", "new_enquiry":
-            // Route to Enquiry / MyServices (Tab 2 for Providers)
-            if tabs.viewControllers?.count ?? 0 > 2 {
-                tabs.selectedIndex = 2
-            }
+            // Enquiry exists only for providers; if absent, stay put
+            // instead of landing on Receptionist by index.
+            tabs.selectTab(.enquiry)
+
+        case "receptionist", "receptionist_call", "receptionistcall", "ai_receptionist", "new_call", "missed_call":
+            tabs.selectTab(.receptionist)
 
         case "geofence_demand", "demand":
             // 1:1 Android DemandNotifications: open Service Area picker so provider can expand range
@@ -615,7 +612,7 @@ final class ServiceAppNotificationManager {
             }
 
         case "servicepromotion", "service_promotion", "partner_proximity":
-            tabs.selectedIndex = 0
+            tabs.selectTab(.request)
             let title = stringValue(userInfo, keys: ["title", "partnerName"])
             let body = stringValue(userInfo, keys: ["body", "message"])
             if !body.isEmpty {
@@ -629,7 +626,7 @@ final class ServiceAppNotificationManager {
             }
 
         case "savedsearchavailable", "saved_search_available":
-            tabs.selectedIndex = 0
+            tabs.selectTab(.request)
             let serviceName = stringValue(userInfo, keys: ["serviceName", "service"])
             let msg = String(format: ServiceAppI18n.tr("notif_saved_search_body"), serviceName.isEmpty ? "ServiceApp" : serviceName)
             let alert = UIAlertController(title: ServiceAppI18n.tr("notif_saved_search_title"), message: msg, preferredStyle: .alert)
@@ -646,9 +643,7 @@ final class ServiceAppNotificationManager {
 
         case "arrival_wakeup":
             ArrivalTrackingManager.shared.syncAndStartIfNeeded()
-            if tabs.viewControllers?.count ?? 0 > 2 {
-                tabs.selectedIndex = 2
-            }
+            tabs.selectTab(.myOrders)
 
         default:
             break

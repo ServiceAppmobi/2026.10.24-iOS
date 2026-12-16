@@ -120,7 +120,25 @@ class OrderServiceStep5ViewController: UIViewController, MKMapViewDelegate {
         ServiceTheme.refreshAndroidGradientFrame(sendServiceRequestButton)
     }
 
+    /// Step 5 must never load/send an order without the address chosen
+    /// in Step 4 (GPS coordinates, other address, or profile address).
+    private var hasValidAddress: Bool {
+        switch placeType {
+        case .GPS:
+            return serviceAddress?.coordinates != nil
+        case .OtherAddress, .MyAddress:
+            return !(serviceAddress?.city ?? "").trimmingCharacters(in: .whitespaces).isEmpty
+                && !(serviceAddress?.street ?? "").trimmingCharacters(in: .whitespaces).isEmpty
+        }
+    }
+
     @objc func loadServiceProviders() {
+        guard hasValidAddress else {
+            refreshControl.endRefreshing()
+            tableViewMessageText = NSLocalizedString("Nie został zdefiniowany adres. Wybierz inny.", comment: "")
+            updateEmptyState()
+            return
+        }
         guard let token = token, let serviceId = serviceId, let url = IZURL.getServiceProvidersEndpoint else {
             refreshControl.endRefreshing()
             updateEmptyState()
@@ -312,6 +330,10 @@ class OrderServiceStep5ViewController: UIViewController, MKMapViewDelegate {
     }
 
     @IBAction func sendServiceRequest(_ sender: UIButton) {
+        guard hasValidAddress else {
+            present(Helper.standardAlert(NSLocalizedString("Nie został zdefiniowany adres. Wybierz inny.", comment: "")), animated: true, completion: nil)
+            return
+        }
         guard !serviceProviders.isEmpty, IZURL.registerServiceRequestEndpoint != nil, token != nil else { return }
         // Browsing is open to everyone; ordering needs a complete profile.
         guard ProfileCompletion.requireCompleteProfile(from: self, onCompleted: {}) else { return }
@@ -324,7 +346,7 @@ class OrderServiceStep5ViewController: UIViewController, MKMapViewDelegate {
     }
 
     private func performSendServiceRequest(allowDemandSharing: Bool) {
-        guard !serviceProviders.isEmpty, let url = IZURL.registerServiceRequestEndpoint, let token = token else { return }
+        guard hasValidAddress, !serviceProviders.isEmpty, let url = IZURL.registerServiceRequestEndpoint, let token = token else { return }
 
         tableViewMessageText = TableViewMessage.NoServiceProvidersFound
         LoadingView.cover()

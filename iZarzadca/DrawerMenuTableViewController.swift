@@ -5,12 +5,10 @@
 //  Everyone:
 //  - Usługi (returns to the bottom-tab workspace)
 //  - Profil, Polityka prywatności (https://serviceapp.mobi/privacy)
-//  Service providers only:
-//  - Presupuesto (sample data)
 //  Members of a managed community only:
 //  - Modules backed by the web service: Wspólnota, Finanse, Informacje, Korespondencja
-//  - Modules of the redesign that run on sample data: Liczniki, Basen, Siłownia, Czaty, Głosowania, Pliki,
-//    Goście QR + Paczki
+//  Sample-data modules (Meters, Pool, Gym, Chats, Voting, Files, Guests QR,
+//  Presupuesto) are intentionally NOT shown in the side menu.
 //  - Wyloguj pinned at the bottom
 //  Note: "Geofence — powiadomienia o przyjeździe" lives in the top-right ⋮ toolbar menu, not in the drawer.
 //
@@ -117,14 +115,17 @@ enum DrawerMenuItem {
     /// Order follows the redesign's drawer. Users who are not attached to a managed community
     /// only get Usługi, Profil, Settings and Polityka prywatności; Presupuesto is for service providers only.
     static func items(showCommunity: Bool, isServiceProvider: Bool) -> [DrawerMenuItem] {
+        //  Sample-data modules (Meters, Pool, Gym, Chats, Voting, Files,
+        // Guests QR, Presupuesto) are NOT shown in the side menu: they run
+        // on fake data and risk App Store rejection. Only real,
+        // backend-backed modules plus profile/settings/privacy remain.
         let withoutCommunity: Set<DrawerMenuItem> = [.services, .profile, .appSettings, .privacyPolicy]
         let all: [DrawerMenuItem] = [
-            .services, .community, .finances, .meters, .info, .contact, .pool, .gym,
-            .chats, .voting, .files, .profile, .appSettings, .guests, .presupuesto, .privacyPolicy
+            .services, .community, .finances, .info, .contact,
+            .profile, .appSettings, .privacyPolicy
         ]
         return all.filter { item in
-            if item == .presupuesto { return isServiceProvider }
-            return showCommunity || withoutCommunity.contains(item)
+            showCommunity || withoutCommunity.contains(item)
         }
     }
 }
@@ -428,7 +429,7 @@ class DrawerMenuTableViewController: UITableViewController {
 
     private var menuItems: [DrawerMenuItem] = DrawerMenuItem.items(showCommunity: false, isServiceProvider: false)
     private var activeItem: DrawerMenuItem?
-    /// Sample-data modules keep their state for the whole session, so each one is created once.
+    ///  Sample-data modules keep their state for the whole session, so each one is created once.
     private var sampleModules: [DrawerMenuItem: UINavigationController] = [:]
 
     private let headerView = UIView()
@@ -678,7 +679,7 @@ class DrawerMenuTableViewController: UITableViewController {
             openProfileScreen()
         case .services:
             if let existingTabs = ViewControllerTabs.activeTabBar, let reveal = revealViewController() {
-                existingTabs.selectedIndex = 0
+                existingTabs.selectTab(.request)
                 reveal.pushFrontViewController(existingTabs, animated: true)
             } else {
                 performSegue(withIdentifier: SegueIdentifier.ServiceMarket.rawValue, sender: self)

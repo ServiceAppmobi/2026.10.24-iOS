@@ -178,6 +178,11 @@ class Helper: NSObject {
         UserDefaults.standard.removeObject(forKey: "sa_fallback_\(Keychain.accountTypeId.rawValue)")
         UserDefaults.standard.removeObject(forKey: "sa_fallback_\(Keychain.userData.rawValue)")
         UserDefaults.standard.removeObject(forKey: "sa_fallback_\(Keychain.isCommunityMember.rawValue)")
+        // Session end: the Receptionist tenant belongs to the account, not
+        // the device — clear it and all Receptionist data so the next
+        // account does not inherit calls, billing or settings.
+        ReceptionistAPI.shared.clearLocalDataForLogout()
+        ReceptionistDemoStore.resetForLogout()
     }
 
     @discardableResult static func saveToken(_ access_token: String) -> String {

@@ -1030,9 +1030,16 @@ private final class ReceptionistLiveSession {
 
 // MARK: - Store
 
-private final class ReceptionistDemoStore {
+final class ReceptionistDemoStore {
 
-    static let shared = ReceptionistDemoStore()
+    private(set) static var shared = ReceptionistDemoStore()
+
+    /// Logout: discard the in-memory store (real calls of the previous
+    /// account included). Call AFTER clearing Receptionist prefs so the
+    /// fresh store re-seeds plain demo data for the next account.
+    static func resetForLogout() {
+        shared = ReceptionistDemoStore()
+    }
 
     static let aiName = DK.tr("AI", "AI")
     static var greeting: String { DK.tr("Dzień dobry, firma Jana, w czym mogę pomóc?", "Good morning, ServiceApp, how can I help?") }
@@ -1546,6 +1553,8 @@ final class ReceptionistViewController: DKScreenViewController {
     private var isLoading = true
     /// true = tenant bought a plan (backend status active), false = demo mode
     private var isLive = false
+    /// Backend did not answer: show an error, never demo/zero as real data.
+    private var loadFailed = false
 
     init() {
         super.init(nibName: nil, bundle: nil)
@@ -1590,7 +1599,7 @@ final class ReceptionistViewController: DKScreenViewController {
                 _ = try? await ReceptionistAPI.shared.provisionTenantIfNeeded(userId: userId)
             }
             guard ReceptionistAPI.shared.isLinked else {
-                await MainActor.run { self.isLoading = false; self.rebuild() }
+                await MainActor.run { self.isLoading = false; self.loadFailed = true; self.rebuild() }
                 return
             }
             async let calls = try? ReceptionistAPI.shared.listCalls()
@@ -1614,6 +1623,11 @@ final class ReceptionistViewController: DKScreenViewController {
                     || u?.hasPaidPlan == true
                     || !self.realCalls.isEmpty
                     || !self.realBookings.isEmpty
+                // Offline/5xx: usage is the source of truth for paid state.
+                // Without it we cannot tell demo from real, so surface an
+                // error instead of presenting demo calls/stats (or fake
+                // zeros for a paying user) as real data.
+                self.loadFailed = (u == nil)
                 self.isLoading = false
                 self.rebuild()
             }
@@ -1701,13 +1715,16 @@ final class ReceptionistViewController: DKScreenViewController {
         let today = Calendar.current.isDateInToday
         let todayCalls = isLive ? realCalls.filter { today($0.startedAtDate) }.count : store.stats.calls
         let todayBookings = isLive ? realBookings.filter { today($0.startsAtDate) }.count : store.stats.bookings
+        let statsText = loadFailed
+            ? DK.tr("Brak połączenia", "No connection")
+            : String(format: DK.tr("%d odebranych, %d rezerwacje", "%d answered, %d bookings"), todayCalls, todayBookings)
 
         let statsCard = DKCard([
             DK.hstack([
                 DKIconTile(symbol: "calendar.badge.checkmark", size: 36, gradient: true),
                 DK.vstack([
                     DK.label(DK.tr("DZISIAJ", "TODAY"), size: 10, weight: .bold, color: .white.withAlphaComponent(0.7)),
-                    DK.label(String(format: DK.tr("%d odebranych, %d rezerwacje", "%d answered, %d bookings"), todayCalls, todayBookings),
+                    DK.label(statsText,
                              size: 15, weight: .bold, color: .white)
                 ], spacing: 2)
             ], spacing: 10)
@@ -1756,7 +1773,23 @@ final class ReceptionistViewController: DKScreenViewController {
 
         if isLoading {
             views.append(DKEmptyState(symbol: "arrow.clockwise", title: DK.tr("Ładowanie…", "Loading…")))
+        } else if loadFailed {
+            views.append(DKEmptyState(symbol: "wifi.slash", title: DK.tr("Brak połączenia. Dane Recepcjonistki są niedostępne.", "No connection. Receptionist data is unavailable.")))
+            let retry = DKButton(title: DK.tr("Spróbuj ponownie", "Try again"), symbol: "arrow.clockwise", style: .primary, height: 46, fontSize: 14)
+            retry.onTap = { [weak self] in
+                self?.isLoading = true
+                self?.loadFailed = false
+                self?.rebuild()
+                self?.loadRealData()
+            }
+            views.append(retry)
         } else if !isLive {
+            // Demo data is labelled as demo, never presented as real calls.
+            views.append(receptionistBox(
+                DK.label(DK.tr("DEMO — przykładowe połączenia. Po wykupieniu pakietu zobaczysz tu prawdziwe dane.", "DEMO — sample calls. After subscribing you will see your real data here."),
+                         size: 11, color: DK.muted, alignment: .center),
+                inset: 12, background: DK.soft
+            ))
             // Demo mode — sample calls only for never-subscribed users
             if store.calls.isEmpty {
                 views.append(DKEmptyState(symbol: "phone", title: DK.tr("Brak połączeń", "No calls yet")))
@@ -1828,8 +1861,8 @@ final class ReceptionistViewController: DKScreenViewController {
         plan.onTap = { [weak self] in
             self?.navigationController?.pushViewController(ReceptionistPlansViewController(), animated: true)
         }
-        if isLive {
-            // Paid/live: no demo simulation buttons, real data only
+        if isLive || loadFailed {
+            // Paid/live (or offline): no demo simulation buttons.
             views.append(contentsOf: [DK.spacer(height: 4), plan, settings])
         } else {
             views.append(contentsOf: [DK.spacer(height: 4), plan, live, simulate, settings])
@@ -3788,6 +3821,8 @@ final class ReceptionistPlansViewController: DKScreenViewController {
     private var plans: [ReceptionistAPI.Plan] = []
     private var usage: ReceptionistAPI.Usage?
     private var selectedPlanId: String?
+    private var plansLoadFailed = false
+    private var plansAreCached = false
 
     init() {
         super.init(nibName: nil, bundle: nil)
@@ -3809,16 +3844,23 @@ final class ReceptionistPlansViewController: DKScreenViewController {
             let (plans, usage) = await (p, u)
             await MainActor.run {
                 // Price/currency/minutes come from the backend by device
-                // country. Fallback only when it does not answer: the BR
-                // catalogue (R$97/197/397 for 100/300/800 min).
+                // country. Offline fallback: only the cached plans for
+                // THIS country — never another country's prices (the old
+                // hardcoded BR catalogue showed R$ prices worldwide while
+                // Stripe charged the local price). No cache = error state,
+                // no prices and no payment buttons.
                 if let plans, !plans.isEmpty {
                     self.plans = plans
+                    self.plansLoadFailed = false
+                    self.plansAreCached = false
+                } else if let cached = ReceptionistAPI.cachedPlansForDeviceCountry() {
+                    self.plans = cached
+                    self.plansLoadFailed = false
+                    self.plansAreCached = true
                 } else {
-                    self.plans = [
-                        ReceptionistAPI.Plan(id: "starter", name: "Starter", price_brl: 97, minutes: 100, country: "BR", region: "BR", currency: "brl", amount_minor: 9700, interval: "month", languages: ["pt"]),
-                        ReceptionistAPI.Plan(id: "pro", name: "Pro", price_brl: 197, minutes: 300, country: "BR", region: "BR", currency: "brl", amount_minor: 19700, interval: "month", languages: ["pt"]),
-                        ReceptionistAPI.Plan(id: "scale", name: "Scale", price_brl: 397, minutes: 800, country: "BR", region: "BR", currency: "brl", amount_minor: 39700, interval: "month", languages: ["pt"])
-                    ]
+                    self.plans = []
+                    self.plansLoadFailed = true
+                    self.plansAreCached = false
                 }
                 self.usage = usage
                 if let current = self.usage?.plan, current != "free",
@@ -3852,8 +3894,26 @@ final class ReceptionistPlansViewController: DKScreenViewController {
         ], padding: 16))
 
         if plans.isEmpty {
-            views.append(DKEmptyState(symbol: "creditcard", title: DK.tr("Ładowanie planów…", "Loading plans…")))
+            if plansLoadFailed {
+                views.append(DKEmptyState(symbol: "wifi.slash", title: DK.tr("Brak połączenia. Nie udało się pobrać cen dla Twojego kraju.", "No connection. Could not load prices for your country.")))
+                let retry = DKButton(title: DK.tr("Spróbuj ponownie", "Try again"), symbol: "arrow.clockwise", style: .primary, height: 46, fontSize: 14)
+                retry.onTap = { [weak self] in
+                    self?.plansLoadFailed = false
+                    self?.rebuild()
+                    self?.loadPlans()
+                }
+                views.append(retry)
+            } else {
+                views.append(DKEmptyState(symbol: "creditcard", title: DK.tr("Ładowanie planów…", "Loading plans…")))
+            }
             return views
+        }
+        if plansAreCached {
+            views.append(receptionistBox(
+                DK.label(DK.tr("Brak połączenia — pokazujemy ostatnie pobrane ceny dla Twojego kraju.", "Offline — showing the last prices loaded for your country."),
+                         size: 11, color: DK.muted, alignment: .center),
+                inset: 12, background: DK.soft
+            ))
         }
 
         // Lista planów — wybór jednej opcji
