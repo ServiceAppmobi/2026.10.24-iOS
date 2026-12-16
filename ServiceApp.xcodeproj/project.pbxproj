@@ -11,6 +11,8 @@
 		F01450210000000000000002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = F01450200000000000000001 /* PrivacyInfo.xcprivacy */; };
 		F01450310000000000000001 /* start_image.b64 in Resources */ = {isa = PBXBuildFile; fileRef = F01450300000000000000001 /* start_image.b64 */; };
 		F01450310000000000000002 /* start_image.b64 in Resources */ = {isa = PBXBuildFile; fileRef = F01450300000000000000001 /* start_image.b64 */; };
+		F01450410000000000000001 /* serviceapp_logo.b64 in Resources */ = {isa = PBXBuildFile; fileRef = F01450400000000000000001 /* serviceapp_logo.b64 */; };
+		F01450410000000000000002 /* serviceapp_logo.b64 in Resources */ = {isa = PBXBuildFile; fileRef = F01450400000000000000001 /* serviceapp_logo.b64 */; };
 		3650B3D620B7F97E00530A6A /* CreditCardDetailsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF6A021E1DEBA60D0041D9C4 /* CreditCardDetailsViewController.swift */; };
 		06FB4A3EC5E983E9C88985B7 /* ReceptionistAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 194111FC0C0ACF021FA449B8 /* ReceptionistAPI.swift */; };
 		06FB4A3EC5E983E9C88985B6 /* ReceptionistAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 194111FC0C0ACF021FA449B8 /* ReceptionistAPI.swift */; };
@@ -461,6 +463,7 @@
 		A5CBD9381C97254000B2FF39 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		A5CBD93A1C97254000B2FF39 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F01450300000000000000001 /* start_image.b64 */ = {isa = PBXFileReference; lastKnownFileType = text; path = start_image.b64; sourceTree = "<group>"; };
+		F01450400000000000000001 /* serviceapp_logo.b64 */ = {isa = PBXFileReference; lastKnownFileType = text; path = serviceapp_logo.b64; sourceTree = "<group>"; };
 		A5CBD93D1C97254000B2FF39 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		A5CBD93F1C97254000B2FF39 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F01450200000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
@@ -932,6 +935,7 @@
 			children = (
 				A5E269801D38D73E00DAB7D3 /* Fonts */,
 				F01450300000000000000001 /* start_image.b64 */,
+				F01450400000000000000001 /* serviceapp_logo.b64 */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -1256,6 +1260,7 @@
 				3650B46120B7F97E00530A6A /* Lato-HeavyItalic.ttf in Resources */,
 				3650B46220B7F97E00530A6A /* Assets.xcassets in Resources */,
 				F01450310000000000000001 /* start_image.b64 in Resources */,
+				F01450410000000000000001 /* serviceapp_logo.b64 in Resources */,
 				3650B46320B7F97E00530A6A /* Lato-HairlineItalic.ttf in Resources */,
 				3650B46520B7F97E00530A6A /* Lato-BoldItalic.ttf in Resources */,
 				3650B46620B7F97E00530A6A /* Lato-Semibold.ttf in Resources */,
@@ -1293,6 +1298,7 @@
 				A5E269BE1D38D7B000DAB7D3 /* Lato-HeavyItalic.ttf in Resources */,
 				A5CBD93B1C97254000B2FF39 /* Assets.xcassets in Resources */,
 				F01450310000000000000002 /* start_image.b64 in Resources */,
+				F01450410000000000000002 /* serviceapp_logo.b64 in Resources */,
 				A5E269BC1D38D7B000DAB7D3 /* Lato-HairlineItalic.ttf in Resources */,
 				A5E269BA1D38D7B000DAB7D3 /* Lato-BoldItalic.ttf in Resources */,
 				A5E269C51D38D7B000DAB7D3 /* Lato-Semibold.ttf in Resources */,

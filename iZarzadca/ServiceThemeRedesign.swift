@@ -593,6 +593,19 @@ final class ServiceAppGradientButton: UIButton {
 final class ServiceAppLogoBadgeView: UIView {
     private let logoImageView = UIImageView()
 
+    /// Original ServiceApp logo provided by Pawel (transparent PNG stored as
+    /// bundle resource serviceapp_logo.b64 because the GitHub connector cannot
+    /// push binary assets; UIImage(named:) takes precedence if an asset
+    /// catalog image is added later).
+    private static let originalLogoImage: UIImage? = {
+        if let named = UIImage(named: "serviceapp_logo") { return named }
+        guard let url = Bundle.main.url(forResource: "serviceapp_logo", withExtension: "b64"),
+              let text = try? String(contentsOf: url, encoding: .utf8),
+              let data = Data(base64Encoded: text.trimmingCharacters(in: .whitespacesAndNewlines))
+        else { return nil }
+        return UIImage(data: data)
+    }()
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         setup()
@@ -605,7 +618,7 @@ final class ServiceAppLogoBadgeView: UIView {
 
     private func setup() {
         backgroundColor = .clear
-        logoImageView.image = UIImage(named: "serviceapp_logo")
+        logoImageView.image = Self.originalLogoImage
         logoImageView.contentMode = .scaleAspectFit
         logoImageView.translatesAutoresizingMaskIntoConstraints = false
         addSubview(logoImageView)

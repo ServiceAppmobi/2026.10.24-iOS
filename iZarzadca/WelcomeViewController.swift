@@ -13,7 +13,7 @@ class WelcomeViewController: UIViewController, CLLocationManagerDelegate {
 
     private let backgroundImageView = UIImageView()
     private let overlayView = UIView()
-    private let logoView = WelcomeLogoView()
+    private let logoView = ServiceAppLogoBadgeView()
     private let logoTitleLabel = UILabel()
     private let scrollView = UIScrollView()
     private let contentView = UIView()
@@ -432,26 +432,6 @@ class WelcomeViewController: UIViewController, CLLocationManagerDelegate {
 }
 
 
-/// Hexagon logo drawn to match the welcome screenshot (no logo asset in repo).
-private final class WelcomeLogoView: UIView {
-    override init(frame: CGRect) { super.init(frame: frame); backgroundColor = .clear }
-    required init?(coder: NSCoder) { super.init(coder: coder); backgroundColor = .clear }
-    override func draw(_ rect: CGRect) {
-        let inset = rect.insetBy(dx: 7, dy: 7)
-        let path = UIBezierPath()
-        for i in 0..<6 {
-            let angle = CGFloat(i) * .pi / 3
-            let point = CGPoint(x: inset.midX + inset.width / 2 * cos(angle),
-                                y: inset.midY + inset.height / 2 * sin(angle))
-            if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
-        }
-        path.close()
-        path.lineWidth = 11
-        path.lineJoinStyle = .round
-        DK.blue.setStroke()
-        path.stroke()
-    }
-}
 
 /// Clean Ponte Estaiada night background reconstructed from Pawel's screenshot
 /// with all UI removed. Stored as a bundle resource (start_image.b64), not in
