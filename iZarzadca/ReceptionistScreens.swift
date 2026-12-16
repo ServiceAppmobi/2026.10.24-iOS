@@ -117,10 +117,15 @@ private struct ReceptionistCallRecord {
 
 /// Natural example-call recordings hosted on Pawel's Receptionist website.
 /// Mapping: Pedro Silva (tap/plumbing) -> scenario 0, Mateo Garcia (electrical) -> 1,
-/// Ana Costa (air conditioning) -> 2. Website languages en/es/pt/fr map 1:1 to the
-/// same mobile app language codes; other app languages keep translated TTS fallback.
+/// Ana Costa (air conditioning) -> 2. All eight Receptionist languages use the
+/// same URL pattern: /audio/{language}-{scenario}.mp3.
+/// NOTE (hosting upload still needed before release): en/es/pt/fr files are
+/// already on receptionist.serviceapp.mobi; the pl/de/it/nl recordings
+/// (pl-0/1/2, de-0/1/2, it-0/1/2, nl-0/1/2 .mp3) must be created and uploaded
+/// to that host — until then those four languages show the transcript below
+/// without the natural recording.
 private enum ReceptionistExampleAudio {
-    static let supportedLanguageCodes: Set<String> = ["en", "es", "pt", "fr"]
+    static let supportedLanguageCodes: Set<String> = ["pt", "es", "en", "fr", "pl", "de", "it", "nl"]
 
     static func url(languageCode: String, scenarioIndex: Int) -> URL? {
         guard supportedLanguageCodes.contains(languageCode) else { return nil }
@@ -248,6 +253,122 @@ private enum ReceptionistExampleAudio {
                 ReceptionistLine(speaker: .client, text: "Merci ! À demain !"),
             ],
         ],
+        "pl": [
+            0: [
+                ReceptionistLine(speaker: .client, text: "Cześć, pękła mi rura! Woda jest wszędzie."),
+                ReceptionistLine(speaker: .ai, text: "Dzień dobry, tu Recepcjonistka usług hydraulicznych. W czym mogę pomóc?"),
+                ReceptionistLine(speaker: .client, text: "Pilnie potrzebuję hydraulika. Czy ktoś może przyjechać jutro rano?"),
+                ReceptionistLine(speaker: .ai, text: "Oczywiście. Mam wolny termin jutro o 9:00. Jaki jest Pana adres?"),
+                ReceptionistLine(speaker: .client, text: "Tak, 9:00 mi pasuje. Maple Street 12."),
+                ReceptionistLine(speaker: .ai, text: "Świetnie, zapisałam wizytę w kalendarzu i wysyłam teraz potwierdzenie SMS / WhatsApp. Do jutra!"),
+                ReceptionistLine(speaker: .client, text: "Bardzo dziękuję! Do jutra!"),
+            ],
+            1: [
+                ReceptionistLine(speaker: .client, text: "Cześć, w połowie kuchni nie mam prądu. Światła migoczą."),
+                ReceptionistLine(speaker: .ai, text: "Dzień dobry, tu Recepcjonistka usług elektrycznych. W czym mogę pomóc?"),
+                ReceptionistLine(speaker: .client, text: "Potrzebuję elektryka dziś, najlepiej po południu."),
+                ReceptionistLine(speaker: .ai, text: "Mam wolny termin dziś o 16:30. Jaki jest Pana adres i numer telefonu?"),
+                ReceptionistLine(speaker: .client, text: "Tak, 16:30 jest idealnie. Oak Avenue 8."),
+                ReceptionistLine(speaker: .ai, text: "Świetnie, zapisałam wizytę w kalendarzu i wysyłam teraz potwierdzenie SMS / WhatsApp. Do zobaczenia dziś!"),
+                ReceptionistLine(speaker: .client, text: "Świetnie, dziękuję! Do 16:30."),
+            ],
+            2: [
+                ReceptionistLine(speaker: .client, text: "Cześć, nasza klimatyzacja przestała chłodzić. W środku jest bardzo gorąco."),
+                ReceptionistLine(speaker: .ai, text: "Dzień dobry, tu Recepcjonistka usług klimatyzacyjnych. W czym mogę pomóc?"),
+                ReceptionistLine(speaker: .client, text: "Czy ktoś może to sprawdzić jutro rano?"),
+                ReceptionistLine(speaker: .ai, text: "Tak, mam wolny termin jutro o 11:00. Jaki jest Pana adres?"),
+                ReceptionistLine(speaker: .client, text: "Tak, 11:00 mi pasuje. Pine Road 45."),
+                ReceptionistLine(speaker: .ai, text: "Świetnie, zapisałam wizytę w kalendarzu i wysyłam teraz potwierdzenie SMS / WhatsApp. Do jutra!"),
+                ReceptionistLine(speaker: .client, text: "Dziękuję! Do jutra!"),
+            ],
+        ],
+        "de": [
+            0: [
+                ReceptionistLine(speaker: .client, text: "Hallo, mein Rohr ist geplatzt! Überall ist Wasser."),
+                ReceptionistLine(speaker: .ai, text: "Guten Tag, hier ist die Rezeptionistin für Sanitärdienste. Wie kann ich helfen?"),
+                ReceptionistLine(speaker: .client, text: "Ich brauche dringend einen Klempner. Kann jemand morgen früh kommen?"),
+                ReceptionistLine(speaker: .ai, text: "Natürlich. Ich habe morgen um 9:00 Uhr einen Termin frei. Wie ist Ihre Adresse?"),
+                ReceptionistLine(speaker: .client, text: "Ja, 9:00 Uhr passt. Maple Street 12."),
+                ReceptionistLine(speaker: .ai, text: "Perfekt, ich habe den Termin im Kalender eingetragen und sende Ihnen jetzt die Bestätigung per SMS / WhatsApp. Bis morgen!"),
+                ReceptionistLine(speaker: .client, text: "Vielen Dank! Bis morgen!"),
+            ],
+            1: [
+                ReceptionistLine(speaker: .client, text: "Hallo, in der Hälfte meiner Küche gibt es keinen Strom. Die Lichter flackern."),
+                ReceptionistLine(speaker: .ai, text: "Guten Tag, hier ist die Rezeptionistin für Elektroarbeiten. Wie kann ich helfen?"),
+                ReceptionistLine(speaker: .client, text: "Ich brauche heute einen Elektriker, wenn möglich am Nachmittag."),
+                ReceptionistLine(speaker: .ai, text: "Ich habe heute um 16:30 Uhr einen Termin frei. Wie sind Ihre Adresse und Telefonnummer?"),
+                ReceptionistLine(speaker: .client, text: "Ja, 16:30 Uhr ist perfekt. Oak Avenue 8."),
+                ReceptionistLine(speaker: .ai, text: "Perfekt, ich habe den Termin im Kalender eingetragen und sende Ihnen jetzt die Bestätigung per SMS / WhatsApp. Bis heute!"),
+                ReceptionistLine(speaker: .client, text: "Toll, danke! Bis 16:30 Uhr."),
+            ],
+            2: [
+                ReceptionistLine(speaker: .client, text: "Hallo, unsere Klimaanlage kühlt nicht mehr. Es ist sehr heiß drinnen."),
+                ReceptionistLine(speaker: .ai, text: "Guten Tag, hier ist die Rezeptionistin für Klimatechnik. Wie kann ich helfen?"),
+                ReceptionistLine(speaker: .client, text: "Kann das jemand morgen früh überprüfen?"),
+                ReceptionistLine(speaker: .ai, text: "Ja, ich habe morgen um 11:00 Uhr einen Termin frei. Wie ist Ihre Adresse?"),
+                ReceptionistLine(speaker: .client, text: "Ja, 11:00 Uhr passt mir. Pine Road 45."),
+                ReceptionistLine(speaker: .ai, text: "Perfekt, ich habe den Termin im Kalender eingetragen und sende Ihnen jetzt die Bestätigung per SMS / WhatsApp. Bis morgen!"),
+                ReceptionistLine(speaker: .client, text: "Danke! Bis morgen!"),
+            ],
+        ],
+        "it": [
+            0: [
+                ReceptionistLine(speaker: .client, text: "Ciao, mi si è rotto un tubo! C’è acqua ovunque."),
+                ReceptionistLine(speaker: .ai, text: "Buongiorno, sono la Receptionist per i servizi idraulici. Come posso aiutarla?"),
+                ReceptionistLine(speaker: .client, text: "Ho bisogno urgente di un idraulico. Qualcuno può venire domani mattina?"),
+                ReceptionistLine(speaker: .ai, text: "Certo. Ho disponibilità domani alle 9:00. Qual è il suo indirizzo?"),
+                ReceptionistLine(speaker: .client, text: "Sì, le 9:00 vanno bene. Maple Street 12."),
+                ReceptionistLine(speaker: .ai, text: "Perfetto, ho prenotato nel calendario e le invio subito la conferma via SMS / WhatsApp. A domani!"),
+                ReceptionistLine(speaker: .client, text: "Grazie mille! A domani!"),
+            ],
+            1: [
+                ReceptionistLine(speaker: .client, text: "Ciao, metà della mia cucina è senza corrente. Le luci lampeggiano."),
+                ReceptionistLine(speaker: .ai, text: "Buongiorno, sono la Receptionist per i servizi elettrici. Come posso aiutarla?"),
+                ReceptionistLine(speaker: .client, text: "Ho bisogno di un elettricista oggi, nel pomeriggio se possibile."),
+                ReceptionistLine(speaker: .ai, text: "Ho disponibilità oggi alle 16:30. Quali sono il suo indirizzo e numero di telefono?"),
+                ReceptionistLine(speaker: .client, text: "Sì, le 16:30 sono perfette. Oak Avenue 8."),
+                ReceptionistLine(speaker: .ai, text: "Perfetto, ho prenotato nel calendario e le invio subito la conferma via SMS / WhatsApp. A più tardi!"),
+                ReceptionistLine(speaker: .client, text: "Ottimo, grazie! Alle 16:30."),
+            ],
+            2: [
+                ReceptionistLine(speaker: .client, text: "Ciao, il nostro condizionatore ha smesso di raffreddare. Dentro fa molto caldo."),
+                ReceptionistLine(speaker: .ai, text: "Buongiorno, sono la Receptionist per i servizi di climatizzazione. Come posso aiutarla?"),
+                ReceptionistLine(speaker: .client, text: "Qualcuno può controllarlo domani mattina?"),
+                ReceptionistLine(speaker: .ai, text: "Sì, ho disponibilità domani alle 11:00. Qual è il suo indirizzo?"),
+                ReceptionistLine(speaker: .client, text: "Sì, le 11:00 vanno bene per me. Pine Road 45."),
+                ReceptionistLine(speaker: .ai, text: "Perfetto, ho prenotato nel calendario e le invio subito la conferma via SMS / WhatsApp. A domani!"),
+                ReceptionistLine(speaker: .client, text: "Grazie! A domani!"),
+            ],
+        ],
+        "nl": [
+            0: [
+                ReceptionistLine(speaker: .client, text: "Hallo, mijn leiding is gebarsten! Overal is water."),
+                ReceptionistLine(speaker: .ai, text: "Goedendag, u spreekt met de Receptioniste voor loodgietersdiensten. Hoe kan ik helpen?"),
+                ReceptionistLine(speaker: .client, text: "Ik heb dringend een loodgieter nodig. Kan er morgen vroeg iemand komen?"),
+                ReceptionistLine(speaker: .ai, text: "Natuurlijk. Ik heb morgen om 9:00 uur een plek vrij. Wat is uw adres?"),
+                ReceptionistLine(speaker: .client, text: "Ja, 9:00 uur past. Maple Street 12."),
+                ReceptionistLine(speaker: .ai, text: "Perfect, ik heb het in de agenda gezet en stuur u nu de bevestiging via sms / WhatsApp. Tot morgen!"),
+                ReceptionistLine(speaker: .client, text: "Hartelijk dank! Tot morgen!"),
+            ],
+            1: [
+                ReceptionistLine(speaker: .client, text: "Hallo, de helft van mijn keuken heeft geen stroom. De lichten flikkeren."),
+                ReceptionistLine(speaker: .ai, text: "Goedendag, u spreekt met de Receptioniste voor elektrotechnische diensten. Hoe kan ik helpen?"),
+                ReceptionistLine(speaker: .client, text: "Ik heb vandaag een elektricien nodig, als het kan in de middag."),
+                ReceptionistLine(speaker: .ai, text: "Ik heb vandaag om 16:30 uur een plek vrij. Wat zijn uw adres en telefoonnummer?"),
+                ReceptionistLine(speaker: .client, text: "Ja, 16:30 uur is perfect. Oak Avenue 8."),
+                ReceptionistLine(speaker: .ai, text: "Perfect, ik heb het in de agenda gezet en stuur u nu de bevestiging via sms / WhatsApp. Tot vandaag!"),
+                ReceptionistLine(speaker: .client, text: "Geweldig, bedankt! Tot 16:30 uur."),
+            ],
+            2: [
+                ReceptionistLine(speaker: .client, text: "Hallo, onze airconditioning koelt niet meer. Het is heel warm binnen."),
+                ReceptionistLine(speaker: .ai, text: "Goedendag, u spreekt met de Receptioniste voor klimaatdiensten. Hoe kan ik helpen?"),
+                ReceptionistLine(speaker: .client, text: "Kan iemand er morgen vroeg naar kijken?"),
+                ReceptionistLine(speaker: .ai, text: "Ja, ik heb morgen om 11:00 uur een plek vrij. Wat is uw adres?"),
+                ReceptionistLine(speaker: .client, text: "Ja, 11:00 uur past mij. Pine Road 45."),
+                ReceptionistLine(speaker: .ai, text: "Perfect, ik heb het in de agenda gezet en stuur u nu de bevestiging via sms / WhatsApp. Tot morgen!"),
+                ReceptionistLine(speaker: .client, text: "Bedankt! Tot morgen!"),
+            ],
+        ],
     ]
 }
 
@@ -335,8 +456,94 @@ private enum ReceptionistPrefs {
 
     static let ringDelays = [10, 15, 20, 1]
     static let visitDurations = [30, 45, 60, 90]
-    static let languageCodes = ["es", "en", "pt"] // Polish removed per product configuration
+    /// All Receptionist languages, in the order shown in Settings.
+    /// (The app UI language list in ServiceAppI18n is separate and unchanged;
+    /// Polish is a Receptionist language even though it is not an app UI language.)
+    static let languageCodes = ["pt", "es", "en", "fr", "pl", "de", "it", "nl"]
+    /// Pre-expansion order, only used to migrate saved index-based selections.
+    private static let legacyLanguageCodes = ["es", "en", "pt"]
     private static var defaults: UserDefaults { .standard }
+
+    static func nativeLanguageName(_ code: String) -> String {
+        switch code {
+        case "pt": return "Português"
+        case "es": return "Español"
+        case "en": return "English"
+        case "fr": return "Français"
+        case "pl": return "Polski"
+        case "de": return "Deutsch"
+        case "it": return "Italiano"
+        case "nl": return "Nederlands"
+        default: return code.uppercased()
+        }
+    }
+
+    static func voiceBcp47(for code: String) -> String {
+        switch code {
+        case "pt": return "pt-BR"
+        case "es": return "es-ES"
+        case "fr": return "fr-FR"
+        case "pl": return "pl-PL"
+        case "de": return "de-DE"
+        case "it": return "it-IT"
+        case "nl": return "nl-NL"
+        default: return "en-US"
+        }
+    }
+
+    /// Default Receptionist languages (primary first) for a backend region,
+    /// mirroring the all-regions price catalogue.
+    static func defaultLanguageCodes(forRegion region: String) -> [String]? {
+        switch region.uppercased() {
+        case "BR": return ["pt"]
+        case "CA": return ["en", "fr"]
+        case "CL", "CO", "MX", "PE", "UY", "LATAM", "LATAM_USD": return ["es"]
+        case "PL": return ["pl"]
+        case "GB": return ["en"]
+        case "US": return ["en", "es"]
+        case "EU_WEST": return ["en", "de", "fr", "es", "it", "nl", "pt"]
+        case "EU_EAST": return ["en", "pl", "de"]
+        case "WORLD", "WORLD_MID": return ["en"]
+        default: return nil
+        }
+    }
+
+    /// Default Receptionist languages (primary first) for a device country,
+    /// used until the backend plans endpoint reports its region/languages.
+    static func defaultLanguageCodes(forCountry country: String) -> [String] {
+        switch country.uppercased() {
+        case "BR": return ["pt"]
+        case "CA": return ["en", "fr"]
+        case "CL", "CO", "MX", "PE", "UY",
+             "AR", "BO", "CR", "CU", "DO", "EC", "GT", "HN", "NI", "PA", "PR", "PY", "SV", "VE":
+            return ["es"]
+        case "PL": return ["pl"]
+        case "GB": return ["en"]
+        case "US": return ["en", "es"]
+        case "AT", "BE", "CH", "DE", "DK", "ES", "FI", "FR", "GR", "IE", "IT",
+             "LU", "MT", "NL", "NO", "PT", "SE", "IS", "LI", "AD", "MC", "SM", "VA":
+            return ["en", "de", "fr", "es", "it", "nl", "pt"] // EU_WEST
+        case "BG", "CZ", "EE", "HR", "HU", "LT", "LV", "RO", "SI", "SK",
+             "AL", "BA", "ME", "MK", "RS", "UA", "MD":
+            return ["en", "pl", "de"] // EU_EAST
+        default:
+            return ["en"] // WORLD
+        }
+    }
+
+    /// Region/country default selection: backend-reported languages win,
+    /// then the backend region, then the device country.
+    static var defaultLanguageCodes: [String] {
+        if let backend = defaults.stringArray(forKey: "serviceapp_receptionist_backend_languages") {
+            let valid = backend.map { $0.lowercased() }.filter { languageCodes.contains($0) }
+            if !valid.isEmpty { return valid }
+        }
+        if let region = defaults.string(forKey: "serviceapp_receptionist_region"),
+           let byRegion = defaultLanguageCodes(forRegion: region) {
+            return byRegion
+        }
+        return defaultLanguageCodes(forCountry: ReceptionistAPI.deviceCountry)
+    }
 
     static var currencySymbol: String { "R$" }
 
@@ -440,19 +647,65 @@ private enum ReceptionistPrefs {
         set { defaults.set(newValue, forKey: "serviceapp_receptionist_outlook_cal") }
     }
 
+    /// Selected languages as indices into `languageCodes` (existing UI shape).
+    /// Persisted by code so reordering/expanding the list cannot silently
+    /// change a saved selection; old index-based saves are migrated once.
     static var selectedLanguages: Set<Int> {
         get {
-            if let saved = defaults.array(forKey: "serviceapp_receptionist_languages") as? [Int] {
-                let valid = saved.filter { $0 >= 0 && $0 < languageCodes.count }
-                if !valid.isEmpty { return Set(valid) }
+            if let saved = defaults.stringArray(forKey: "serviceapp_receptionist_language_codes") {
+                let idxs = saved.compactMap { languageCodes.firstIndex(of: $0) }
+                if !idxs.isEmpty { return Set(idxs) }
             }
-            if (Locale.preferredLanguages.first ?? "").lowercased().hasPrefix("es") { return [0] }
-            if (Locale.preferredLanguages.first ?? "").lowercased().hasPrefix("pt") { return [2] }
-            return [1, 2] // English + Portuguese default
+            if let legacy = defaults.array(forKey: "serviceapp_receptionist_languages") as? [Int] {
+                let codes = legacy.compactMap {
+                    $0 >= 0 && $0 < legacyLanguageCodes.count ? legacyLanguageCodes[$0] : nil
+                }
+                let idxs = codes.compactMap { languageCodes.firstIndex(of: $0) }
+                if !idxs.isEmpty { return Set(idxs) }
+            }
+            return Set(defaultLanguageCodes.compactMap { languageCodes.firstIndex(of: $0) })
         }
         set {
-            defaults.set(Array(newValue).sorted(), forKey: "serviceapp_receptionist_languages")
+            let codes = newValue.sorted().compactMap {
+                $0 >= 0 && $0 < languageCodes.count ? languageCodes[$0] : nil
+            }
+            defaults.set(codes, forKey: "serviceapp_receptionist_language_codes")
         }
+    }
+
+    static var selectedLanguageCodes: [String] {
+        selectedLanguages.sorted().compactMap {
+            $0 >= 0 && $0 < languageCodes.count ? languageCodes[$0] : nil
+        }
+    }
+
+    /// Language the user last switched on in Settings, if any. It becomes the
+    /// primary (voice + demo playback) language.
+    static var explicitPrimaryLanguageCode: String? {
+        get { defaults.string(forKey: "serviceapp_receptionist_primary_language") }
+        set { defaults.set(newValue, forKey: "serviceapp_receptionist_primary_language") }
+    }
+
+    /// Primary Receptionist language: explicit choice first, then the app
+    /// language when it is one of the eight, then the region/country default.
+    /// This keeps Polish reachable (region default / explicit chip) even
+    /// though Polish is not an app UI language.
+    static var primaryLanguageCode: String {
+        if let explicit = explicitPrimaryLanguageCode, languageCodes.contains(explicit) {
+            return explicit
+        }
+        // An app language the user explicitly picked in the app settings wins;
+        // otherwise a non-English system language, else the region default
+        // (English is also the app fallback for e.g. Polish devices).
+        if let savedApp = defaults.string(forKey: "serviceapp_notification_language"),
+           languageCodes.contains(savedApp) {
+            return savedApp
+        }
+        let app = ServiceAppI18n.currentLanguageCode
+        if languageCodes.contains(app), app != "en" {
+            return app
+        }
+        return defaultLanguageCodes.first ?? "en"
     }
 
     static var smsConfirmationEnabled: Bool {
@@ -555,14 +808,7 @@ private enum ReceptionistPrefs {
     }
 
     static var primaryVoiceBcp47: String {
-        let firstIdx = selectedLanguages.sorted().first ?? 2
-        let code = (firstIdx >= 0 && firstIdx < languageCodes.count) ? languageCodes[firstIdx] : "pt"
-        switch code {
-        case "es": return "es-ES"
-        case "en": return "en-US"
-        case "pl": return "pl-PL"
-        default: return "pt-BR"
-        }
+        voiceBcp47(for: primaryLanguageCode)
     }
 
     /// Builds a backend `ReceptionistConfig` from current preferences + optional existing remote config.
@@ -573,7 +819,7 @@ private enum ReceptionistPrefs {
             hoursText: nil, factsText: nil, transferNumber: nil, bookingEnabled: true,
             voiceName: voiceName, voiceLanguage: primaryVoiceBcp47, speakingStyle: "warm_natural",
             mode: "auto", ringDelaySeconds: ringDelaySeconds, visitDurationMinutes: visitDurationMinutes,
-            acceptedLanguages: "pt,es,en", smsConfirmation: smsConfirmationEnabled,
+            acceptedLanguages: selectedLanguageCodes.joined(separator: ","), smsConfirmation: smsConfirmationEnabled,
             whatsappSummaries: whatsappSummariesEnabled, pushNotifications: pushNotificationsEnabled
         )
         var cfg = current
@@ -772,7 +1018,7 @@ private final class ReceptionistDemoStore {
     static var consultation: String { DK.tr("Konsultacja", "Consultation") }
     static var visit: String { DK.tr("Wizyta", "Visit") }
     static var days: [String] { [DK.tr("Pon", "Mon"), DK.tr("Wt", "Tue"), DK.tr("Śr", "Wed"), DK.tr("Cz", "Thu"), DK.tr("Pt", "Fri"), DK.tr("Sb", "Sat"), DK.tr("Nd", "Sun")] }
-    static var languages: [String] { [DK.tr("Hiszpański", "Spanish"), DK.tr("Angielski", "English"), DK.tr("Portugalski", "Portuguese")] }
+    static var languages: [String] { ReceptionistPrefs.languageCodes.map { ReceptionistPrefs.nativeLanguageName($0) } }
 
     static let clock: DateFormatter = {
         let formatter = DateFormatter()
@@ -1796,7 +2042,7 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
         // Subscription management (shows Cancel only when active, otherwise Choose a plan)
         let hasActiveSub = (activeUsage?.allowed == true) && (activeUsage?.plan != nil) && (activeUsage?.plan != "free")
         let subActionButton: DKButton
-        if hasActiveSub {
+        if hasActiveSub, activeUsage?.cancel_at_period_end != true {
             subActionButton = DKButton(title: DK.tr("Anuluj subskrypcję", "Cancel subscription"), symbol: "xmark.circle", style: .danger, height: 44, fontSize: 13)
             subActionButton.onTap = { [weak self] in self?.confirmCancelSubscription() }
         } else {
@@ -1808,6 +2054,11 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
         let subInfoText: String = {
             if let plan = activeUsage?.plan, hasActiveSub {
                 let left = activeUsage?.minutes_left ?? 0
+                if activeUsage?.cancel_at_period_end == true {
+                    return DK.trf("Pakiet %1$@ (%2$@ min pozostało) jest anulowany — działa do końca opłaconego okresu.",
+                                  "Plan %1$@ (%2$@ min remaining) is cancelled — active until the end of the paid period.",
+                                  plan.capitalized, "\(left)")
+                }
                 return DK.trf("Aktywny pakiet: %1$@ (%2$@ min pozostało). Anulowanie zatrzymuje kolejne płatności.",
                               "Active plan: %1$@ (%2$@ min remaining). Cancelling stops future renewals.",
                               plan.capitalized, "\(left)")
@@ -1821,17 +2072,32 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
             subActionButton
         ], spacing: 12)
 
-        let languageChips = DK.hstack(ReceptionistDemoStore.languages.enumerated().map { index, name -> UIView in
-            let isOn = draft.languages.contains(index)
-            let chip = DKButton(title: name, style: isOn ? .primary : .outline, height: 36, fontSize: 11)
-            chip.onTap = { [weak self] in
-                guard let self = self else { return }
-                if isOn, self.draft.languages.count > 1 { self.draft.languages.remove(index) } else { self.draft.languages.insert(index) }
-                ReceptionistPrefs.selectedLanguages = self.draft.languages
-                self.rebuild()
-            }
-            return chip
-        }, spacing: 6, distribution: .fillEqually)
+        // Eight Receptionist languages in two rows of four, same chip style
+        // as before. Switching a language on also makes it the primary
+        // (voice + demo playback) language.
+        func languageChipRow(_ range: Range<Int>) -> UIView {
+            DK.hstack(range.map { index -> UIView in
+                let name = ReceptionistDemoStore.languages[index]
+                let isOn = draft.languages.contains(index)
+                let chip = DKButton(title: name, style: isOn ? .primary : .outline, height: 36, fontSize: 11)
+                chip.onTap = { [weak self] in
+                    guard let self = self else { return }
+                    if isOn, self.draft.languages.count > 1 {
+                        self.draft.languages.remove(index)
+                    } else {
+                        self.draft.languages.insert(index)
+                        ReceptionistPrefs.explicitPrimaryLanguageCode = ReceptionistPrefs.languageCodes[index]
+                    }
+                    ReceptionistPrefs.selectedLanguages = self.draft.languages
+                    self.rebuild()
+                }
+                return chip
+            }, spacing: 6, distribution: .fillEqually)
+        }
+        let languageChips = DK.vstack([
+            languageChipRow(0..<4),
+            languageChipRow(4..<ReceptionistDemoStore.languages.count)
+        ], spacing: 6)
 
         let notifLangRow = DKRow(
             leading: DKIconTile(symbol: "globe", tint: DK.blue, background: DK.blueSoft, size: 36),
@@ -2927,13 +3193,13 @@ final class ReceptionistLiveCallViewController: DKScreenViewController, AVSpeech
     private func setupRemoteAudioIfNeeded() {
         // Demo example calls: natural website recording in the selected language.
         // Original mode uses the call's original language; app-language mode uses
-        // the same scenario in the app language (en/es/pt/fr). Real backend calls
+        // the same scenario in the primary Receptionist language (all eight). Real backend calls
         // keep using their recording_url in Original mode only.
         let url: URL? = {
             guard let call = recordedCall else { return nil }
             if let scenarioIndex = call.exampleScenarioIndex {
                 let languageCode = playbackLanguageMode == .appLanguage
-                    ? ServiceAppI18n.currentLanguageCode
+                    ? ReceptionistPrefs.primaryLanguageCode
                     : call.originalLanguageCode
                 return ReceptionistExampleAudio.url(languageCode: languageCode, scenarioIndex: scenarioIndex)
             }
@@ -2972,7 +3238,7 @@ final class ReceptionistLiveCallViewController: DKScreenViewController, AVSpeech
         // the matching website transcript instead of robotic TTS.
         if let scenarioIndex = call.exampleScenarioIndex,
            let exampleLines = ReceptionistExampleAudio.lines(
-               languageCode: ServiceAppI18n.currentLanguageCode,
+               languageCode: ReceptionistPrefs.primaryLanguageCode,
                scenarioIndex: scenarioIndex) {
             translatedLines = exampleLines.map { ($0.speaker, $0.text) }
             isTranslating = false
@@ -2983,7 +3249,7 @@ final class ReceptionistLiveCallViewController: DKScreenViewController, AVSpeech
         isTranslating = true
         refresh()
 
-        let appLang = ServiceAppI18n.currentLanguageCode
+        let appLang = ReceptionistPrefs.primaryLanguageCode
         Task { [weak self] in
             guard let self else { return }
             var built: [(speaker: ReceptionistSpeaker, text: String)] = []
@@ -3070,9 +3336,9 @@ final class ReceptionistLiveCallViewController: DKScreenViewController, AVSpeech
         }
         let voiceBCP47: String = {
             if playbackLanguageMode == .appLanguage {
-                return ServiceAppI18n.speechLocale(for: ServiceAppI18n.currentLanguageCode)
+                return ReceptionistPrefs.voiceBcp47(for: ReceptionistPrefs.primaryLanguageCode)
             }
-            return ServiceAppI18n.speechLocale(for: recordedCall?.originalLanguageCode ?? "pt")
+            return ReceptionistPrefs.voiceBcp47(for: recordedCall?.originalLanguageCode ?? "pt")
         }()
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = AVSpeechSynthesisVoice(language: voiceBCP47) ?? AVSpeechSynthesisVoice(language: "en-US")
@@ -3280,7 +3546,7 @@ final class ReceptionistLiveCallViewController: DKScreenViewController, AVSpeech
                         }
                     }()
                     let langBadge = playbackLanguageMode == .appLanguage
-                        ? ServiceAppI18n.currentLanguage.nativeName
+                        ? ReceptionistPrefs.nativeLanguageName(ReceptionistPrefs.primaryLanguageCode)
                         : (recordedCall?.originalLanguageCode.uppercased() ?? "")
                     return "\(DK.tr("Odtwarzanie nagrania", "Playing recording")) (\(langBadge)) • \(speakerText)"
                 }
@@ -3490,7 +3756,6 @@ final class ReceptionistPlansViewController: DKScreenViewController {
     private var plans: [ReceptionistAPI.Plan] = []
     private var usage: ReceptionistAPI.Usage?
     private var selectedPlanId: String?
-    private var currencySymbol = "R$" // domyślnie BRL (Brazylia)
 
     init() {
         super.init(nibName: nil, bundle: nil)
@@ -3511,17 +3776,24 @@ final class ReceptionistPlansViewController: DKScreenViewController {
             async let u = try? ReceptionistAPI.shared.usage()
             let (plans, usage) = await (p, u)
             await MainActor.run {
-                // Fallback: lokalne plany gdy backend nie odpowiada (np. localhost na telefonie)
-                self.plans = plans ?? [
-                    ReceptionistAPI.Plan(id: "starter", name: "Starter", price_brl: 97, minutes: 100),
-                    ReceptionistAPI.Plan(id: "pro", name: "Pro", price_brl: 197, minutes: 300),
-                    ReceptionistAPI.Plan(id: "scale", name: "Scale", price_brl: 397, minutes: 800)
-                ]
+                // Price/currency/minutes come from the backend by device
+                // country. Fallback only when it does not answer: the BR
+                // catalogue (R$97/197/397 for 100/300/800 min).
+                if let plans, !plans.isEmpty {
+                    self.plans = plans
+                } else {
+                    self.plans = [
+                        ReceptionistAPI.Plan(id: "starter", name: "Starter", price_brl: 97, minutes: 100, country: "BR", region: "BR", currency: "brl", amount_minor: 9700, interval: "month", languages: ["pt"]),
+                        ReceptionistAPI.Plan(id: "pro", name: "Pro", price_brl: 197, minutes: 300, country: "BR", region: "BR", currency: "brl", amount_minor: 19700, interval: "month", languages: ["pt"]),
+                        ReceptionistAPI.Plan(id: "scale", name: "Scale", price_brl: 397, minutes: 800, country: "BR", region: "BR", currency: "brl", amount_minor: 39700, interval: "month", languages: ["pt"])
+                    ]
+                }
                 self.usage = usage
-                if self.usage?.plan == nil, let first = self.plans.first {
+                if let current = self.usage?.plan, current != "free",
+                   let match = self.plans.first(where: { Self.samePlan($0.id, current) }) {
+                    self.selectedPlanId = match.id
+                } else if let first = self.plans.first {
                     self.selectedPlanId = first.id
-                } else if let current = self.usage?.plan {
-                    self.selectedPlanId = current
                 }
                 self.rebuild()
             }
@@ -3583,21 +3855,74 @@ final class ReceptionistPlansViewController: DKScreenViewController {
 
         views.append(DK.spacer(height: 6))
         views.append(payCardButton)
-        views.append(payPixButton)
+        // PIX is Brazil-only; other regions pay the monthly Stripe subscription by card.
+        let selectedPlan = plans.first(where: { $0.id == selectedPlanId })
+        let isBrazilPlan = selectedPlan?.currencyCode == "BRL"
+        if isBrazilPlan {
+            views.append(payPixButton)
+        }
+
+        // Cancel option for an active subscription (same action as in Settings).
+        let hasActiveSub = (usage?.allowed == true) && (usage?.plan != nil) && (usage?.plan != "free")
+        if hasActiveSub, usage?.cancel_at_period_end == true {
+            views.append(receptionistBox(
+                DK.label(DK.tr("Subskrypcja jest anulowana — Recepcjonistka działa do końca opłaconego okresu.",
+                               "Subscription cancelled — the Receptionist stays active until the end of the paid period."),
+                         size: 11, color: DK.muted, alignment: .center),
+                inset: 12, background: DK.soft
+            ))
+        } else if hasActiveSub {
+            let cancelButton = DKButton(
+                title: DK.tr("Anuluj subskrypcję", "Cancel subscription"),
+                symbol: "xmark.circle", style: .danger, height: 44, fontSize: 13
+            )
+            cancelButton.onTap = { [weak self] in self?.confirmCancelSubscription() }
+            views.append(cancelButton)
+        }
 
         // Info
         views.append(receptionistBox(
-            DK.label(DK.tr("Bezpieczna płatność kartą przez Stripe lub kodem PIX (QR / Copia e Cola). Możesz anulować w każdej chwili.",
-                           "Secure payment via Stripe Card or PIX (QR Code / Copy & Paste). Cancel anytime."),
+            DK.label(isBrazilPlan
+                        ? DK.tr("Subskrypcja miesięczna kartą przez Stripe odnawia się automatycznie; możesz anulować w każdej chwili. PIX opłaca jeden miesiąc bez automatycznego odnowienia.",
+                                "Monthly card subscription via Stripe renews automatically; cancel anytime. PIX pays for one month without auto-renewal.")
+                        : DK.tr("Subskrypcja miesięczna kartą przez Stripe odnawia się automatycznie; możesz anulować w każdej chwili.",
+                                "Monthly card subscription via Stripe renews automatically; cancel anytime."),
                      size: 11, color: DK.muted, alignment: .center),
             inset: 12, background: DK.soft
         ))
         return views
     }
 
+    private func confirmCancelSubscription() {
+        let alert = UIAlertController(
+            title: DK.tr("Anulować subskrypcję?", "Cancel subscription?"),
+            message: DK.tr("Recepcjonistka przestanie odbierać połączenia po zakończeniu opłaconego okresu.",
+                           "The Receptionist will stop answering calls after the paid period ends."),
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: DK.tr("Tak, anuluj", "Yes, cancel"), style: .destructive) { [weak self] _ in
+            Task { [weak self] in
+                let ok = (try? await ReceptionistAPI.shared.cancelSubscription()) ?? false
+                await MainActor.run {
+                    self?.toast(ok ? DK.tr("Subskrypcja anulowana (koniec okresu)", "Subscription cancelled (end of period)")
+                                   : DK.tr("Nie udało się anulować", "Could not cancel"))
+                    if ok { self?.loadPlans() }
+                }
+            }
+        })
+        alert.addAction(UIAlertAction(title: DK.tr("Nie", "No"), style: .cancel))
+        present(alert, animated: true)
+    }
+
+    /// "scale" (catalogue) and "business" (legacy app/backend id) are one tier.
+    private static func samePlan(_ a: String, _ b: String) -> Bool {
+        func norm(_ id: String) -> String { id.lowercased() == "business" ? "scale" : id.lowercased() }
+        return norm(a) == norm(b)
+    }
+
     private func planOptionCard(_ plan: ReceptionistAPI.Plan) -> UIView {
         let isSelected = selectedPlanId == plan.id
-        let isCurrent = usage?.plan == plan.id
+        let isCurrent = usage?.plan.map { Self.samePlan(plan.id, $0) } ?? false
 
         let card = DKCard([
             DK.hstack([
@@ -3613,8 +3938,8 @@ final class ReceptionistPlansViewController: DKScreenViewController {
                         DK.label(plan.name, size: 17, weight: .bold),
                         isCurrent ? DKBadge(DK.tr("Aktywny", "Current"), color: DK.green, background: DK.green.withAlphaComponent(0.12)) : UIView()
                     ], spacing: 6),
-                    DK.label("\(plan.minutes) min rozmów / mies.", size: 13, color: DK.muted),
-                    DK.label("\(currencySymbol)\(plan.price_brl)/mies.", size: 15, weight: .bold, color: DK.blue)
+                    DK.label("\(plan.minutes) " + DK.tr("min rozmów / mies.", "call min / mo."), size: 13, color: DK.muted),
+                    DK.label(plan.formattedPrice + "/" + DK.tr("mies.", "mo."), size: 15, weight: .bold, color: DK.blue)
                 ], spacing: 4),
                 UIView()
             ], spacing: 12)
@@ -3633,7 +3958,7 @@ final class ReceptionistPlansViewController: DKScreenViewController {
 
     private func selectedPlanPriceText() -> String? {
         guard let id = selectedPlanId, let plan = plans.first(where: { $0.id == id }) else { return nil }
-        return "\(currencySymbol)\(plan.price_brl)/mies."
+        return plan.formattedPrice + "/" + DK.tr("mies.", "mo.")
     }
 
     @objc private func planCardTapped(_ gesture: UITapGestureRecognizer) {
@@ -3724,7 +4049,7 @@ final class ReceptionistPlansViewController: DKScreenViewController {
             return
         }
         let (name, email) = currentUserNameAndEmail()
-        let amountText = "\(currencySymbol) \(plan.price_brl),00"
+        let amountText = plan.formattedPrice
         let pixVC = PixPaymentViewController(
             mode: .receptionist(planId: planId),
             defaultName: name,

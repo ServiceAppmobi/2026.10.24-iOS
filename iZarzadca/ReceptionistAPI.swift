@@ -291,11 +291,142 @@ final class ReceptionistAPI {
         return info
     }
 
+    /// One monthly Receptionist plan as returned by `GET /api/billing/plans?country=XX`.
+    /// Decodes both the current backend shape (`id`, `price_brl`, `amount_minor`,
+    /// `stripe_price_id`, `country`) and the all-regions catalogue shape
+    /// (`tier`, `amount`, `priceId`, `region`, `languages`), so the app keeps
+    /// working whichever backend build answers.
     struct Plan: Codable {
         var id: String
         var name: String
         var price_brl: Int
         var minutes: Int
+        var country: String?
+        var region: String?
+        var currency: String?
+        var amount_minor: Int?
+        /// Major-unit amount when the backend sends `amount` instead of minor units.
+        var amount: Double?
+        var interval: String?
+        var priceId: String?
+        var languages: [String]?
+
+        init(id: String, name: String, price_brl: Int, minutes: Int,
+             country: String? = nil, region: String? = nil, currency: String? = nil,
+             amount_minor: Int? = nil, amount: Double? = nil, interval: String? = nil,
+             priceId: String? = nil, languages: [String]? = nil) {
+            self.id = id
+            self.name = name
+            self.price_brl = price_brl
+            self.minutes = minutes
+            self.country = country
+            self.region = region
+            self.currency = currency
+            self.amount_minor = amount_minor
+            self.amount = amount
+            self.interval = interval
+            self.priceId = priceId
+            self.languages = languages
+        }
+
+        private enum CodingKeys: String, CodingKey {
+            case id, tier, name, price_brl, minutes, country, region, currency
+            case amount_minor, amountMinor, amount, interval, languages
+            case stripe_price_id, price_id, priceId
+        }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            let rawId = try c.decodeIfPresent(String.self, forKey: .id)
+                ?? c.decodeIfPresent(String.self, forKey: .tier) ?? ""
+            id = rawId
+            name = try c.decodeIfPresent(String.self, forKey: .name)
+                ?? rawId.capitalized
+            minutes = try c.decodeIfPresent(Int.self, forKey: .minutes) ?? 0
+            country = try c.decodeIfPresent(String.self, forKey: .country)
+            region = try c.decodeIfPresent(String.self, forKey: .region)
+            currency = try c.decodeIfPresent(String.self, forKey: .currency)
+            amount_minor = try c.decodeIfPresent(Int.self, forKey: .amount_minor)
+                ?? c.decodeIfPresent(Int.self, forKey: .amountMinor)
+            // `amount` may arrive as a number or as a locale string ("97,00").
+            if let value = try? c.decodeIfPresent(Double.self, forKey: .amount) {
+                amount = value
+            } else if let text = try? c.decodeIfPresent(String.self, forKey: .amount) {
+                amount = Double(text.replacingOccurrences(of: ",", with: "."))
+            } else {
+                amount = nil
+            }
+            price_brl = try c.decodeIfPresent(Int.self, forKey: .price_brl)
+                ?? amount.map { Int($0.rounded()) }
+                ?? amount_minor.map { $0 / 100 } ?? 0
+            interval = try c.decodeIfPresent(String.self, forKey: .interval)
+            priceId = try c.decodeIfPresent(String.self, forKey: .stripe_price_id)
+                ?? c.decodeIfPresent(String.self, forKey: .price_id)
+                ?? c.decodeIfPresent(String.self, forKey: .priceId)
+            languages = try c.decodeIfPresent([String].self, forKey: .languages)
+        }
+
+        func encode(to encoder: Encoder) throws {
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encode(id, forKey: .id)
+            try c.encode(name, forKey: .name)
+            try c.encode(price_brl, forKey: .price_brl)
+            try c.encode(minutes, forKey: .minutes)
+            try c.encodeIfPresent(country, forKey: .country)
+            try c.encodeIfPresent(region, forKey: .region)
+            try c.encodeIfPresent(currency, forKey: .currency)
+            try c.encodeIfPresent(amount_minor, forKey: .amount_minor)
+            try c.encodeIfPresent(amount, forKey: .amount)
+            try c.encodeIfPresent(interval, forKey: .interval)
+            try c.encodeIfPresent(priceId, forKey: .priceId)
+            try c.encodeIfPresent(languages, forKey: .languages)
+        }
+
+        var currencyCode: String { (currency ?? "brl").uppercased() }
+
+        var currencySymbol: String {
+            switch currencyCode {
+            case "BRL": return "R$"
+            case "EUR": return "€"
+            case "USD", "CAD", "CLP", "COP", "MXN": return "$"
+            case "PLN": return "zł"
+            case "GBP": return "£"
+            case "PEN": return "S/"
+            case "UYU": return "$U"
+            default: return currencyCode + " "
+            }
+        }
+
+        /// Whole major units, for places that only need a rounded figure.
+        var priceMajor: Int {
+            if let amount { return Int(amount.rounded()) }
+            return amount_minor.map { $0 / 100 } ?? price_brl
+        }
+
+        /// Locale-formatted price in the plan's own currency (e.g. "R$ 97,00",
+        /// "€29.00", "CLP 24,900"). Minor units are scaled by the currency's
+        /// fraction digits, so zero-decimal currencies are not divided by 100.
+        var formattedPrice: String {
+            let formatter = NumberFormatter()
+            formatter.numberStyle = .currency
+            formatter.currencyCode = currencyCode
+            let value: Double
+            if let amount {
+                value = amount
+            } else if let amount_minor {
+                let digits = formatter.maximumFractionDigits
+                value = Double(amount_minor) / pow(10.0, Double(digits))
+            } else {
+                value = Double(price_brl)
+            }
+            return formatter.string(from: NSNumber(value: value))
+                ?? "\(currencySymbol)\(priceMajor)"
+        }
+    }
+
+    static var deviceCountry: String {
+        if #available(iOS 16.0, *) { return Locale.current.region?.identifier ?? "BR" }
+        return Locale.current.regionCode ?? "BR"
     }
 
     struct Usage: Codable {
@@ -306,15 +437,52 @@ final class ReceptionistAPI {
         var minutes_left: Int?
         var upgraded: Bool?
         var payment_failed: Bool?
+        var subscription_status: String?
+        var cancel_at_period_end: Bool?
     }
 
+    /// Plans for the device country. The backend picks the region, currency,
+    /// amount, minutes, Stripe price and default languages; the app only
+    /// displays what it returns. Accepts a bare array or a
+    /// `{ region, languages, plans: [...] }` wrapper.
     func listPlans() async throws -> [Plan] {
         let base = cfg?.baseURL ?? Self.productionBaseURL
-        var req = URLRequest(url: base.appendingPathComponent("api/billing/plans"))
+        var comps = URLComponents(url: base.appendingPathComponent("api/billing/plans"), resolvingAgainstBaseURL: false)
+        comps?.queryItems = [URLQueryItem(name: "country", value: Self.deviceCountry)]
+        var req = URLRequest(url: comps?.url ?? base.appendingPathComponent("api/billing/plans"))
         req.timeoutInterval = 10
         req.setValue(Constants.APIKey, forHTTPHeaderField: "Api-Key")
-        let (data, _) = try await URLSession.shared.data(for: req)
-        return try JSONDecoder().decode([Plan].self, from: data)
+        let (data, resp) = try await URLSession.shared.data(for: req)
+        guard let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+            throw URLError(.badServerResponse)
+        }
+        struct Wrapper: Decodable {
+            var region: String?
+            var languages: [String]?
+            var plans: [Plan]
+        }
+        var plans: [Plan]
+        if let list = try? JSONDecoder().decode([Plan].self, from: data) {
+            plans = list
+        } else {
+            let wrapper = try JSONDecoder().decode(Wrapper.self, from: data)
+            plans = wrapper.plans.map { plan in
+                var plan = plan
+                if plan.region == nil { plan.region = wrapper.region }
+                if plan.languages == nil { plan.languages = wrapper.languages }
+                return plan
+            }
+        }
+        plans.sort { $0.minutes < $1.minutes }
+        // Remember the backend region/languages so the Receptionist language
+        // defaults can follow them until the user picks languages explicitly.
+        if let region = plans.first?.region, !region.isEmpty {
+            UserDefaults.standard.set(region, forKey: "serviceapp_receptionist_region")
+        }
+        if let languages = plans.first?.languages, !languages.isEmpty {
+            UserDefaults.standard.set(languages, forKey: "serviceapp_receptionist_backend_languages")
+        }
+        return plans
     }
 
     func usage() async throws -> Usage {
@@ -327,9 +495,9 @@ final class ReceptionistAPI {
     /// Returns the Stripe Checkout URL for the chosen plan.
     func checkoutURL(plan: String) async throws -> URL {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
-        struct Body: Encodable { let plan: String }
+        struct Body: Encodable { let plan: String; let country: String }
         struct Resp: Codable { let url: String }
-        let (data, http) = try await request("POST", "api/tenants/\(tenantId)/billing/checkout", body: Body(plan: plan))
+        let (data, http) = try await request("POST", "api/tenants/\(tenantId)/billing/checkout", body: Body(plan: plan, country: Self.deviceCountry))
         guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
         let r = try JSONDecoder().decode(Resp.self, from: data)
         guard let url = URL(string: r.url) else { throw URLError(.badURL) }
@@ -361,8 +529,8 @@ final class ReceptionistAPI {
     /// Native in-app subscription via Stripe PaymentSheet.
     func subscribeNative(plan: String, email: String?, from vc: UIViewController) async throws -> Bool {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
-        struct Body: Encodable { let plan: String; let email: String? }
-        let (data, http) = try await request("POST", "api/tenants/\(tenantId)/billing/subscribe-native", body: Body(plan: plan, email: email))
+        struct Body: Encodable { let plan: String; let email: String?; let country: String }
+        let (data, http) = try await request("POST", "api/tenants/\(tenantId)/billing/subscribe-native", body: Body(plan: plan, email: email, country: Self.deviceCountry))
         guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
         let sub = try JSONDecoder().decode(NativeSubscription.self, from: data)
         guard let secret = sub.paymentIntentClientSecret, !secret.isEmpty else { throw URLError(.badServerResponse) }
@@ -506,7 +674,7 @@ final class ReceptionistAPI {
             pricingText: nil, hoursText: nil, factsText: nil, transferNumber: nil, bookingEnabled: true,
             voiceName: "Aoede", voiceLanguage: "pt-BR", speakingStyle: "warm_natural",
             mode: "auto", ringDelaySeconds: 15, visitDurationMinutes: 60,
-            acceptedLanguages: "pt,es,en", smsConfirmation: true, whatsappSummaries: true, pushNotifications: true
+            acceptedLanguages: nil, smsConfirmation: true, whatsappSummaries: true, pushNotifications: true
         )
     }
 
