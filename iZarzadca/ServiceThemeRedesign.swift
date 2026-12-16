@@ -180,20 +180,33 @@ enum ServiceTheme {
             button.heightAnchor.constraint(equalToConstant: h).isActive = true
         }
         button.layer.sublayers?.removeAll(where: { $0.name == "sa_android_grad" })
-        let grad = DK.gradientLayer()
-        grad.name = "sa_android_grad"
-        grad.cornerRadius = 16
-        grad.frame = button.bounds // was fixed 420pt when empty: spilled past right edge
-        grad.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
-        button.layer.insertSublayer(grad, at: 0)
+        button.subviews
+            .filter { $0 is ServiceAppGradientBackgroundView }
+            .forEach { $0.removeFromSuperview() }
+        // CALayer has no autoresizingMask on iOS (that is macOS AppKit), so a
+        // bare gradient sublayer does not follow the button's bounds. Host the
+        // gradient in a view pinned to the button's edges instead: Auto Layout
+        // resizes it with the button, and its CAGradientLayer backing layer
+        // always fills the view.
+        let gradView = ServiceAppGradientBackgroundView()
+        button.insertSubview(gradView, at: 0)
+        NSLayoutConstraint.activate([
+            gradView.topAnchor.constraint(equalTo: button.topAnchor),
+            gradView.bottomAnchor.constraint(equalTo: button.bottomAnchor),
+            gradView.leadingAnchor.constraint(equalTo: button.leadingAnchor),
+            gradView.trailingAnchor.constraint(equalTo: button.trailingAnchor)
+        ])
     }
 
-    /// Updates gradient frame & shadow path on layout pass for buttons styled via styleAndroidGradientButton
+    /// Updates gradient corner radius & shadow path on layout pass for buttons styled via styleAndroidGradientButton.
+    /// The gradient itself needs no frame update: it is edge-pinned (see above).
     static func refreshAndroidGradientFrame(_ button: UIButton) {
         let r = min(16, button.bounds.height > 0 ? button.bounds.height / 2 : 16)
         button.layer.cornerRadius = r
-        if let grad = button.layer.sublayers?.first(where: { $0.name == "sa_android_grad" }),
-           button.bounds.width > 0 && button.bounds.height > 0 {
+        if let gradView = button.subviews.first(where: { $0 is ServiceAppGradientBackgroundView }) {
+            gradView.layer.cornerRadius = r
+        } else if let grad = button.layer.sublayers?.first(where: { $0.name == "sa_android_grad" }),
+                  button.bounds.width > 0 && button.bounds.height > 0 {
             grad.frame = button.bounds
             grad.cornerRadius = r
         }
@@ -548,6 +561,35 @@ final class ServiceAppPillSegmentedControl: UISegmentedControl {
         // Keep the pill behind the segment titles (native backgrounds are clear).
         sendSubviewToBack(pillView)
         refreshPill(animated: false)
+    }
+}
+
+/// Gradient background for plain (e.g. storyboard) UIButtons styled via
+/// `ServiceTheme.styleAndroidGradientButton`. The view's backing layer is the
+/// gradient, so pinning the view to the button's edges keeps the gradient
+/// exactly button-sized at all times — the iOS-correct replacement for the
+/// macOS-only `CALayer.autoresizingMask`.
+final class ServiceAppGradientBackgroundView: UIView {
+    override class var layerClass: AnyClass { CAGradientLayer.self }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        translatesAutoresizingMaskIntoConstraints = false
+        backgroundColor = .clear
+        let template = DK.gradientLayer()
+        guard let gradient = layer as? CAGradientLayer else { return }
+        gradient.name = "sa_android_grad"
+        gradient.colors = template.colors
+        gradient.locations = template.locations
+        gradient.startPoint = template.startPoint
+        gradient.endPoint = template.endPoint
+        gradient.type = template.type
+        gradient.cornerRadius = 16
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
     }
 }
 
