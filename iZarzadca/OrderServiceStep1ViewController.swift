@@ -251,7 +251,7 @@ class OrderServiceStep1ViewController: UIViewController  {
         view.addSubview(modernGroupButton)
         view.addSubview(modernServiceButton)
         view.addSubview(selectedProductCard)
-        view.addSubview(modernNextButton)
+        installOrderPrimaryFooter(button: modernNextButton)
 
         let gh = modernGroupButton.heightAnchor.constraint(equalToConstant: m.inputHeight)
         let sh = modernServiceButton.heightAnchor.constraint(equalToConstant: m.inputHeight)
@@ -276,11 +276,7 @@ class OrderServiceStep1ViewController: UIViewController  {
             modernServiceButton.topAnchor.constraint(equalTo: modernGroupButton.bottomAnchor, constant: m.itemSpacing + 2),
             sh,
 
-            selectedProductCard.topAnchor.constraint(equalTo: modernServiceButton.bottomAnchor, constant: m.sectionSpacing + 2),
-
-            modernNextButton.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: m.wideHorizontalMargin),
-            modernNextButton.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -m.wideHorizontalMargin),
-            modernNextButton.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -m.sectionSpacing)
+            selectedProductCard.topAnchor.constraint(equalTo: modernServiceButton.bottomAnchor, constant: m.sectionSpacing + 2)
         ])
     }
 

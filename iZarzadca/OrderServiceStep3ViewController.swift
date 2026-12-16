@@ -131,8 +131,6 @@ class OrderServiceStep3ViewController: UIViewController, UIImagePickerController
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = ServiceTheme.androidInputBg
-        ServiceTheme.styleAndroidGradientButton(goForwardButton)
-        removePhotoButton.titleLabel?.font = ServiceTheme.mediumFont(14)
 
         Helper.AssignRevealMenuButton(self, menuButton: rightMenuButton, buttonBlueColor: true)
         
@@ -144,7 +142,149 @@ class OrderServiceStep3ViewController: UIViewController, UIImagePickerController
         }
 
         imageViewIndex = 0
-        
+        buildModernStep3UI()
+    }
+
+    // Same layout language as Steps 1/2/4: grey background, white cards,
+    // bold title, card-style actions and the shared primary footer button.
+    private func buildModernStep3UI() {
+        let m = ResponsiveMetrics.forView(view)
+
+        // Reuse the storyboard's localized texts before hiding legacy views.
+        var labels: [UILabel] = []
+        var actionTitles: [String] = []
+        func collect(_ v: UIView) {
+            if let l = v as? UILabel, let t = l.text, !t.isEmpty { labels.append(l) }
+            if let b = v as? UIButton, b !== goForwardButton, b !== removePhotoButton,
+               let t = b.title(for: .normal), !t.isEmpty { actionTitles.append(t) }
+            v.subviews.forEach(collect)
+        }
+        collect(view)
+        labels.sort { $0.frame.minY < $1.frame.minY }
+        let titleText = labels.first?.text ?? NSLocalizedString("Krok 3: Załącz zdjęcia (opcjonalnie)", comment: "")
+        let subtitleText = labels.dropFirst().first?.text ?? ""
+        let takeTitle = actionTitles.first ?? NSLocalizedString("Zrób zdjęcie", comment: "")
+        let selectTitle = actionTitles.dropFirst().first ?? NSLocalizedString("Wybierz zdjęcie", comment: "")
+        let removeTitle = removePhotoButton.title(for: .normal) ?? NSLocalizedString("Usuń zdjęcie", comment: "")
+
+        view.subviews.forEach { $0.isHidden = true }
+        let footer = installOrderPrimaryFooter(button: goForwardButton)
+
+        let scrollView = UIScrollView()
+        scrollView.backgroundColor = ServiceTheme.androidInputBg
+        scrollView.alwaysBounceVertical = true
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        view.insertSubview(scrollView, belowSubview: footer)
+
+        let stack = UIStackView()
+        stack.axis = .vertical
+        stack.spacing = 14
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.addSubview(stack)
+
+        let title = UILabel()
+        title.text = titleText
+        title.font = ServiceTheme.boldFont(m.fontSize(20))
+        title.textColor = ServiceTheme.androidText1
+        title.numberOfLines = 0
+        stack.addArrangedSubview(title)
+
+        if !subtitleText.isEmpty {
+            let subtitle = UILabel()
+            subtitle.text = subtitleText
+            subtitle.font = ServiceTheme.regularFont(m.fontSize(15))
+            subtitle.textColor = ServiceTheme.androidText1
+            subtitle.numberOfLines = 0
+            stack.addArrangedSubview(subtitle)
+        }
+
+        // Thumbnails card (existing image views + tap gestures preserved)
+        let thumbsCard = ServiceTheme.makeMaterialCard(cornerRadius: 14)
+        let thumbsRow = UIStackView()
+        thumbsRow.axis = .horizontal
+        thumbsRow.distribution = .fillEqually
+        thumbsRow.spacing = 12
+        thumbsRow.translatesAutoresizingMaskIntoConstraints = false
+        thumbsCard.addSubview(thumbsRow)
+        for iv in imageViews {
+            var owner: UIView? = iv.superview
+            while let o = owner {
+                NSLayoutConstraint.deactivate(o.constraints.filter {
+                    ($0.firstItem as? UIView) === iv || ($0.secondItem as? UIView) === iv
+                })
+                owner = o.superview
+            }
+            NSLayoutConstraint.deactivate(iv.constraints)
+            iv.removeFromSuperview()
+            iv.isHidden = false
+            iv.isUserInteractionEnabled = true
+            iv.backgroundColor = ServiceTheme.androidInputBg
+            iv.layer.cornerRadius = 12
+            iv.layer.borderWidth = 1
+            iv.layer.borderColor = UIColor(red: 226/255.0, green: 232/255.0, blue: 240/255.0, alpha: 1).cgColor
+            iv.clipsToBounds = true
+            iv.translatesAutoresizingMaskIntoConstraints = false
+            iv.heightAnchor.constraint(equalTo: iv.widthAnchor).isActive = true
+            thumbsRow.addArrangedSubview(iv)
+        }
+        NSLayoutConstraint.activate([
+            thumbsRow.topAnchor.constraint(equalTo: thumbsCard.topAnchor, constant: 14),
+            thumbsRow.bottomAnchor.constraint(equalTo: thumbsCard.bottomAnchor, constant: -14),
+            thumbsRow.leadingAnchor.constraint(equalTo: thumbsCard.leadingAnchor, constant: 14),
+            thumbsRow.trailingAnchor.constraint(equalTo: thumbsCard.trailingAnchor, constant: -14)
+        ])
+        stack.addArrangedSubview(thumbsCard)
+
+        func actionCard(title: String, symbol: String, action: Selector) -> UIButton {
+            let b = UIButton(type: .system)
+            b.setTitle(title, for: .normal)
+            b.setTitleColor(ServiceTheme.androidText1, for: .normal)
+            b.titleLabel?.font = ServiceTheme.semiboldFont(m.fontSize(15))
+            b.setImage(UIImage(systemName: symbol), for: .normal)
+            b.tintColor = ServiceTheme.androidMain
+            b.contentHorizontalAlignment = .left
+            b.contentEdgeInsets = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
+            b.imageEdgeInsets = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 12)
+            b.backgroundColor = ServiceTheme.m3Surface
+            b.layer.cornerRadius = 12
+            b.layer.borderWidth = 1
+            b.layer.borderColor = ServiceTheme.androidMain.withAlphaComponent(0.35).cgColor
+            b.layer.shadowColor = UIColor.black.cgColor
+            b.layer.shadowOpacity = 0.05
+            b.layer.shadowRadius = 6
+            b.layer.shadowOffset = CGSize(width: 0, height: 2)
+            b.heightAnchor.constraint(equalToConstant: m.inputHeight).isActive = true
+            b.addTarget(self, action: action, for: .touchUpInside)
+            return b
+        }
+        stack.addArrangedSubview(actionCard(title: takeTitle, symbol: "camera.fill", action: #selector(takePhoto(_:))))
+        stack.addArrangedSubview(actionCard(title: selectTitle, symbol: "photo.fill", action: #selector(choosePhoto(_:))))
+
+        // Remove photo as a secondary card button (existing outlet/action)
+        NSLayoutConstraint.deactivate(removePhotoButton.constraints)
+        removePhotoButton.removeFromSuperview()
+        removePhotoButton.isHidden = false
+        removePhotoButton.setTitle(removeTitle, for: .normal)
+        removePhotoButton.setTitleColor(Constants.BrandColor, for: .normal)
+        removePhotoButton.titleLabel?.font = ServiceTheme.semiboldFont(m.fontSize(15))
+        removePhotoButton.backgroundColor = ServiceTheme.m3Surface
+        removePhotoButton.layer.cornerRadius = 12
+        removePhotoButton.layer.borderWidth = 1
+        removePhotoButton.layer.borderColor = UIColor(red: 226/255.0, green: 232/255.0, blue: 240/255.0, alpha: 1).cgColor
+        removePhotoButton.translatesAutoresizingMaskIntoConstraints = false
+        removePhotoButton.heightAnchor.constraint(equalToConstant: m.secondaryButtonHeight).isActive = true
+        stack.addArrangedSubview(removePhotoButton)
+
+        NSLayoutConstraint.activate([
+            scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: footer.topAnchor),
+            stack.topAnchor.constraint(equalTo: scrollView.topAnchor, constant: 14),
+            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: m.horizontalMargin),
+            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -m.horizontalMargin),
+            stack.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor, constant: -18)
+        ])
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -159,6 +299,10 @@ class OrderServiceStep3ViewController: UIViewController, UIImagePickerController
         super.viewDidLayoutSubviews()
         if let btn = goForwardButton {
             ServiceTheme.refreshAndroidGradientFrame(btn)
+        }
+        if let remove = removePhotoButton {
+            remove.alpha = remove.isEnabled ? 1.0 : 0.45
+            remove.setTitleColor(Constants.BrandColor, for: .normal)
         }
     }
     
