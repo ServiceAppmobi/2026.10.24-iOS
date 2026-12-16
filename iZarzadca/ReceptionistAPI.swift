@@ -492,15 +492,18 @@ final class ReceptionistAPI {
         return try JSONDecoder().decode(Usage.self, from: data)
     }
 
-    /// Returns the Stripe Checkout URL for the chosen plan.
-    func checkoutURL(plan: String) async throws -> URL {
+    /// Returns the Stripe Checkout URL for the chosen plan, or nil when the
+    /// backend updated an existing subscription in place (plan change /
+    /// re-subscribe: `{url: null, updated: true}` — no checkout needed).
+    func checkoutURL(plan: String) async throws -> URL? {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
         struct Body: Encodable { let plan: String; let country: String }
-        struct Resp: Codable { let url: String }
+        struct Resp: Codable { let url: String?; let updated: Bool? }
         let (data, http) = try await request("POST", "api/tenants/\(tenantId)/billing/checkout", body: Body(plan: plan, country: Self.deviceCountry))
         guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
         let r = try JSONDecoder().decode(Resp.self, from: data)
-        guard let url = URL(string: r.url) else { throw URLError(.badURL) }
+        if r.updated == true { return nil }
+        guard let urlString = r.url, let url = URL(string: urlString) else { throw URLError(.badURL) }
         return url
     }
 
@@ -509,6 +512,7 @@ final class ReceptionistAPI {
         var ephemeralKeySecret: String?
         var paymentIntentClientSecret: String?
         var subscriptionId: String
+        var status: String?
     }
 
     struct PixSession: Codable {
@@ -533,6 +537,13 @@ final class ReceptionistAPI {
         let (data, http) = try await request("POST", "api/tenants/\(tenantId)/billing/subscribe-native", body: Body(plan: plan, email: email, country: Self.deviceCountry))
         guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
         let sub = try JSONDecoder().decode(NativeSubscription.self, from: data)
+        // Re-subscribing to the same (or a changed) plan on an already active
+        // subscription: backend reuses it and the latest invoice is already
+        // paid, so skip PaymentSheet instead of presenting a paid intent.
+        if sub.status == "active" || sub.status == "trialing" {
+            _ = try? await verifyReceptionistPayment(paymentIntentId: nil, subscriptionId: sub.subscriptionId, plan: plan)
+            return true
+        }
         guard let secret = sub.paymentIntentClientSecret, !secret.isEmpty else { throw URLError(.badServerResponse) }
 
         var config = PaymentSheet.Configuration()

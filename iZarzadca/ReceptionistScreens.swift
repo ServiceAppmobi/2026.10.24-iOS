@@ -799,7 +799,8 @@ private enum ReceptionistPrefs {
         ("Leda", "Elena (Friendly)"),
         ("Zephyr", "Maya (Calm)"),
         ("Puck", "Lucas (Upbeat)"),
-        ("Charon", "Mateo (Deep)")
+        ("Charon", "Mateo (Deep)"),
+        ("Fenrir", "Rafael (Steady)")
     ]
 
     static var voiceName: String {
@@ -2146,7 +2147,7 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
         add.onTap = { [weak self] in self?.editService(nil) }
         serviceViews.append(add)
 
-        let voiceRow1 = DK.hstack(ReceptionistPrefs.curatedVoices.prefix(3).map { voice -> UIView in
+        let voiceRow1 = DK.hstack(ReceptionistPrefs.curatedVoices.prefix(4).map { voice -> UIView in
             let isSelected = ReceptionistPrefs.voiceName == voice.id
             let chip = DKButton(title: voice.label, style: isSelected ? .primary : .outline, height: 36, fontSize: 11)
             chip.onTap = { [weak self] in
@@ -2157,7 +2158,7 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
             return chip
         }, spacing: 6, distribution: .fillEqually)
 
-        let voiceRow2 = DK.hstack(ReceptionistPrefs.curatedVoices.dropFirst(3).map { voice -> UIView in
+        let voiceRow2 = DK.hstack(ReceptionistPrefs.curatedVoices.dropFirst(4).map { voice -> UIView in
             let isSelected = ReceptionistPrefs.voiceName == voice.id
             let chip = DKButton(title: voice.label, style: isSelected ? .primary : .outline, height: 36, fontSize: 11)
             chip.onTap = { [weak self] in
@@ -4031,8 +4032,11 @@ final class ReceptionistPlansViewController: DKScreenViewController {
                 let webURL = try? await ReceptionistAPI.shared.checkoutURL(plan: planId)
                 await MainActor.run {
                     LoadingView.hide()
-                    if let webURL {
-                        UIApplication.shared.open(webURL)
+                    if let webURL, let url = webURL {
+                        UIApplication.shared.open(url)
+                    } else if webURL != nil {
+                        // Existing subscription updated in place (plan change).
+                        self.handleSubscriptionActivated()
                     } else {
                         self.toast(DK.tr("Nie udało się połączyć z bramką płatności — upewnij się, że serwer działa",
                                          "Could not connect to Stripe billing server"))
