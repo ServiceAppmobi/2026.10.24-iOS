@@ -552,13 +552,32 @@ private enum ReceptionistPrefs {
         set { defaults.set(newValue.rawValue, forKey: "serviceapp_receptionist_mode") }
     }
 
+    /// Owner-written greeting. Empty means: use the standard greeting,
+    /// which names no company or service.
     static var greeting: String {
         get {
-            defaults.string(forKey: "serviceapp_receptionist_greeting")
-                ?? DK.tr("Dzień dobry, dodzwoniłeś się do ServiceApp. W czym mogę pomóc i jaki termin wizyty zapisać?",
-                         "Hello, you've reached ServiceApp. How can I help you and what appointment time works best?")
+            let stored = (defaults.string(forKey: "serviceapp_receptionist_greeting") ?? "")
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+            return legacyDefaultGreetings.contains(stored) ? "" : stored
         }
-        set { defaults.set(newValue, forKey: "serviceapp_receptionist_greeting") }
+        set {
+            let value = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
+            defaults.set(legacyDefaultGreetings.contains(value) ? "" : value,
+                         forKey: "serviceapp_receptionist_greeting")
+        }
+    }
+
+    private static let legacyDefaultGreetings: Set<String> = [
+        "Dzień dobry, dodzwoniłeś się do ServiceApp. W czym mogę pomóc i jaki termin wizyty zapisać?",
+        "Hello, you've reached ServiceApp. How can I help you and what appointment time works best?",
+        "Hello, thank you for calling ServiceApp. How can I help you today?"
+    ]
+
+    /// Standard greeting used when the owner leaves the field empty.
+    /// It deliberately does not name any company or service.
+    static var standardGreeting: String {
+        DK.tr("Dzień dobry, dziękuję za telefon. W czym mogę pomóc?",
+              "Hello, thank you for calling. How can I help you?")
     }
 
     static var forwardPhone: String {
@@ -885,7 +904,7 @@ private enum ReceptionistPrefs {
     }
 
     static func applyRemoteConfig(_ cfg: ReceptionistAPI.ReceptionistConfig) {
-        if let g = cfg.greetingText, !g.isEmpty { greeting = g }
+        greeting = cfg.greetingText ?? ""
         if let h = cfg.hoursText, !h.isEmpty { workHours = h }
         if let t = cfg.transferNumber { forwardPhone = t }
         if let v = cfg.voiceName, !v.isEmpty { voiceName = v }
@@ -1849,7 +1868,7 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
         let selectedVoice = ReceptionistPrefs.voiceName
         let lang = ReceptionistPrefs.primaryVoiceBcp47
         let text = greetingView.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-            ? ReceptionistPrefs.greeting
+            ? ReceptionistPrefs.standardGreeting
             : greetingView.text.trimmingCharacters(in: .whitespacesAndNewlines)
 
         Task { [weak self] in
@@ -1978,6 +1997,9 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
         let answering = DKCard([
             DK.label(DK.tr("Odbieranie połączeń", "Answering calls"), size: 16, weight: .bold),
             DK.field(DK.tr("Powitanie", "Greeting"), greetingView),
+            DK.label(DK.tr("Wpisz, jak recepcjonistka ma witać dzwoniących, np. „Dzień dobry, dziękuję za telefon do [nazwa Twojej firmy]. W czym mogę pomóc?”. Zostaw puste, aby użyć standardowego powitania bez nazwy firmy.",
+                           "Write how the receptionist should greet callers, e.g. “Hello, thank you for calling [your company]. How can I help you?”. Leave empty for a standard greeting with no company name."),
+                     size: 12, color: DK.muted),
             DK.field(DK.tr("Numer do przekierowania", "Forwarding number (Required)"), forwardField),
             DK.field(DK.tr("AI odbiera po", "AI answers after"), delayTabs)
         ], spacing: 12)
@@ -2299,7 +2321,7 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
         let greeting = greetingView.text.trimmingCharacters(in: .whitespacesAndNewlines)
         ReceptionistPrefs.daySchedule = daySchedule
         let hours = workHoursSummary
-        if !greeting.isEmpty { ReceptionistPrefs.greeting = greeting }
+        ReceptionistPrefs.greeting = greeting
         if !hours.isEmpty { ReceptionistPrefs.workHours = hours }
         ReceptionistPrefs.forwardPhone = (forwardField.text ?? "").trimmingCharacters(in: .whitespaces)
         ReceptionistPrefs.ringDelaySeconds = ringDelay
@@ -4054,9 +4076,14 @@ final class ReceptionistPlansViewController: DKScreenViewController {
                         }
                     }
                 } catch {
+                    // Show the backend's own billing error (HTTP code + message)
+                    // when available, so Stripe/config failures are diagnosable.
+                    let nsError = error as NSError
+                    let detail = nsError.domain == "ReceptionistBilling"
+                        ? nsError.localizedDescription : nil
                     await MainActor.run {
                         LoadingView.hide()
-                        self.toast(DK.tr("Nie udało się połączyć z bramką płatności — upewnij się, że serwer działa",
+                        self.toast(detail ?? DK.tr("Nie udało się połączyć z bramką płatności — upewnij się, że serwer działa",
                                          "Could not connect to Stripe billing server"))
                     }
                 }

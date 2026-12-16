@@ -511,6 +511,18 @@ final class ReceptionistAPI {
         return try JSONDecoder().decode(Usage.self, from: data)
     }
 
+    /// Server billing error with the backend's own message, so a Stripe/config
+    /// failure is diagnosable instead of a generic "could not connect".
+    static func billingError(data: Data, http: HTTPURLResponse) -> NSError {
+        struct ErrBody: Decodable { var error: String?; var message: String? }
+        let body = try? JSONDecoder().decode(ErrBody.self, from: data)
+        let msg = body?.error ?? body?.message
+            ?? String(data: data, encoding: .utf8)?.prefix(200).description
+            ?? "HTTP \(http.statusCode)"
+        return NSError(domain: "ReceptionistBilling", code: http.statusCode,
+                       userInfo: [NSLocalizedDescriptionKey: "HTTP \(http.statusCode): \(msg)"])
+    }
+
     /// Returns the Stripe Checkout URL for the chosen plan, or nil when the
     /// backend updated an existing subscription in place (plan change /
     /// re-subscribe: `{url: null, updated: true}` — no checkout needed).
@@ -519,7 +531,7 @@ final class ReceptionistAPI {
         struct Body: Encodable { let plan: String; let country: String }
         struct Resp: Codable { let url: String?; let updated: Bool? }
         let (data, http) = try await request("POST", "api/tenants/\(tenantId)/billing/checkout", body: Body(plan: plan, country: Self.deviceCountry))
-        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        guard http.statusCode == 200 else { throw Self.billingError(data: data, http: http) }
         let r = try JSONDecoder().decode(Resp.self, from: data)
         if r.updated == true { return nil }
         guard let urlString = r.url, let url = URL(string: urlString) else { throw URLError(.badURL) }
@@ -554,7 +566,7 @@ final class ReceptionistAPI {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
         struct Body: Encodable { let plan: String; let email: String?; let country: String }
         let (data, http) = try await request("POST", "api/tenants/\(tenantId)/billing/subscribe-native", body: Body(plan: plan, email: email, country: Self.deviceCountry))
-        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        guard http.statusCode == 200 else { throw Self.billingError(data: data, http: http) }
         let sub = try JSONDecoder().decode(NativeSubscription.self, from: data)
         // Re-subscribing to the same (or a changed) plan on an already active
         // subscription: backend reuses it and the latest invoice is already
