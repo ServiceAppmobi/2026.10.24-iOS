@@ -13,7 +13,7 @@ import UserNotifications
 
 // MARK: - Model
 
-private enum ReceptionistWorkMode: Int, CaseIterable {
+enum ReceptionistWorkMode: Int, CaseIterable {
     case manual, auto, calendar
 
     var title: String {
@@ -56,7 +56,7 @@ private enum ReceptionistWorkMode: Int, CaseIterable {
 }
 
 /// Declared in the order the summary screen cycles through.
-private enum ReceptionistCallStatus: CaseIterable {
+enum ReceptionistCallStatus: CaseIterable {
     case booked, callback, missed
 
     var title: String {
@@ -84,17 +84,17 @@ private enum ReceptionistCallStatus: CaseIterable {
     }
 }
 
-private enum ReceptionistSpeaker {
+enum ReceptionistSpeaker {
     case ai, client, you, silence
 }
 
-private struct ReceptionistLine {
+struct ReceptionistLine {
     let speaker: ReceptionistSpeaker
     let text: String
     var i18nKey: String? = nil
 }
 
-private struct ReceptionistCallRecord {
+struct ReceptionistCallRecord {
     let id: String
     let name: String
     let service: String
@@ -124,7 +124,7 @@ private struct ReceptionistCallRecord {
 /// (pl-0/1/2, de-0/1/2, it-0/1/2, nl-0/1/2 .mp3) must be created and uploaded
 /// to that host — until then those four languages show the transcript below
 /// without the natural recording.
-private enum ReceptionistExampleAudio {
+enum ReceptionistExampleAudio {
     static let supportedLanguageCodes: Set<String> = ["pt", "es", "en", "fr", "pl", "de", "it", "nl"]
 
     static func url(languageCode: String, scenarioIndex: Int) -> URL? {
@@ -372,7 +372,7 @@ private enum ReceptionistExampleAudio {
     ]
 }
 
-private struct ReceptionistService: Codable, Equatable {
+struct ReceptionistService: Codable, Equatable {
     let id: String
     var name: String
     var price: Int
@@ -385,7 +385,7 @@ struct ReceptionistDaySchedule: Codable, Equatable {
     var endHour: Int
 }
 
-private struct ReceptionistSettings {
+struct ReceptionistSettings {
     var google: Bool
     var outlook: Bool
     var languages: Set<Int>
@@ -395,7 +395,7 @@ private struct ReceptionistSettings {
 }
 
 /// Native iOS EventKit bridge so Receptionist bookings sync with Apple / Outlook / iCloud calendars on the phone.
-private enum ReceptionistCalendarSync {
+enum ReceptionistCalendarSync {
     private static let store = EKEventStore()
     private static let syncedKey = "serviceapp_receptionist_synced_event_ids"
 
@@ -452,7 +452,7 @@ private enum ReceptionistCalendarSync {
 }
 
 /// Persistent Receptionist preferences stored in UserDefaults and synced with the backend config.
-private enum ReceptionistPrefs {
+enum ReceptionistPrefs {
 
     static let ringDelays = [10, 15, 20, 1]
     static let visitDurations = [30, 45, 60, 90]
@@ -984,7 +984,7 @@ private enum ReceptionistPrefs {
     }
 }
 
-private struct ReceptionistScenario {
+struct ReceptionistScenario {
     let key: String
     let name: String
     let phone: String
@@ -999,7 +999,7 @@ private struct ReceptionistScenario {
     var priority: String { highPriority ? DK.tr("Wysoki", "High") : DK.tr("Średni", "Medium") }
 }
 
-private struct ReceptionistLiveMessage {
+struct ReceptionistLiveMessage {
     let speaker: ReceptionistSpeaker
     let text: String
     let time: String
@@ -1007,7 +1007,7 @@ private struct ReceptionistLiveMessage {
 }
 
 /// State of the simulated live call; kept in the store so a minimised call can be reopened from home.
-private final class ReceptionistLiveSession {
+final class ReceptionistLiveSession {
     enum Status { case ringing, active, ended }
 
     let scenario: ReceptionistScenario
@@ -1461,7 +1461,7 @@ private func receptionistBubble(_ speaker: ReceptionistSpeaker, title: String? =
 }
 
 /// Row of rounded bars that scale vertically like a voice waveform.
-private final class ReceptionistWaveView: UIView {
+final class ReceptionistWaveView: UIView {
 
     private let bars: [CAGradientLayer]
     private let barWidth: CGFloat
@@ -3031,7 +3031,7 @@ final class ReceptionistSummaryViewController: DKScreenViewController {
 
 // MARK: - Live call & Recorded call playback (Original vs App Language)
 
-private enum ReceptionistCallTranslator {
+enum ReceptionistCallTranslator {
     private static var cache: [String: String] = [:]
 
     static func translateLine(_ line: ReceptionistLine, targetLang: String) async -> String {
