@@ -1555,6 +1555,9 @@ final class ReceptionistViewController: DKScreenViewController {
     private var isLive = false
     /// Backend did not answer: show an error, never demo/zero as real data.
     private var loadFailed = false
+    /// Real HTTP error (e.g. "HTTP 401: …") when the backend answered with
+    /// an error; nil for a genuine network failure ("No connection").
+    private var loadErrorMessage: String?
 
     init() {
         super.init(nibName: nil, bundle: nil)
@@ -1592,20 +1595,32 @@ final class ReceptionistViewController: DKScreenViewController {
     private func loadRealData() {
         Task { [weak self] in
             guard let self else { return }
+            var provisionErrorMessage: String?
             if !ReceptionistAPI.shared.isLinked {
                 let userId = UserDefaults.standard.string(forKey: "login")
                     ?? UserDefaults.standard.string(forKey: "userEmail")
                     ?? UIDevice.current.identifierForVendor?.uuidString
-                _ = try? await ReceptionistAPI.shared.provisionTenantIfNeeded(userId: userId)
+                do {
+                    _ = try await ReceptionistAPI.shared.provisionTenantIfNeeded(userId: userId)
+                } catch {
+                    provisionErrorMessage = ReceptionistAPI.displayMessage(for: error)
+                }
             }
+            let provisionError = provisionErrorMessage
             guard ReceptionistAPI.shared.isLinked else {
-                await MainActor.run { self.isLoading = false; self.loadFailed = true; self.rebuild() }
+                await MainActor.run {
+                    self.isLoading = false
+                    self.loadFailed = true
+                    self.loadErrorMessage = provisionError
+                    self.rebuild()
+                }
                 return
             }
             async let calls = try? ReceptionistAPI.shared.listCalls()
             async let bookings = try? ReceptionistAPI.shared.listBookings()
-            async let usage = try? ReceptionistAPI.shared.usage()
-            let (c, b, u) = await (calls, bookings, usage)
+            async let usageResult = Self.fetchUsage()
+            let (c, b, usageOutcome) = await (calls, bookings, usageResult)
+            let u = usageOutcome.usage
             await MainActor.run {
                 self.realCalls = c ?? []
                 self.realBookings = b ?? []
@@ -1628,9 +1643,20 @@ final class ReceptionistViewController: DKScreenViewController {
                 // error instead of presenting demo calls/stats (or fake
                 // zeros for a paying user) as real data.
                 self.loadFailed = (u == nil)
+                self.loadErrorMessage = usageOutcome.errorMessage
                 self.isLoading = false
                 self.rebuild()
             }
+        }
+    }
+
+    /// Usage is the paid-state source of truth; keep its HTTP error so the
+    /// screen can show the real status/message instead of "No connection".
+    private static func fetchUsage() async -> (usage: ReceptionistAPI.Usage?, errorMessage: String?) {
+        do {
+            return (try await ReceptionistAPI.shared.usage(), nil)
+        } catch {
+            return (nil, ReceptionistAPI.displayMessage(for: error))
         }
     }
 
@@ -1716,7 +1742,7 @@ final class ReceptionistViewController: DKScreenViewController {
         let todayCalls = isLive ? realCalls.filter { today($0.startedAtDate) }.count : store.stats.calls
         let todayBookings = isLive ? realBookings.filter { today($0.startsAtDate) }.count : store.stats.bookings
         let statsText = loadFailed
-            ? DK.tr("Brak połączenia", "No connection")
+            ? (loadErrorMessage ?? DK.tr("Brak połączenia", "No connection"))
             : String(format: DK.tr("%d odebranych, %d rezerwacje", "%d answered, %d bookings"), todayCalls, todayBookings)
 
         let statsCard = DKCard([
@@ -1774,11 +1800,12 @@ final class ReceptionistViewController: DKScreenViewController {
         if isLoading {
             views.append(DKEmptyState(symbol: "arrow.clockwise", title: DK.tr("Ładowanie…", "Loading…")))
         } else if loadFailed {
-            views.append(DKEmptyState(symbol: "wifi.slash", title: DK.tr("Brak połączenia. Dane Recepcjonistki są niedostępne.", "No connection. Receptionist data is unavailable.")))
+            views.append(DKEmptyState(symbol: "wifi.slash", title: loadErrorMessage.map { "\($0). " + DK.tr("Dane Recepcjonistki są niedostępne.", "Receptionist data is unavailable.") } ?? DK.tr("Brak połączenia. Dane Recepcjonistki są niedostępne.", "No connection. Receptionist data is unavailable.")))
             let retry = DKButton(title: DK.tr("Spróbuj ponownie", "Try again"), symbol: "arrow.clockwise", style: .primary, height: 46, fontSize: 14)
             retry.onTap = { [weak self] in
                 self?.isLoading = true
                 self?.loadFailed = false
+                self?.loadErrorMessage = nil
                 self?.rebuild()
                 self?.loadRealData()
             }
@@ -3823,6 +3850,9 @@ final class ReceptionistPlansViewController: DKScreenViewController {
     private var selectedPlanId: String?
     private var plansLoadFailed = false
     private var plansAreCached = false
+    /// Real HTTP error when the backend answered with an error; nil for a
+    /// genuine network failure ("No connection").
+    private var plansErrorMessage: String?
 
     init() {
         super.init(nibName: nil, bundle: nil)
@@ -3836,12 +3866,21 @@ final class ReceptionistPlansViewController: DKScreenViewController {
         loadPlans()
     }
 
+    private static func fetchPlans() async -> (plans: [ReceptionistAPI.Plan]?, errorMessage: String?) {
+        do {
+            return (try await ReceptionistAPI.shared.listPlans(), nil)
+        } catch {
+            return (nil, ReceptionistAPI.displayMessage(for: error))
+        }
+    }
+
     private func loadPlans() {
         Task { [weak self] in
             guard let self else { return }
-            async let p = try? ReceptionistAPI.shared.listPlans()
+            async let p = Self.fetchPlans()
             async let u = try? ReceptionistAPI.shared.usage()
-            let (plans, usage) = await (p, u)
+            let (plansOutcome, usage) = await (p, u)
+            let plans = plansOutcome.plans
             await MainActor.run {
                 // Price/currency/minutes come from the backend by device
                 // country. Offline fallback: only the cached plans for
@@ -3862,6 +3901,7 @@ final class ReceptionistPlansViewController: DKScreenViewController {
                     self.plansLoadFailed = true
                     self.plansAreCached = false
                 }
+                self.plansErrorMessage = plansOutcome.errorMessage
                 self.usage = usage
                 if let current = self.usage?.plan, current != "free",
                    let match = self.plans.first(where: { Self.samePlan($0.id, current) }) {
@@ -3895,10 +3935,11 @@ final class ReceptionistPlansViewController: DKScreenViewController {
 
         if plans.isEmpty {
             if plansLoadFailed {
-                views.append(DKEmptyState(symbol: "wifi.slash", title: DK.tr("Brak połączenia. Nie udało się pobrać cen dla Twojego kraju.", "No connection. Could not load prices for your country.")))
+                views.append(DKEmptyState(symbol: "wifi.slash", title: plansErrorMessage.map { "\($0). " + DK.tr("Nie udało się pobrać cen dla Twojego kraju.", "Could not load prices for your country.") } ?? DK.tr("Brak połączenia. Nie udało się pobrać cen dla Twojego kraju.", "No connection. Could not load prices for your country.")))
                 let retry = DKButton(title: DK.tr("Spróbuj ponownie", "Try again"), symbol: "arrow.clockwise", style: .primary, height: 46, fontSize: 14)
                 retry.onTap = { [weak self] in
                     self?.plansLoadFailed = false
+                    self?.plansErrorMessage = nil
                     self?.rebuild()
                     self?.loadPlans()
                 }
@@ -3910,7 +3951,7 @@ final class ReceptionistPlansViewController: DKScreenViewController {
         }
         if plansAreCached {
             views.append(receptionistBox(
-                DK.label(DK.tr("Brak połączenia — pokazujemy ostatnie pobrane ceny dla Twojego kraju.", "Offline — showing the last prices loaded for your country."),
+                DK.label(plansErrorMessage.map { "\($0) — " + DK.tr("pokazujemy ostatnie pobrane ceny dla Twojego kraju.", "showing the last prices loaded for your country.") } ?? DK.tr("Brak połączenia — pokazujemy ostatnie pobrane ceny dla Twojego kraju.", "Offline — showing the last prices loaded for your country."),
                          size: 11, color: DK.muted, alignment: .center),
                 inset: 12, background: DK.soft
             ))
