@@ -22,6 +22,10 @@ class OrderServiceStep4ViewController: UIViewController, CLLocationManagerDelega
     var endDate:String?
     var serviceAddress : Address?
     var placeType = PlaceType.MyAddress
+    /// Explicitly selected address option. Defaults to "My address" to
+    /// match the preselected card in the storyboard; Next requires the
+    /// selected option to hold a real address (see goForward).
+    private var selectedPlace: PlaceType = .MyAddress
     var issueDescription = ""
     
     let locationManager = CLLocationManager()
@@ -39,52 +43,42 @@ class OrderServiceStep4ViewController: UIViewController, CLLocationManagerDelega
     }
     
     @IBAction private func goForward(_ sender: UIButton) {
-        if let borderColor = GPSView.layer.borderColor {
-            if borderColor === Constants.BrandColor.cgColor {
-                guard let address = GPSaddress else {
-                    
-                    let alert = Helper.standardAlert(NSLocalizedString("Nie udało się pobrać adresu GPS. Wybierz inny.", comment: ""))
-                    
-                    present(alert, animated: true, completion: nil)
-                    
-                    return
-                }
-                
-                self.serviceAddress = address
-                self.placeType = PlaceType.GPS
+        // An address selection with real data is required before Next.
+        // (Previously selection was detected by CGColor identity, which
+        // never matched, so the flow advanced with no address at all.)
+        switch selectedPlace {
+        case .GPS:
+            guard let address = GPSaddress, address.coordinates != nil else {
+                present(Helper.standardAlert(NSLocalizedString("Nie udało się pobrać adresu GPS. Wybierz inny.", comment: "")), animated: true, completion: nil)
+                return
             }
-        }
-        
-        if let borderColor = otherAddressView.layer.borderColor {
-            if borderColor === Constants.BrandColor.cgColor {
-                guard let address = otherAddress else {
-                    
-                    let alert = Helper.standardAlert(NSLocalizedString("Nie został zdefiniowany adres. Wybierz inny.", comment: ""))
-                    
-                    present(alert, animated: true, completion: nil)
-                    
-                    return
-                }
-                self.serviceAddress = address
-                self.placeType = PlaceType.OtherAddress
+            serviceAddress = address
+            placeType = .GPS
+        case .OtherAddress:
+            guard let address = otherAddress,
+                  !(address.city ?? "").trimmingCharacters(in: .whitespaces).isEmpty,
+                  !(address.street ?? "").trimmingCharacters(in: .whitespaces).isEmpty else {
+                present(Helper.standardAlert(NSLocalizedString("Nie został zdefiniowany adres. Wybierz inny.", comment: "")), animated: true, completion: nil)
+                return
             }
-        }
-        
-        if let borderColor = myAddressView.layer.borderColor {
-            if borderColor === Constants.BrandColor.cgColor {
-                // "My address" only works once the profile holds one; GPS and another address stay available.
-                guard ProfileCompletion.requireCompleteProfile(from: self, onCompleted: { [weak self] in
-                    self?.loadUserAddress()
-                }) else { return }
-
-                if let userData = user {
-                    self.serviceAddress = Address(street: userData.street, number: userData.number, city: userData.city, postalCode: userData.postalCode, country: userData.country, countryId: userData.countryId, coordinates: CLLocationCoordinate2D(latitude: userData.lat, longitude: userData.lng))
-                    self.placeType = PlaceType.MyAddress
-                    
-                }
+            serviceAddress = address
+            placeType = .OtherAddress
+        case .MyAddress:
+            // "My address" only works once the profile holds one; GPS and another address stay available.
+            guard ProfileCompletion.requireCompleteProfile(from: self, onCompleted: { [weak self] in
+                self?.loadUserAddress()
+            }) else { return }
+            loadUserAddress()
+            guard let userData = user,
+                  !userData.city.trimmingCharacters(in: .whitespaces).isEmpty,
+                  !userData.street.trimmingCharacters(in: .whitespaces).isEmpty else {
+                present(Helper.standardAlert(NSLocalizedString("Nie został zdefiniowany adres. Wybierz inny.", comment: "")), animated: true, completion: nil)
+                return
             }
+            serviceAddress = Address(street: userData.street, number: userData.number, city: userData.city, postalCode: userData.postalCode, country: userData.country, countryId: userData.countryId, coordinates: CLLocationCoordinate2D(latitude: userData.lat, longitude: userData.lng))
+            placeType = .MyAddress
         }
-        
+        guard serviceAddress != nil else { return }
         performSegue(withIdentifier: SegueIdentifier.OrderServiceStep5.rawValue, sender: self)
     }
     
@@ -143,6 +137,7 @@ class OrderServiceStep4ViewController: UIViewController, CLLocationManagerDelega
 
     
     @IBAction private func selectGPSView(_ sender: UITapGestureRecognizer) {
+        selectedPlace = .GPS
         
         GPSView.layer.borderColor = Constants.BrandColor.cgColor
         myAddressView.layer.borderColor = Constants.InactiveBorderColor.cgColor
@@ -160,6 +155,7 @@ class OrderServiceStep4ViewController: UIViewController, CLLocationManagerDelega
     }
     
     @IBAction private func selectMyAddressView(_ sender: UITapGestureRecognizer) {
+        selectedPlace = .MyAddress
         
         myAddressView.layer.borderColor = Constants.BrandColor.cgColor
         GPSView.layer.borderColor = Constants.InactiveBorderColor.cgColor
@@ -177,6 +173,7 @@ class OrderServiceStep4ViewController: UIViewController, CLLocationManagerDelega
     }
     
     @IBAction private func selectOtherAddressView(_ sender: UITapGestureRecognizer) {
+        selectedPlace = .OtherAddress
         
         otherAddressView.layer.borderColor = Constants.BrandColor.cgColor
         GPSView.layer.borderColor = Constants.InactiveBorderColor.cgColor
@@ -311,6 +308,7 @@ class OrderServiceStep4ViewController: UIViewController, CLLocationManagerDelega
     func controller(_ controller: AddAddressViewController, didAddAddress: Address) {
         
         otherAddress = didAddAddress
+        selectedPlace = .OtherAddress
         otherAddressLabel.text = didAddAddress.description
         
         // Dismiss Add Item View Controller

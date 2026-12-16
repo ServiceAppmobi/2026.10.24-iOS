@@ -160,6 +160,32 @@ class ViewControllerTabs: UITabBarController {
     static var cachedProfileNav: UINavigationController?
 
     var tabSwitch: Int?
+
+    /// Bottom tabs in runtime order. The storyboard holds
+    /// [Profile, Request, My orders, Enquiry]; viewDidLoad extracts
+    /// Profile to the side drawer and appends Receptionist last, so the
+    /// visible order is Request / My orders / Enquiry (providers only) /
+    /// Receptionist (country-gated). Route by tab identity, never by a
+    /// hardcoded index: Enquiry/Receptionist presence shifts indices.
+    enum Tab {
+        case request, myOrders, enquiry, receptionist
+    }
+
+    @discardableResult
+    func selectTab(_ tab: Tab) -> Bool {
+        let index = (viewControllers ?? []).firstIndex { vc in
+            let root = (vc as? UINavigationController)?.viewControllers.first ?? vc
+            switch tab {
+            case .request: return root is OrderServiceStep1ViewController
+            case .myOrders: return root is MyOrdersViewController
+            case .enquiry: return root is MyServicesViewController
+            case .receptionist: return root is ReceptionistViewController
+            }
+        }
+        guard let index else { return false }
+        selectedIndex = index
+        return true
+    }
     private let bottomBar = ServiceAppBottomBar()
     private var providerServicesNav: UINavigationController?
     private var receptionistNav: UINavigationController?

@@ -256,11 +256,14 @@ final class ReceptionistAPI {
     func provisionTenantIfNeeded(userId: String?, businessName: String? = nil, ownerName: String? = nil, phone: String? = nil, language: String? = nil) async throws -> TenantInfo {
         if isLinked {
             do { return try await getTenantInfo() }
-            catch {
-                // Stale link: tenant no longer exists server-side (401).
-                // Unlink and provision fresh below instead of failing forever.
+            catch let error as NSError where error.code == 401 {
+                // ONLY HTTP 401 (tenant gone server-side) may unlink and
+                // re-provision. Offline / timeout / 5xx must keep the
+                // existing tenant: deleting it would lose the paid
+                // subscription, calls and settings on a transient failure.
                 unlink()
             }
+            // Any other error propagates with the tenant link intact.
         }
         struct Body: Encodable {
             let user_id: String?
@@ -506,6 +509,23 @@ final class ReceptionistAPI {
         if let languages = plans.first?.languages, !languages.isEmpty {
             UserDefaults.standard.set(languages, forKey: "serviceapp_receptionist_backend_languages")
         }
+        // Cache for offline use, tagged with the country they were fetched
+        // for, so another country never sees these prices.
+        if let encoded = try? JSONEncoder().encode(plans) {
+            UserDefaults.standard.set(encoded, forKey: "serviceapp_receptionist_cached_plans")
+            UserDefaults.standard.set(Self.deviceCountry, forKey: "serviceapp_receptionist_cached_plans_country")
+        }
+        return plans
+    }
+
+    /// Last plans fetched for THIS device country, or nil. Never returns
+    /// another country's (e.g. BR) prices as an offline fallback.
+    static func cachedPlansForDeviceCountry() -> [Plan]? {
+        let d = UserDefaults.standard
+        guard d.string(forKey: "serviceapp_receptionist_cached_plans_country") == deviceCountry,
+              let data = d.data(forKey: "serviceapp_receptionist_cached_plans"),
+              let plans = try? JSONDecoder().decode([Plan].self, from: data),
+              !plans.isEmpty else { return nil }
         return plans
     }
 
@@ -683,6 +703,19 @@ final class ReceptionistAPI {
         d.removeObject(forKey: "serviceapp_receptionist_api_key")
     }
 
+    /// Logout: drop the tenant link AND every locally stored Receptionist
+    /// value (settings, greeting, forwarding number, demo-purged flag,
+    /// cached plans, synced event ids) so the next account on this device
+    /// never inherits the previous account's calls, billing or settings.
+    func clearLocalDataForLogout() {
+        cfg = nil
+        let d = UserDefaults.standard
+        for key in d.dictionaryRepresentation().keys
+        where key.hasPrefix("serviceapp_receptionist_") {
+            d.removeObject(forKey: key)
+        }
+    }
+
     private func request(_ method: String, _ path: String, queryItems: [URLQueryItem]? = nil, body: Encodable? = nil, timeout: TimeInterval = 12, allowStaleRecovery: Bool = true) async throws -> (Data, HTTPURLResponse) {
         guard let cfg else { throw NSError(domain: "ReceptionistAPI", code: 401, userInfo: [NSLocalizedDescriptionKey: "Receptionist tenant not linked"]) }
         var url = cfg.baseURL.appendingPathComponent(path)
@@ -720,7 +753,10 @@ final class ReceptionistAPI {
     func getTenantInfo() async throws -> TenantInfo {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
         let (data, http) = try await request("GET", "api/tenants/\(tenantId)")
-        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        guard http.statusCode == 200 else {
+            throw NSError(domain: "ReceptionistAPI", code: http.statusCode,
+                          userInfo: [NSLocalizedDescriptionKey: "HTTP \(http.statusCode)"])
+        }
         let info = try JSONDecoder().decode(TenantInfo.self, from: data)
         if let activePhone = info.phones.first(where: { $0.status == "active" })?.phone_number {
             UserDefaults.standard.set(activePhone, forKey: "serviceapp_receptionist_forwarding_number")
