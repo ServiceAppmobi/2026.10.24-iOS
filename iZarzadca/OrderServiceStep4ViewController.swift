@@ -208,7 +208,7 @@ class OrderServiceStep4ViewController: UIViewController, CLLocationManagerDelega
         otherAddressLabel?.font = ServiceTheme.semiboldFont(14)
         currentLocationLabel?.font = ServiceTheme.regularFont(12)
         myAddressLabel?.font = ServiceTheme.regularFont(12)
-        ServiceTheme.styleAndroidGradientButton(goForwardButton)
+        installOrderPrimaryFooter(button: goForwardButton)
 
         Helper.AssignRevealMenuButton(self, menuButton: rightMenuButton, buttonBlueColor: true)
 

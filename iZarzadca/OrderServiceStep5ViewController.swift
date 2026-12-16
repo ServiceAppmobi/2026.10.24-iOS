@@ -64,8 +64,8 @@ class OrderServiceStep5ViewController: UIViewController, MKMapViewDelegate {
         view.backgroundColor = ServiceTheme.androidInputBg
         tableView.backgroundColor = ServiceTheme.androidInputBg
         tableView.separatorStyle = .none
-        tableView.contentInset = UIEdgeInsets(top: 6, left: 0, bottom: 16, right: 0)
-        ServiceTheme.styleAndroidGradientButton(sendServiceRequestButton)
+        tableView.contentInset = UIEdgeInsets(top: 6, left: 0, bottom: ResponsiveMetrics.forView(view).primaryButtonHeight + 36, right: 0)
+        installOrderPrimaryFooter(button: sendServiceRequestButton)
 
         AndroidMapHelper.installMapControls(
             on: mapView,

@@ -142,3 +142,64 @@ struct ResponsiveMetrics: Equatable {
         return (base * clampedScale).rounded()
     }
 }
+
+// MARK: - Order Service primary button (identical on Steps 1-5, reference: Step 2)
+extension UIViewController {
+    /// Moves `button` into a white sticky footer with exactly the Step 2
+    /// dimensions: height `primaryButtonHeight`, leading/trailing
+    /// `horizontalMargin`, 10pt above the safe area, gradient + corner radius.
+    @discardableResult
+    func installOrderPrimaryFooter(button: UIButton) -> UIView {
+        let m = ResponsiveMetrics.forView(view)
+        // Drop storyboard/legacy constraints that sized or placed the button.
+        var stack: [UIView] = [view]
+        while let v = stack.popLast() {
+            let stale = v.constraints.filter {
+                ($0.firstItem as? UIView) === button || ($0.secondItem as? UIView) === button
+            }
+            NSLayoutConstraint.deactivate(stale)
+            stack.append(contentsOf: v.subviews)
+        }
+        NSLayoutConstraint.deactivate(button.constraints)
+        button.removeFromSuperview()
+        button.isHidden = false
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.contentEdgeInsets = .zero
+        button.setTitleColor(.white, for: .normal)
+        button.titleLabel?.font = ServiceTheme.boldFont(m.fontSize(15.5))
+        button.layer.cornerRadius = m.buttonCornerRadius
+        button.clipsToBounds = true
+        ServiceTheme.styleAndroidGradientButton(button)
+
+        let footer = UIView()
+        footer.backgroundColor = .white
+        footer.layer.shadowColor = UIColor.black.cgColor
+        footer.layer.shadowOpacity = 0.06
+        footer.layer.shadowRadius = 8
+        footer.layer.shadowOffset = CGSize(width: 0, height: -2)
+        footer.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(footer)
+
+        let topBorder = UIView()
+        topBorder.backgroundColor = UIColor(red: 226/255.0, green: 232/255.0, blue: 240/255.0, alpha: 1.0)
+        topBorder.translatesAutoresizingMaskIntoConstraints = false
+        footer.addSubview(topBorder)
+        footer.addSubview(button)
+
+        NSLayoutConstraint.activate([
+            footer.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            footer.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            footer.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            topBorder.topAnchor.constraint(equalTo: footer.topAnchor),
+            topBorder.leadingAnchor.constraint(equalTo: footer.leadingAnchor),
+            topBorder.trailingAnchor.constraint(equalTo: footer.trailingAnchor),
+            topBorder.heightAnchor.constraint(equalToConstant: 1),
+            button.topAnchor.constraint(equalTo: footer.topAnchor, constant: 10),
+            button.leadingAnchor.constraint(equalTo: footer.leadingAnchor, constant: m.horizontalMargin),
+            button.trailingAnchor.constraint(equalTo: footer.trailingAnchor, constant: -m.horizontalMargin),
+            button.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -10),
+            button.heightAnchor.constraint(equalToConstant: m.primaryButtonHeight)
+        ])
+        return footer
+    }
+}
