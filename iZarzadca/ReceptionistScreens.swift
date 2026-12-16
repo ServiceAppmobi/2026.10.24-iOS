@@ -723,7 +723,10 @@ private enum ReceptionistPrefs {
         set { defaults.set(newValue, forKey: "serviceapp_receptionist_push") }
     }
 
-    /// Becomes true permanently once the user has an active live subscription AND the first real call is recorded.
+    /// Becomes true permanently the moment a paid subscription is active
+    /// (card active/trialing or a running PIX month). From then on demo/test
+    /// data never shows again — also after cancellation/expiry, when only
+    /// real calls, bookings and contacts remain visible.
     static var demoDataPurged: Bool {
         get { defaults.bool(forKey: "serviceapp_receptionist_demo_purged") }
         set { defaults.set(newValue, forKey: "serviceapp_receptionist_demo_purged") }
@@ -1290,7 +1293,8 @@ private final class ReceptionistDemoStore {
         return record
     }
 
-    /// Permanently removes sample/demo calls and stats once a live subscription records its first real call.
+    /// Permanently removes sample/demo calls and stats as soon as a paid
+    /// subscription is active, before any real call is recorded.
     func purgeDemoData() {
         ReceptionistPrefs.demoDataPurged = true
         calls.removeAll { !$0.isRealBackendCall }
@@ -1580,12 +1584,17 @@ final class ReceptionistViewController: DKScreenViewController {
                 if ReceptionistPrefs.mode == .calendar {
                     ReceptionistCalendarSync.syncBookings(self.realBookings, defaultDurationMinutes: ReceptionistPrefs.visitDurationMinutes)
                 }
-                let hasActiveSubscription = (u?.allowed == true) && (u?.reason == nil)
-                // Keep sample calls & examples until BOTH: subscription is paid/active AND the first real call is recorded.
-                if hasActiveSubscription && !self.realCalls.isEmpty {
+                // Paid subscription (active/trialing or running PIX month):
+                // demo/test data disappears immediately, even with no real
+                // calls yet — only real calendar entries, recorded calls
+                // and contacts show from now on (empty states until then).
+                if u?.hasPaidPlan == true {
                     self.store.purgeDemoData()
                 }
-                self.isLive = ReceptionistPrefs.demoDataPurged || (hasActiveSubscription && !self.realCalls.isEmpty)
+                self.isLive = ReceptionistPrefs.demoDataPurged
+                    || u?.hasPaidPlan == true
+                    || !self.realCalls.isEmpty
+                    || !self.realBookings.isEmpty
                 self.isLoading = false
                 self.rebuild()
             }
@@ -1729,7 +1738,7 @@ final class ReceptionistViewController: DKScreenViewController {
         if isLoading {
             views.append(DKEmptyState(symbol: "arrow.clockwise", title: DK.tr("Ładowanie…", "Loading…")))
         } else if !isLive {
-            // Demo mode — show sample calls until user buys a plan
+            // Demo mode — sample calls only for never-subscribed users
             if store.calls.isEmpty {
                 views.append(DKEmptyState(symbol: "phone", title: DK.tr("Brak połączeń", "No calls yet")))
             }
@@ -1801,7 +1810,7 @@ final class ReceptionistViewController: DKScreenViewController {
             self?.navigationController?.pushViewController(ReceptionistPlansViewController(), animated: true)
         }
         if isLive {
-            // Once live subscription has recorded real calls, hide demo-only simulation buttons
+            // Paid/live: no demo simulation buttons, real data only
             views.append(contentsOf: [DK.spacer(height: 4), plan, settings])
         } else {
             views.append(contentsOf: [DK.spacer(height: 4), plan, live, simulate, settings])
@@ -3987,6 +3996,9 @@ final class ReceptionistPlansViewController: DKScreenViewController {
     }
 
     private func handleSubscriptionActivated() {
+        // Payment done: demo/test data disappears right away; from now on
+        // only real calls, bookings and contacts are shown.
+        ReceptionistDemoStore.shared.purgeDemoData()
         toast(DK.tr("Subskrypcja aktywna ✅", "Subscription active ✅"))
         loadPlans()
         if !ReceptionistPrefs.forwardingConfigured {
