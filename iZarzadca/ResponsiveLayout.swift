@@ -151,6 +151,37 @@ extension UIViewController {
     @discardableResult
     func installOrderPrimaryFooter(button: UIButton) -> UIView {
         let m = ResponsiveMetrics.forView(view)
+        // Storyboard content is often anchored ONLY to this button
+        // (Step 4: button.top = scrollView.bottom + 8; Step 5:
+        // button.top = contentView.bottom + 20). Deactivating those
+        // constraints without a replacement collapses the content to
+        // zero height — Step 4 shipped blank in build 180. Remember
+        // such siblings so they can be re-pinned to the footer, and
+        // remember views hung below the button (legacy progress bar
+        // image) so they can be hidden instead of floating loose.
+        var contentAboveButton: [(view: UIView, gap: CGFloat)] = []
+        var viewsBelowButton: [UIView] = []
+        var scan: [UIView] = [view]
+        while let v = scan.popLast() {
+            for c in v.constraints where c.isActive {
+                let first = c.firstItem as? UIView
+                let second = c.secondItem as? UIView
+                if first === button, c.firstAttribute == .top,
+                   let other = second, other !== view, c.secondAttribute == .bottom {
+                    contentAboveButton.append((other, c.constant))
+                } else if second === button, c.secondAttribute == .top,
+                          let other = first, other !== view, c.firstAttribute == .bottom {
+                    contentAboveButton.append((other, -c.constant))
+                } else if first === button, c.firstAttribute == .bottom,
+                          let other = second, other !== view, c.secondAttribute == .top {
+                    viewsBelowButton.append(other)
+                } else if second === button, c.secondAttribute == .bottom,
+                          let other = first, other !== view, c.firstAttribute == .top {
+                    viewsBelowButton.append(other)
+                }
+            }
+            scan.append(contentsOf: v.subviews)
+        }
         // Drop storyboard/legacy constraints that sized or placed the button.
         var stack: [UIView] = [view]
         while let v = stack.popLast() {
@@ -203,6 +234,17 @@ extension UIViewController {
             button.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -10),
             button.heightAnchor.constraint(equalToConstant: m.primaryButtonHeight)
         ])
+        // Re-pin content that was anchored to the button (see above) to
+        // the footer top, restoring its height; hide the legacy
+        // progress-bar image that sat below the button.
+        for (content, gap) in contentAboveButton where content.superview != nil {
+            content.bottomAnchor.constraint(equalTo: footer.topAnchor,
+                                            constant: -max(gap, 0)).isActive = true
+        }
+        for legacy in viewsBelowButton {
+            legacy.isHidden = true
+        }
+        view.bringSubviewToFront(footer)
         return footer
     }
 }
