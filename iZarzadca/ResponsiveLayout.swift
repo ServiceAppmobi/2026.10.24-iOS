@@ -168,8 +168,11 @@ extension UIViewController {
         button.setTitleColor(.white, for: .normal)
         button.titleLabel?.font = ServiceTheme.boldFont(m.fontSize(15.5))
         button.layer.cornerRadius = m.buttonCornerRadius
-        button.clipsToBounds = true
         ServiceTheme.styleAndroidGradientButton(button)
+        // Gradient layer now autoresizes with the button (was fixed 420pt
+        // wide when bounds were empty, spilling past the right edge on
+        // Step 1); refresh once for storyboard buttons with stale frames.
+        ServiceTheme.refreshAndroidGradientFrame(button)
 
         let footer = UIView()
         footer.backgroundColor = .white

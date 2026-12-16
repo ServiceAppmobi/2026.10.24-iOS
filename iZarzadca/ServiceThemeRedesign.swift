@@ -183,7 +183,8 @@ enum ServiceTheme {
         let grad = DK.gradientLayer()
         grad.name = "sa_android_grad"
         grad.cornerRadius = 16
-        grad.frame = button.bounds.isEmpty ? CGRect(x: 0, y: 0, width: 420, height: 52) : button.bounds
+        grad.frame = button.bounds // was fixed 420pt when empty: spilled past right edge
+        grad.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
         button.layer.insertSublayer(grad, at: 0)
     }
 
