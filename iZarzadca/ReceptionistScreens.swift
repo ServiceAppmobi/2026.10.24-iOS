@@ -4028,16 +4028,22 @@ final class ReceptionistPlansViewController: DKScreenViewController {
                     }
                 }
             } catch {
-                // Fallback to Stripe hosted Checkout URL if native sheet could not initialize
-                let webURL = try? await ReceptionistAPI.shared.checkoutURL(plan: planId)
-                await MainActor.run {
-                    LoadingView.hide()
-                    if let webURL, let url = webURL {
-                        UIApplication.shared.open(url)
-                    } else if webURL != nil {
-                        // Existing subscription updated in place (plan change).
-                        self.handleSubscriptionActivated()
-                    } else {
+                // Fallback to Stripe hosted Checkout URL if native sheet could not initialize.
+                // checkoutURL returns nil when an existing subscription was updated
+                // in place (plan change); a thrown error means Checkout failed.
+                do {
+                    let webURL = try await ReceptionistAPI.shared.checkoutURL(plan: planId)
+                    await MainActor.run {
+                        LoadingView.hide()
+                        if let webURL {
+                            UIApplication.shared.open(webURL)
+                        } else {
+                            self.handleSubscriptionActivated()
+                        }
+                    }
+                } catch {
+                    await MainActor.run {
+                        LoadingView.hide()
                         self.toast(DK.tr("Nie udało się połączyć z bramką płatności — upewnij się, że serwer działa",
                                          "Could not connect to Stripe billing server"))
                     }
