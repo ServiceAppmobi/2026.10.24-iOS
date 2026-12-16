@@ -251,6 +251,63 @@ final class ReceptionistAPI {
     var baseURL: URL? { cfg?.baseURL ?? Self.productionBaseURL }
     var apiKey: String? { cfg?.apiKey }
 
+    /// Login token for `Authorization: Bearer …`. `Helper.saveToken` already
+    /// stores it with the "Bearer " prefix; normalise defensively so a raw
+    /// token stored by an older build still sends a valid header. Backend
+    /// 161 rejects provision/tenant calls without this header (401), which
+    /// the UI used to misreport as "No connection".
+    private func addLoginAuthorization(to req: inout URLRequest) {
+        guard let stored = Helper.getToken()?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !stored.isEmpty else { return }
+        let value = stored.lowercased().hasPrefix("bearer ")
+            ? stored
+            : "\(Constants.TokenPrefix) \(stored)"
+        req.setValue(value, forHTTPHeaderField: "Authorization")
+    }
+
+    /// Real HTTP error (status + backend message) instead of a generic
+    /// `URLError(.badServerResponse)`, so the UI can show e.g.
+    /// "HTTP 401: …" rather than "No connection" for a server answer.
+    static func httpError(data: Data, http: HTTPURLResponse, domain: String = "ReceptionistAPI") -> NSError {
+        struct ErrBody: Decodable {
+            var error: String?
+            var message: String?
+            var Message: String?
+            var title: String?
+            var detail: String?
+        }
+        let body = try? JSONDecoder().decode(ErrBody.self, from: data)
+        var msg = body?.error ?? body?.message ?? body?.Message ?? body?.detail ?? body?.title
+        if msg == nil, let text = String(data: data, encoding: .utf8)?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
+           !text.isEmpty, !text.hasPrefix("<") {
+            msg = String(text.prefix(200))
+        }
+        let description = msg.map { "HTTP \(http.statusCode): \($0)" }
+            ?? "HTTP \(http.statusCode)"
+        return NSError(domain: domain, code: http.statusCode,
+                       userInfo: [NSLocalizedDescriptionKey: description])
+    }
+
+    /// Message to show for a server (HTTP) failure, or nil for a genuine
+    /// network failure (offline/timeout), where "No connection" is correct.
+    static func displayMessage(for error: Error) -> String? {
+        let ns = error as NSError
+        guard ["ReceptionistAPI", "ReceptionistBilling", "ReceptionistPIX"].contains(ns.domain),
+              (400...599).contains(ns.code) else { return nil }
+        return String(ns.localizedDescription.prefix(200))
+    }
+
+    /// One retry on timeout only (slow first hit on the backend); other
+    /// errors, and a second timeout, propagate unchanged.
+    private func dataRetryingTimeoutOnce(for req: URLRequest) async throws -> (Data, URLResponse) {
+        do {
+            return try await URLSession.shared.data(for: req)
+        } catch let error as URLError where error.code == .timedOut {
+            return try await URLSession.shared.data(for: req)
+        }
+    }
+
     /// Automatically provisions or retrieves the Receptionist tenant for the signed-in user on Elastic Beanstalk.
     @discardableResult
     func provisionTenantIfNeeded(userId: String?, businessName: String? = nil, ownerName: String? = nil, phone: String? = nil, language: String? = nil) async throws -> TenantInfo {
@@ -277,6 +334,7 @@ final class ReceptionistAPI {
         req.httpMethod = "POST"
         req.timeoutInterval = 10
         req.setValue(Constants.APIKey, forHTTPHeaderField: "Api-Key")
+        addLoginAuthorization(to: &req)
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.httpBody = try JSONEncoder().encode(Body(
             user_id: userId,
@@ -285,9 +343,10 @@ final class ReceptionistAPI {
             phone: phone,
             language: language ?? ServiceAppI18n.currentLanguageCode
         ))
-        let (data, resp) = try await URLSession.shared.data(for: req)
-        guard let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
-            throw URLError(.badServerResponse)
+        let (data, resp) = try await dataRetryingTimeoutOnce(for: req)
+        guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        guard (200...299).contains(http.statusCode) else {
+            throw Self.httpError(data: data, http: http)
         }
         let info = try JSONDecoder().decode(TenantInfo.self, from: data)
         if let key = info.apiKey, !key.isEmpty {
@@ -479,9 +538,11 @@ final class ReceptionistAPI {
         var req = URLRequest(url: comps?.url ?? base.appendingPathComponent("api/billing/plans"))
         req.timeoutInterval = 10
         req.setValue(Constants.APIKey, forHTTPHeaderField: "Api-Key")
-        let (data, resp) = try await URLSession.shared.data(for: req)
-        guard let http = resp as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
-            throw URLError(.badServerResponse)
+        addLoginAuthorization(to: &req)
+        let (data, resp) = try await dataRetryingTimeoutOnce(for: req)
+        guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        guard (200...299).contains(http.statusCode) else {
+            throw Self.httpError(data: data, http: http)
         }
         struct Wrapper: Decodable {
             var region: String?
@@ -532,20 +593,14 @@ final class ReceptionistAPI {
     func usage() async throws -> Usage {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
         let (data, http) = try await request("GET", "api/tenants/\(tenantId)/billing/usage")
-        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        guard http.statusCode == 200 else { throw Self.httpError(data: data, http: http) }
         return try JSONDecoder().decode(Usage.self, from: data)
     }
 
     /// Server billing error with the backend's own message, so a Stripe/config
     /// failure is diagnosable instead of a generic "could not connect".
     static func billingError(data: Data, http: HTTPURLResponse) -> NSError {
-        struct ErrBody: Decodable { var error: String?; var message: String? }
-        let body = try? JSONDecoder().decode(ErrBody.self, from: data)
-        let msg = body?.error ?? body?.message
-            ?? String(data: data, encoding: .utf8)?.prefix(200).description
-            ?? "HTTP \(http.statusCode)"
-        return NSError(domain: "ReceptionistBilling", code: http.statusCode,
-                       userInfo: [NSLocalizedDescriptionKey: "HTTP \(http.statusCode): \(msg)"])
+        httpError(data: data, http: http, domain: "ReceptionistBilling")
     }
 
     /// Returns the Stripe Checkout URL for the chosen plan, or nil when the
@@ -672,7 +727,7 @@ final class ReceptionistAPI {
             "api/tenants/\(tenantId)/billing/verify",
             body: Body(paymentIntentId: paymentIntentId, subscriptionId: subscriptionId, plan: plan)
         )
-        guard (200...299).contains(http.statusCode) else { throw URLError(.badServerResponse) }
+        guard (200...299).contains(http.statusCode) else { throw Self.httpError(data: data, http: http) }
         return try JSONDecoder().decode(VerifyPaymentResult.self, from: data)
     }
 
@@ -680,7 +735,7 @@ final class ReceptionistAPI {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
         struct Resp: Codable { let cancelled: Bool }
         let (data, http) = try await request("POST", "api/tenants/\(tenantId)/billing/cancel", body: Optional<String>.none as Encodable?)
-        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        guard http.statusCode == 200 else { throw Self.httpError(data: data, http: http) }
         return (try? JSONDecoder().decode(Resp.self, from: data).cancelled) ?? false
     }
     /// The Twilio number the user forwards unanswered calls to.
@@ -728,24 +783,39 @@ final class ReceptionistAPI {
         req.timeoutInterval = timeout
         req.setValue(Constants.APIKey, forHTTPHeaderField: "Api-Key")
         req.setValue(cfg.apiKey, forHTTPHeaderField: "x-api-key")
+        addLoginAuthorization(to: &req)
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         if let body { req.httpBody = try JSONEncoder().encode(AnyEncodable(body)) }
-        let (data, resp) = try await URLSession.shared.data(for: req)
+        let (data, resp) = try await dataRetryingTimeoutOnce(for: req)
         guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         if http.statusCode == 401 && allowStaleRecovery {
-            // Tenant record gone server-side (store reset/recycle): the app
-            // Api-Key is valid, so AuthorizeTenant 401 means unknown tenant.
-            // Re-provision for this user and retry once with the new tenant id.
-            let oldId = cfg.tenantId
+            // Stale tenant link (tenant gone server-side, or its api key no
+            // longer accepted): unlink, re-provision for this user with the
+            // login Bearer token, and retry the original call once. Retry
+            // even when re-provisioning returns the SAME tenant id — the
+            // fresh api key is what fixes the 401, and requiring a changed
+            // id used to fall through and surface the original 401 as
+            // "No connection".
+            let oldCfg = cfg
             unlink()
             let uid = UserDefaults.standard.string(forKey: "login")
                 ?? UserDefaults.standard.string(forKey: "userEmail")
                 ?? UIDevice.current.identifierForVendor?.uuidString
-            _ = try await provisionTenantIfNeeded(userId: uid)
-            if let newId = self.cfg?.tenantId, newId != oldId {
-                let newPath = path.replacingOccurrences(of: oldId, with: newId)
-                return try await request(method, newPath, queryItems: queryItems, body: body, timeout: timeout, allowStaleRecovery: false)
+            do {
+                _ = try await provisionTenantIfNeeded(userId: uid)
+            } catch {
+                // Re-provisioning failed (e.g. its own HTTP error): restore
+                // the previous link so a paid tenant is not lost, and
+                // surface the real error instead of the original 401.
+                self.cfg = oldCfg
+                oldCfg.save()
+                throw error
             }
+            guard let newId = self.cfg?.tenantId else {
+                throw Self.httpError(data: data, http: http)
+            }
+            let newPath = path.replacingOccurrences(of: oldCfg.tenantId, with: newId)
+            return try await request(method, newPath, queryItems: queryItems, body: body, timeout: timeout, allowStaleRecovery: false)
         }
         return (data, http)
     }
@@ -753,10 +823,7 @@ final class ReceptionistAPI {
     func getTenantInfo() async throws -> TenantInfo {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
         let (data, http) = try await request("GET", "api/tenants/\(tenantId)")
-        guard http.statusCode == 200 else {
-            throw NSError(domain: "ReceptionistAPI", code: http.statusCode,
-                          userInfo: [NSLocalizedDescriptionKey: "HTTP \(http.statusCode)"])
-        }
+        guard http.statusCode == 200 else { throw Self.httpError(data: data, http: http) }
         let info = try JSONDecoder().decode(TenantInfo.self, from: data)
         if let activePhone = info.phones.first(where: { $0.status == "active" })?.phone_number {
             UserDefaults.standard.set(activePhone, forKey: "serviceapp_receptionist_forwarding_number")
@@ -778,15 +845,15 @@ final class ReceptionistAPI {
 
     func saveConfig(_ config: ReceptionistConfig) async throws {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
-        let (_, http) = try await request("PUT", "api/tenants/\(tenantId)/config", body: config)
-        guard (200...299).contains(http.statusCode) else { throw URLError(.badServerResponse) }
+        let (data, http) = try await request("PUT", "api/tenants/\(tenantId)/config", body: config)
+        guard (200...299).contains(http.statusCode) else { throw Self.httpError(data: data, http: http) }
     }
 
     /// Lists curated natural Gemini 4 Live voices available for the Receptionist.
     func listVoices() async throws -> [VoiceOption] {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
         let (data, http) = try await request("GET", "api/tenants/\(tenantId)/voices")
-        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        guard http.statusCode == 200 else { throw Self.httpError(data: data, http: http) }
         return try JSONDecoder().decode([VoiceOption].self, from: data)
     }
 
@@ -794,7 +861,7 @@ final class ReceptionistAPI {
     func requestLiveToken() async throws -> LiveTokenResponse {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
         let (data, http) = try await request("POST", "api/tenants/\(tenantId)/live-token", timeout: 20)
-        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        guard http.statusCode == 200 else { throw Self.httpError(data: data, http: http) }
         return try JSONDecoder().decode(LiveTokenResponse.self, from: data)
     }
 
@@ -812,29 +879,30 @@ final class ReceptionistAPI {
             body: Body(voice_name: voiceName, language: language, text: text),
             timeout: 20
         )
-        guard http.statusCode == 200, !data.isEmpty else { throw URLError(.badServerResponse) }
+        guard http.statusCode == 200 else { throw Self.httpError(data: data, http: http) }
+        guard !data.isEmpty else { throw URLError(.badServerResponse) }
         return data
     }
 
     func registerPushToken(_ token: String, platform: String = "ios") async throws {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
         struct Body: Encodable { let token: String; let platform: String }
-        let (_, http) = try await request("POST", "api/tenants/\(tenantId)/push-token", body: Body(token: token, platform: platform))
-        guard (200...299).contains(http.statusCode) else { throw URLError(.badServerResponse) }
+        let (data, http) = try await request("POST", "api/tenants/\(tenantId)/push-token", body: Body(token: token, platform: platform))
+        guard (200...299).contains(http.statusCode) else { throw Self.httpError(data: data, http: http) }
     }
 
     func updateCallStatus(callId: String, status: CallStatus) async throws {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
         struct Body: Encodable { let status: String }
-        let (_, http) = try await request("PATCH", "api/tenants/\(tenantId)/calls/\(callId)", body: Body(status: status.rawValue))
-        guard (200...299).contains(http.statusCode) else { throw URLError(.badServerResponse) }
+        let (data, http) = try await request("PATCH", "api/tenants/\(tenantId)/calls/\(callId)", body: Body(status: status.rawValue))
+        guard (200...299).contains(http.statusCode) else { throw Self.httpError(data: data, http: http) }
     }
 
     func googleCalendarAuthURL() async throws -> URL {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
         struct Resp: Codable { let url: String }
         let (data, http) = try await request("GET", "api/tenants/\(tenantId)/calendar/google/url")
-        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        guard http.statusCode == 200 else { throw Self.httpError(data: data, http: http) }
         let decoded = try JSONDecoder().decode(Resp.self, from: data)
         guard let authURL = URL(string: decoded.url) else { throw URLError(.badURL) }
         return authURL
@@ -843,7 +911,7 @@ final class ReceptionistAPI {
     func forwardingInfo() async throws -> ForwardingPayload {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
         let (data, http) = try await request("GET", "api/tenants/\(tenantId)/forwarding")
-        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        guard http.statusCode == 200 else { throw Self.httpError(data: data, http: http) }
         let payload = try JSONDecoder().decode(ForwardingPayload.self, from: data)
         UserDefaults.standard.set(payload.forwarding_number, forKey: "serviceapp_receptionist_forwarding_number")
         return payload
@@ -865,14 +933,14 @@ final class ReceptionistAPI {
     func listBookings() async throws -> [Booking] {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
         let (data, http) = try await request("GET", "api/tenants/\(tenantId)/bookings")
-        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        guard http.statusCode == 200 else { throw Self.httpError(data: data, http: http) }
         return try JSONDecoder().decode([Booking].self, from: data)
     }
 
     func listCalls() async throws -> [Call] {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
         let (data, http) = try await request("GET", "api/tenants/\(tenantId)/calls")
-        guard http.statusCode == 200 else { throw URLError(.badServerResponse) }
+        guard http.statusCode == 200 else { throw Self.httpError(data: data, http: http) }
         return try JSONDecoder().decode([Call].self, from: data)
     }
 }
