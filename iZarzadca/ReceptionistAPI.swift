@@ -255,7 +255,12 @@ final class ReceptionistAPI {
     @discardableResult
     func provisionTenantIfNeeded(userId: String?, businessName: String? = nil, ownerName: String? = nil, phone: String? = nil, language: String? = nil) async throws -> TenantInfo {
         if isLinked {
-            return try await getTenantInfo()
+            do { return try await getTenantInfo() }
+            catch {
+                // Stale link: tenant no longer exists server-side (401).
+                // Unlink and provision fresh below instead of failing forever.
+                unlink()
+            }
         }
         struct Body: Encodable {
             let user_id: String?
@@ -678,7 +683,7 @@ final class ReceptionistAPI {
         d.removeObject(forKey: "serviceapp_receptionist_api_key")
     }
 
-    private func request(_ method: String, _ path: String, queryItems: [URLQueryItem]? = nil, body: Encodable? = nil, timeout: TimeInterval = 12) async throws -> (Data, HTTPURLResponse) {
+    private func request(_ method: String, _ path: String, queryItems: [URLQueryItem]? = nil, body: Encodable? = nil, timeout: TimeInterval = 12, allowStaleRecovery: Bool = true) async throws -> (Data, HTTPURLResponse) {
         guard let cfg else { throw NSError(domain: "ReceptionistAPI", code: 401, userInfo: [NSLocalizedDescriptionKey: "Receptionist tenant not linked"]) }
         var url = cfg.baseURL.appendingPathComponent(path)
         if let queryItems, !queryItems.isEmpty, var comps = URLComponents(url: url, resolvingAgainstBaseURL: false) {
@@ -694,6 +699,21 @@ final class ReceptionistAPI {
         if let body { req.httpBody = try JSONEncoder().encode(AnyEncodable(body)) }
         let (data, resp) = try await URLSession.shared.data(for: req)
         guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
+        if http.statusCode == 401 && allowStaleRecovery {
+            // Tenant record gone server-side (store reset/recycle): the app
+            // Api-Key is valid, so AuthorizeTenant 401 means unknown tenant.
+            // Re-provision for this user and retry once with the new tenant id.
+            let oldId = cfg.tenantId
+            unlink()
+            let uid = UserDefaults.standard.string(forKey: "login")
+                ?? UserDefaults.standard.string(forKey: "userEmail")
+                ?? UIDevice.current.identifierForVendor?.uuidString
+            _ = try await provisionTenantIfNeeded(userId: uid)
+            if let newId = self.cfg?.tenantId, newId != oldId {
+                let newPath = path.replacingOccurrences(of: oldId, with: newId)
+                return try await request(method, newPath, queryItems: queryItems, body: body, timeout: timeout, allowStaleRecovery: false)
+            }
+        }
         return (data, http)
     }
 
