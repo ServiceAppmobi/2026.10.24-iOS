@@ -122,7 +122,9 @@ class BilanceDataViewController: UIViewController {
             heroViews.append(DK.label(apartmentName, size: 13, weight: .bold,
                                       color: UIColor.white.withAlphaComponent(0.8), lines: 1))
         }
-        if balance.hasPrefix("-") {
+        // Keyed on the amount, not the formatted text: a currency format
+        // need not start with "-" (e.g. "€-123.45" or "(€123.45)").
+        if (details?.balanceAmount ?? 0) < 0 {
             let badge = DKBadge(DK.tr("Niedopłata", "Amount due"), color: DK.red, background: .white)
             heroViews.append(DK.hstack([badge, DK.spacer()]))
         }
