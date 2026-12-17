@@ -99,10 +99,18 @@ enum FinanceJSON {
     return code
   }
 
-  /// The apartment currency: the code the API returned, falling back to the
-  /// currency of the property's country when the API sent none.
-  static func resolvedCurrency(currency: String?, country: String?) -> String? {
-    normalizedCurrencyCode(currency) ?? currencyCode(forCountry: country)
+  /// The apartment currency: the currency of the property's country
+  /// (`countryCode` first, then the `country` name) whenever the API
+  /// sent the country, else the code the API returned. The country
+  /// wins over a disagreeing API code because the backend sends its
+  /// globally configured fallback currency (e.g. CAD) when it cannot
+  /// map the country, and that fallback must not relabel a balance
+  /// that belongs to a property in another country (IE -> EUR).
+  static func resolvedCurrency(currency: String?, country: String?,
+                               countryCode: String? = nil) -> String? {
+    currencyCode(forCountry: countryCode)
+      ?? currencyCode(forCountry: country)
+      ?? normalizedCurrencyCode(currency)
   }
 
   /// `amount` in the apartment currency, formatted by NumberFormatter with
@@ -111,7 +119,8 @@ enum FinanceJSON {
   /// cannot render the code, the code itself is appended as text. A missing
   /// currency (and country) shows the plain amount; nothing is hardcoded.
   static func formattedAmount(_ amount: Double?, currency: String?,
-                              country: String? = nil) -> String? {
+                              country: String? = nil,
+                              countryCode: String? = nil) -> String? {
     guard let amount = amount else { return nil }
 
     let plainFormatter = NumberFormatter()
@@ -122,7 +131,8 @@ enum FinanceJSON {
     let plain = plainFormatter.string(from: NSNumber(value: amount))
       ?? String(format: "%.2f", amount)
 
-    if let code = resolvedCurrency(currency: currency, country: country) {
+    if let code = resolvedCurrency(currency: currency, country: country,
+                                   countryCode: countryCode) {
       let formatter = NumberFormatter()
       formatter.numberStyle = .currency
       formatter.locale = Locale.current
@@ -150,6 +160,7 @@ public class BalanceDetails {
     static let balanceAmount = "balanceAmount"
     static let currency = "currency"
     static let country = "country"
+    static let countryCode = "countryCode"
     static let lastRent = "lastRent"
     static let advancePayments = "advancePayments"
     static let payments = "payments"
@@ -165,6 +176,8 @@ public class BalanceDetails {
   public var currency: String?
   /// Country of the property, as sent by the API (code or name).
   public var country: String?
+  /// ISO country code of the property, as sent by the API ("IE").
+  public var countryCode: String?
   public var lastRent: LastRent?
   public var advancePayments: [LastRent] = []
   public var payments: [Rent] = []
@@ -173,7 +186,8 @@ public class BalanceDetails {
   /// The preformatted `balance` string is deliberately not used: it can
   /// carry a stale, globally configured currency instead of the property's.
   public var formattedBalance: String? {
-    FinanceJSON.formattedAmount(balanceAmount, currency: currency, country: country)
+    FinanceJSON.formattedAmount(balanceAmount, currency: currency,
+                                country: country, countryCode: countryCode)
   }
 
   // MARK: SwiftyJSON Initializers
@@ -195,8 +209,10 @@ public class BalanceDetails {
     balance = json[SerializationKeys.balance].string
     balanceAmount = FinanceJSON.amount(json[SerializationKeys.balanceAmount])
     country = json[SerializationKeys.country].string
+    countryCode = json[SerializationKeys.countryCode].string
     let apiCurrency = json[SerializationKeys.currency].string
-    currency = FinanceJSON.resolvedCurrency(currency: apiCurrency, country: country)
+    currency = FinanceJSON.resolvedCurrency(currency: apiCurrency, country: country,
+                                            countryCode: countryCode)
       ?? apiCurrency?.trimmingCharacters(in: .whitespacesAndNewlines)
     if currency?.isEmpty == true {
       currency = nil
