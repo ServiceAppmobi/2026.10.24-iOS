@@ -185,8 +185,20 @@ class Helper: NSObject {
         ReceptionistDemoStore.resetForLogout()
     }
 
-    @discardableResult static func saveToken(_ access_token: String) -> String {
-        let token = Constants.TokenPrefix + " " + access_token
+    /// Raw login token with every leading "Bearer " prefix removed.
+    /// `saveToken` used to prefix blindly, so a server answer that already
+    /// carried the prefix was stored as "Bearer Bearer …" and rejected.
+    static func rawToken(_ stored: String) -> String {
+        var value = stored.trimmingCharacters(in: .whitespacesAndNewlines)
+        while value.lowercased().hasPrefix("bearer ") {
+            value = String(value.dropFirst("bearer ".count))
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return value
+    }
+
+@discardableResult static func saveToken(_ access_token: String) -> String {
+        let token = Constants.TokenPrefix + " " + rawToken(access_token)
         let kc = KeychainSwift()
         let ok = kc.set(token, forKey: Keychain.token.rawValue)
         UserDefaults.standard.set(token, forKey: "sa_fallback_\(Keychain.token.rawValue)")
@@ -197,10 +209,17 @@ class Helper: NSObject {
     }
 
     static func getToken() -> String? {
+        // Normalise on read as well, so a token stored by an older build
+        // with a doubled (or missing) prefix still sends one valid header.
         if let token = KeychainSwift().get(Keychain.token.rawValue), !token.isEmpty {
-            return token
+            let raw = rawToken(token)
+            return raw.isEmpty ? nil : Constants.TokenPrefix + " " + raw
         }
-        return UserDefaults.standard.string(forKey: "sa_fallback_\(Keychain.token.rawValue)")
+        guard let fallback = UserDefaults.standard.string(forKey: "sa_fallback_\(Keychain.token.rawValue)") else {
+            return nil
+        }
+        let raw = rawToken(fallback)
+        return raw.isEmpty ? nil : Constants.TokenPrefix + " " + raw
     }
 
     static func saveUserData(_ data: Data) {

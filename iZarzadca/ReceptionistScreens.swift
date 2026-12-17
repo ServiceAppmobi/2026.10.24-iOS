@@ -1597,11 +1597,13 @@ final class ReceptionistViewController: DKScreenViewController {
             guard let self else { return }
             var provisionErrorMessage: String?
             if !ReceptionistAPI.shared.isLinked {
-                let userId = UserDefaults.standard.string(forKey: "login")
-                    ?? UserDefaults.standard.string(forKey: "userEmail")
-                    ?? UIDevice.current.identifierForVendor?.uuidString
                 do {
-                    _ = try await ReceptionistAPI.shared.provisionTenantIfNeeded(userId: userId)
+                    // No user_id from here: the API derives the LOGIN
+                    // identity. The old "login"/"userEmail" defaults are
+                    // never written, so this always sent the device UUID
+                    // and created a tenant the login could never recover
+                    // (HTTP 401 tenant_recovery_requires_login).
+                    _ = try await ReceptionistAPI.shared.provisionTenantIfNeeded(userId: nil)
                 } catch {
                     provisionErrorMessage = ReceptionistAPI.displayMessage(for: error)
                 }
