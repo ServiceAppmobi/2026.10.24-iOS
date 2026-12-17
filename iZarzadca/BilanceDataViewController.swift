@@ -122,7 +122,9 @@ class BilanceDataViewController: UIViewController {
             heroViews.append(DK.label(apartmentName, size: 13, weight: .bold,
                                       color: UIColor.white.withAlphaComponent(0.8), lines: 1))
         }
-        if balance.hasPrefix("-") {
+        // Keyed on the amount, not the formatted text: a currency format
+        // need not start with "-" (e.g. "€-123.45" or "(€123.45)").
+        if (details?.balanceAmount ?? 0) < 0 {
             let badge = DKBadge(DK.tr("Niedopłata", "Amount due"), color: DK.red, background: .white)
             heroViews.append(DK.hstack([badge, DK.spacer()]))
         }
@@ -161,14 +163,29 @@ class BilanceDataViewController: UIViewController {
             ]),
             DK.hstack([
                 tile(NSLocalizedString("Wystawiona", comment: ""), date(lastRent?.createDate)),
-                tile(NSLocalizedString("Termin płatności", comment: ""), date(lastRent?.paymentDate))
+                tile(NSLocalizedString("Termin płatności", comment: ""),
+                     date(lastRent?.paymentDate ?? lastRent?.dueDate))
             ], spacing: 8, alignment: .fill, distribution: .fillEqually)
         ]
-        // Every advance payment as a row in the same card, in the row styling
-        // the Payments tab already uses: payment date, issued/status detail,
-        // amount with currency on the right.
+        // Below the balance tile and last-advance summary, the full list of
+        // generated advance payments for the apartment (advancePayments):
+        // every record, in the row styling the Payments tab already uses —
+        // payment date, issued/status detail, amount with the apartment
+        // currency on the right.
+        advanceViews.append(DK.separator())
+        advanceViews.append(DK.hstack([
+            DK.label(DK.tr("Naliczenia zaliczek", "Advance payments"), size: 15, weight: .bold),
+            DK.spacer(),
+            DK.caption(String(format: DK.tr("%d pozycji", "%d entries"), advances.count))
+        ]))
+        if advances.isEmpty && details != nil {
+            advanceViews.append(DKEmptyState(
+                symbol: "doc.text",
+                title: DK.tr("Brak naliczeń zaliczek", "No advance payments")))
+        }
         for advancePayment in advances {
-            var labels: [UIView] = [DK.label(date(advancePayment.paymentDate), size: 13, weight: .bold, lines: 1)]
+            var labels: [UIView] = [DK.label(date(advancePayment.paymentDate ?? advancePayment.dueDate),
+                                             size: 13, weight: .bold, lines: 1)]
             let detail = [
                 advancePayment.createDate.map {
                     "\(NSLocalizedString("Wystawiona", comment: "")): \(date($0))"

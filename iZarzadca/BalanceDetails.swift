@@ -50,13 +50,93 @@ enum FinanceJSON {
     return nil
   }
 
-  static func formattedAmount(_ amount: Double?, currency: String?) -> String? {
-    guard let amount = amount else { return nil }
-    let value = String(format: "%.2f", amount)
-    if let currency = currency, !currency.isEmpty {
-      return "\(value) \(currency)"
+  /// The ISO 4217 code in `currency` (" eur " -> "EUR"), or nil when the
+  /// value is missing, empty or not a three-letter code.
+  static func normalizedCurrencyCode(_ currency: String?) -> String? {
+    let code = (currency ?? "")
+      .trimmingCharacters(in: .whitespacesAndNewlines)
+      .uppercased()
+    guard code.count == 3,
+          code.unicodeScalars.allSatisfy({ $0.value >= 65 && $0.value <= 90 }) else {
+      return nil
     }
-    return value
+    return code
+  }
+
+  /// The currency of the property's country, for payloads that carry
+  /// `country` but no `currency` yet. Accepts an ISO region code ("IE",
+  /// "BR") or a country name in the app's languages ("Ireland", "Brasil").
+  /// Foundation supplies the mapping, so no currency is hardcoded here:
+  /// IE resolves to EUR, BR to BRL, and so on.
+  static func currencyCode(forCountry country: String?) -> String? {
+    let value = (country ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !value.isEmpty else { return nil }
+
+    var regionCode: String?
+    let uppercased = value.uppercased()
+    if uppercased.count == 2, Locale.isoRegionCodes.contains(uppercased) {
+      regionCode = uppercased
+    } else {
+      let languageIds = [Locale.current.languageCode, "en", "pl", "pt", "es", "de", "fr"]
+        .compactMap { $0 }
+      regionCode = Locale.isoRegionCodes.first { code in
+        languageIds.contains { languageId in
+          Locale(identifier: languageId)
+            .localizedString(forRegionCode: code)?
+            .caseInsensitiveCompare(value) == .orderedSame
+        }
+      }
+    }
+    guard let regionCode = regionCode else { return nil }
+
+    let formatter = NumberFormatter()
+    formatter.numberStyle = .currency
+    formatter.locale = Locale(identifier: "en_\(regionCode)")
+    guard let code = normalizedCurrencyCode(formatter.currencyCode),
+          Locale.isoCurrencyCodes.contains(code) else {
+      return nil
+    }
+    return code
+  }
+
+  /// The apartment currency: the code the API returned, falling back to the
+  /// currency of the property's country when the API sent none.
+  static func resolvedCurrency(currency: String?, country: String?) -> String? {
+    normalizedCurrencyCode(currency) ?? currencyCode(forCountry: country)
+  }
+
+  /// `amount` in the apartment currency, formatted by NumberFormatter with
+  /// that currency code so the symbol and placement follow the user's locale
+  /// (EUR -> "€123.45" / "123,45 €", BRL -> "R$ 123,45"). If the formatter
+  /// cannot render the code, the code itself is appended as text. A missing
+  /// currency (and country) shows the plain amount; nothing is hardcoded.
+  static func formattedAmount(_ amount: Double?, currency: String?,
+                              country: String? = nil) -> String? {
+    guard let amount = amount else { return nil }
+
+    let plainFormatter = NumberFormatter()
+    plainFormatter.numberStyle = .decimal
+    plainFormatter.locale = Locale.current
+    plainFormatter.minimumFractionDigits = 2
+    plainFormatter.maximumFractionDigits = 2
+    let plain = plainFormatter.string(from: NSNumber(value: amount))
+      ?? String(format: "%.2f", amount)
+
+    if let code = resolvedCurrency(currency: currency, country: country) {
+      let formatter = NumberFormatter()
+      formatter.numberStyle = .currency
+      formatter.locale = Locale.current
+      formatter.currencyCode = code
+      if let formatted = formatter.string(from: NSNumber(value: amount)),
+         !formatted.isEmpty {
+        return formatted
+      }
+      return "\(plain) \(code)"
+    }
+
+    // Not a code (e.g. a symbol the backend sent): keep it as trailing text.
+    let text = (currency ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    return text.isEmpty ? plain : "\(plain) \(text)"
   }
 }
 
@@ -69,6 +149,7 @@ public class BalanceDetails {
     static let balance = "balance"
     static let balanceAmount = "balanceAmount"
     static let currency = "currency"
+    static let country = "country"
     static let lastRent = "lastRent"
     static let advancePayments = "advancePayments"
     static let payments = "payments"
@@ -79,15 +160,20 @@ public class BalanceDetails {
   public var apartmentName: String?
   public var balance: String?
   public var balanceAmount: Double?
+  /// Apartment currency code from the API, or the currency of `country`
+  /// when the API sent no code.
   public var currency: String?
+  /// Country of the property, as sent by the API (code or name).
+  public var country: String?
   public var lastRent: LastRent?
   public var advancePayments: [LastRent] = []
   public var payments: [Rent] = []
 
-  /// Numeric balance with its currency, falling back to the preformatted
-  /// `balance` string the backend also sends (e.g. "123.45 CAD").
+  /// The apartment balance (`balanceAmount`) in the apartment currency.
+  /// The preformatted `balance` string is deliberately not used: it can
+  /// carry a stale, globally configured currency instead of the property's.
   public var formattedBalance: String? {
-    FinanceJSON.formattedAmount(balanceAmount, currency: currency) ?? balance
+    FinanceJSON.formattedAmount(balanceAmount, currency: currency, country: country)
   }
 
   // MARK: SwiftyJSON Initializers
@@ -108,30 +194,33 @@ public class BalanceDetails {
     apartmentName = json[SerializationKeys.apartmentName].string
     balance = json[SerializationKeys.balance].string
     balanceAmount = FinanceJSON.amount(json[SerializationKeys.balanceAmount])
-    currency = json[SerializationKeys.currency].string
+    country = json[SerializationKeys.country].string
+    let apiCurrency = json[SerializationKeys.currency].string
+    currency = FinanceJSON.resolvedCurrency(currency: apiCurrency, country: country)
+      ?? apiCurrency?.trimmingCharacters(in: .whitespacesAndNewlines)
+    if currency?.isEmpty == true {
+      currency = nil
+    }
 
     if json[SerializationKeys.lastRent].dictionary != nil {
       lastRent = LastRent(json: json[SerializationKeys.lastRent])
-      // lastRent carries no currency of its own; it is in the apartment currency.
-      if lastRent?.currency == nil {
-        lastRent?.currency = currency
-      }
     }
 
-    advancePayments = (json[SerializationKeys.advancePayments].array ?? []).map { item in
-      let advance = LastRent(json: item)
-      if advance.currency == nil {
-        advance.currency = currency
-      }
-      return advance
+    advancePayments = (json[SerializationKeys.advancePayments].array ?? []).map {
+      LastRent(json: $0)
     }
 
-    payments = (json[SerializationKeys.payments].array ?? []).map { item in
-      let payment = Rent(json: item)
-      if payment.currency == nil {
-        payment.currency = currency
-      }
-      return payment
+    payments = (json[SerializationKeys.payments].array ?? []).map {
+      Rent(json: $0)
+    }
+
+    // Balance, advance payments and payments are all in the one apartment
+    // currency. It replaces any per-item value, which may be missing, empty
+    // or a stale globally configured currency rather than the property's.
+    if let currency = currency {
+      lastRent?.currency = currency
+      advancePayments.forEach { $0.currency = currency }
+      payments.forEach { $0.currency = currency }
     }
   }
 
