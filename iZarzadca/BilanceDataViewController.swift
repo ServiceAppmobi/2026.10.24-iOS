@@ -33,7 +33,7 @@ class BilanceDataViewController: UIViewController {
     }
     
     func getRentInfo()  {
-        if let token = Helper.getToken(), let url = IZURL.getRentBalanceEndPoint {
+        if let token = Helper.getToken(), let url = IZURL.getFinancesEndPoint {
             
             LoadingView.cover()
             
@@ -110,7 +110,7 @@ class BilanceDataViewController: UIViewController {
     }
 
     private func render() {
-        let balance = details?.balance ?? "—"
+        let balance = details?.formattedBalance ?? "—"
         let hero = DKGradientView(cornerRadius: 24)
         let caption = UILabel()
         caption.attributedText = NSAttributedString(
@@ -118,6 +118,10 @@ class BilanceDataViewController: UIViewController {
             attributes: [.kern: 1.4, .font: DK.font(11, .bold), .foregroundColor: UIColor.white.withAlphaComponent(0.8)]
         )
         var heroViews: [UIView] = [caption, DK.label(balance, size: 34, weight: .bold, color: .white, lines: 1)]
+        if let apartmentName = details?.apartmentName, !apartmentName.isEmpty {
+            heroViews.append(DK.label(apartmentName, size: 13, weight: .bold,
+                                      color: UIColor.white.withAlphaComponent(0.8), lines: 1))
+        }
         if balance.hasPrefix("-") {
             let badge = DKBadge(DK.tr("Niedopłata", "Amount due"), color: DK.red, background: .white)
             heroViews.append(DK.hstack([badge, DK.spacer()]))
@@ -144,18 +148,44 @@ class BilanceDataViewController: UIViewController {
             box.layer.cornerRadius = 16
             return box
         }
+        let advances = details?.advancePayments ?? []
+        // The card header/tiles keep showing the last advance pay; without a
+        // lastRent summary they fall back to the latest advance payment.
         let lastRent = details?.lastRent
-        let advance = DKCard([
+            ?? advances.max { ($0.paymentDate ?? .distantPast) < ($1.paymentDate ?? .distantPast) }
+        var advanceViews: [UIView] = [
             DK.hstack([
                 DK.label(DK.tr("Ostatnie naliczenie", "Last advance pay"), size: 15, weight: .bold),
                 DK.spacer(),
-                DK.label(lastRent?.amount ?? "—", size: 17, weight: .bold, color: DK.blue, lines: 1)
+                DK.label(lastRent?.formattedAmount ?? "—", size: 17, weight: .bold, color: DK.blue, lines: 1)
             ]),
             DK.hstack([
                 tile(NSLocalizedString("Wystawiona", comment: ""), date(lastRent?.createDate)),
                 tile(NSLocalizedString("Termin płatności", comment: ""), date(lastRent?.paymentDate))
             ], spacing: 8, alignment: .fill, distribution: .fillEqually)
-        ], spacing: 12)
+        ]
+        // Every advance payment as a row in the same card, in the row styling
+        // the Payments tab already uses: payment date, issued/status detail,
+        // amount with currency on the right.
+        for advancePayment in advances {
+            var labels: [UIView] = [DK.label(date(advancePayment.paymentDate), size: 13, weight: .bold, lines: 1)]
+            let detail = [
+                advancePayment.createDate.map {
+                    "\(NSLocalizedString("Wystawiona", comment: "")): \(date($0))"
+                },
+                advancePayment.status
+            ].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+            if !detail.isEmpty {
+                labels.append(DK.label(detail, size: 12, color: DK.muted, lines: 2))
+            }
+            let amountLabel = DK.label(advancePayment.formattedAmount ?? "—", size: 13, weight: .bold,
+                                       color: DK.blue, lines: 1, alignment: .right)
+            amountLabel.setContentHuggingPriority(.required, for: .horizontal)
+            amountLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+            advanceViews.append(DK.separator())
+            advanceViews.append(DK.hstack([DK.vstack(labels, spacing: 1), amountLabel], spacing: 12))
+        }
+        let advance = DKCard(advanceViews, spacing: 12)
 
         designContent.set([hero, advance])
     }

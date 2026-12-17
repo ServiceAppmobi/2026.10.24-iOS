@@ -68,14 +68,14 @@ class PaymentDataViewController: UIViewController {
         header.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
         var rows: [UIView] = [header]
         for rent in rents {
-            let created = rent.createDate.map { Helper.dateFormat(Constants.DefaultDateTimeFormat).string(from: $0) } ?? "—"
-            let detail = [rent.name, rent.paymentType, rent.local].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+            let created = rent.createDate.map { Helper.dateFormat(Constants.ShordDateFormat).string(from: $0) } ?? "—"
+            let detail = [rent.payerName ?? rent.name, rent.paymentType, rent.local].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
             let amount = rent.amount ?? 0
             var labels: [UIView] = [DK.label(created, size: 13, weight: .bold, lines: 1)]
             if !detail.isEmpty {
                 labels.append(DK.label(detail, size: 12, color: DK.muted, lines: 2))
             }
-            let amountLabel = DK.label(String(format: "%.2f", amount), size: 13, weight: .bold, color: amount >= 0 ? DK.green : DK.ink, lines: 1, alignment: .right)
+            let amountLabel = DK.label(rent.formattedAmount ?? String(format: "%.2f", amount), size: 13, weight: .bold, color: amount >= 0 ? DK.green : DK.ink, lines: 1, alignment: .right)
             amountLabel.setContentHuggingPriority(.required, for: .horizontal)
             amountLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
             rows.append(DK.separator())
@@ -89,7 +89,7 @@ class PaymentDataViewController: UIViewController {
     }
 
     func loadData() {
-        guard let token = Helper.getToken(), let url = IZURL.getRentsEndPoint else { return }
+        guard let token = Helper.getToken(), let url = IZURL.getFinancesEndPoint else { return }
 
         LoadingView.cover()
 
@@ -110,13 +110,15 @@ class PaymentDataViewController: UIViewController {
 
                 switch httpCode {
                 case .ok:
-                    if let data = response.result.value, let items = JSON(data).array {
-                        self.rents.removeAll()
+                    if let data = response.result.value {
+                        // GetFinances wraps the list in `payments`; a bare
+                        // top-level array (old GetPaidRents shape) still parses.
+                        let payments = JSON(data).array?.map { Rent(json: $0) }
+                            ?? BalanceDetails(object: data).payments
+                        self.rents = payments
                         var dataEntries: [BarChartDataEntry] = []
-                        for (idx, bmJson) in items.enumerated() {
-                            let bm = Rent(json: bmJson)
-                            self.rents.append(bm)
-                            let dataEntry = BarChartDataEntry(x: Double(idx), y: Double(bm.amount ?? 0))
+                        for (idx, bm) in payments.enumerated() {
+                            let dataEntry = BarChartDataEntry(x: Double(idx), y: bm.amount ?? 0)
                             dataEntries.append(dataEntry)
                         }
                         let chartDS = BarChartDataSet(entries: dataEntries, label: ServiceAppI18n.tr("amount_label"))

@@ -69,8 +69,7 @@ struct IZURL {
         static let getFailureReportsEndPoint = Foundation.URL(string: baseWebServiceUrl + "/api/Community/GetFailureReports")
         static let checkIfCommunityMemberEndPoint = Foundation.URL(string: baseWebServiceUrl + "/api/Community/checkIfCommunityMember")
     
-        static let getRentBalanceEndPoint = Foundation.URL(string: baseWebServiceUrl + "/api/Finance/GetRentBalance")
-        static let getRentsEndPoint = Foundation.URL(string: baseWebServiceUrl + "/api/Finance/GetPaidRents")
+        static let getFinancesEndPoint = Foundation.URL(string: baseWebServiceUrl + "/api/Finance/GetFinances")
     
         static let getFailureSubjects = Foundation.URL(string: baseWebServiceUrl + "/api/Dictionaries/GetFailureSubjects")
         static let newFailureReport = Foundation.URL(string: baseWebServiceUrl + "/api/Community/RegisterFailureReport")
