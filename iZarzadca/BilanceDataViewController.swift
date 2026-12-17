@@ -19,6 +19,13 @@ class BilanceDataViewController: UIViewController {
     @IBOutlet weak var PaymentDateLabel: UILabel!
     private let designContent = DKContentView()
     private var details: BalanceDetails?
+    // Finances chart state, mirroring the Meters chart (period / mode /
+    // selected bar). The Meters chart itself is private to
+    // MetersViewController, so this reuses its shared DK components and
+    // styling rather than a shared chart component.
+    private var chartPeriod = 6
+    private var chartShowsPayments = false
+    private var selectedChartBar: Int?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -204,6 +211,186 @@ class BilanceDataViewController: UIViewController {
         }
         let advance = DKCard(advanceViews, spacing: 12)
 
-        designContent.set([hero, advance])
+        // Balance tile first, then the chart, then the advance list —
+        // both existing cards keep their design and content unchanged.
+        designContent.set([hero, chartCard(), advance])
+    }
+
+    /// Monthly bar chart in the Meters chart's style: 3/6/12 mo. period
+    /// pills, an Advance/Payments toggle (the Meters Usage/Cost toggle),
+    /// tappable bars, and a detail box with the tapped month and amount.
+    /// Amounts are summed per calendar month from the GetFinances
+    /// `advancePayments` / `payments` already loaded for this screen and
+    /// shown in the apartment currency.
+    private func chartCard() -> UIView {
+        let advanceEntries: [(date: Date, amount: Double)] = (details?.advancePayments ?? []).compactMap { advancePayment in
+            // Same primary date the advance list rows show.
+            guard let date = advancePayment.paymentDate ?? advancePayment.dueDate ?? advancePayment.createDate,
+                  let amount = advancePayment.amount else { return nil }
+            return (date: date, amount: amount)
+        }
+        let paymentEntries: [(date: Date, amount: Double)] = (details?.payments ?? []).compactMap { payment in
+            guard let date = payment.createDate, let amount = payment.amount else { return nil }
+            return (date: date, amount: amount)
+        }
+
+        // The window ends at the latest month present in either series
+        // (so older data still charts), or the current month before the
+        // payload loads / when there is no dated data yet.
+        let calendar = Calendar.current
+        let anchor = (advanceEntries + paymentEntries).map { $0.date }.max() ?? Date()
+        let anchorMonth = calendar.date(from: calendar.dateComponents([.year, .month], from: anchor)) ?? anchor
+        let months: [Date] = (0..<chartPeriod).reversed().map { offset in
+            calendar.date(byAdding: .month, value: -offset, to: anchorMonth) ?? anchorMonth
+        }
+        func monthlyTotals(_ entries: [(date: Date, amount: Double)]) -> [Double] {
+            months.map { month in
+                entries
+                    .filter { calendar.isDate($0.date, equalTo: month, toGranularity: .month) }
+                    .reduce(0) { $0 + $1.amount }
+            }
+        }
+        let advanceTotals = monthlyTotals(advanceEntries)
+        let paymentTotals = monthlyTotals(paymentEntries)
+        let values = chartShowsPayments ? paymentTotals : advanceTotals
+        let otherValues = chartShowsPayments ? advanceTotals : paymentTotals
+        let maxValue = values.map { abs($0) }.max() ?? 0
+
+        // Same short month names as the Meters chart.
+        let monthNames = DK.isPolish
+            ? ["Sty", "Lut", "Mar", "Kwi", "Maj", "Cze", "Lip", "Sie", "Wrz", "Paź", "Lis", "Gru"]
+            : ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+        func monthLabel(_ month: Date) -> String {
+            let index = calendar.component(.month, from: month) - 1
+            return monthNames.indices.contains(index) ? monthNames[index] : ""
+        }
+        func monthYearLabel(_ month: Date) -> String {
+            "\(monthLabel(month)) \(calendar.component(.year, from: month))"
+        }
+        func formatted(_ amount: Double) -> String {
+            FinanceJSON.formattedAmount(amount, currency: details?.currency, country: details?.country) ?? "—"
+        }
+        func wholeAmount(_ amount: Double) -> String {
+            let formatter = NumberFormatter()
+            formatter.numberStyle = .decimal
+            formatter.locale = Locale.current
+            formatter.minimumFractionDigits = 0
+            formatter.maximumFractionDigits = 0
+            return formatter.string(from: NSNumber(value: amount)) ?? String(Int(amount.rounded()))
+        }
+        let advanceTitle = DK.tr("Zaliczki", "Advance")
+        let paymentsTitle = DK.tr("Płatności", "Payments")
+
+        let periods = DKPillTabs(titles: [3, 6, 12].map { "\($0) \(DK.tr("mies.", "mo."))" },
+                                 selectedIndex: [3, 6, 12].firstIndex(of: chartPeriod) ?? 1)
+        periods.onChange = { [weak self] index in
+            self?.chartPeriod = [3, 6, 12][index]
+            self?.selectedChartBar = nil
+            self?.render()
+        }
+        let mode = DKPillTabs(titles: [advanceTitle, paymentsTitle],
+                              selectedIndex: chartShowsPayments ? 1 : 0)
+        mode.onChange = { [weak self] index in
+            self?.chartShowsPayments = (index == 1)
+            self?.render()
+        }
+
+        var badgeText = chartShowsPayments ? paymentsTitle : advanceTitle
+        if let currency = details?.currency, !currency.isEmpty {
+            badgeText = currency
+        }
+        var views: [UIView] = [
+            DK.hstack([DK.label(DK.tr("Wykres finansów", "Finances chart"), size: 16, weight: .bold), DK.spacer(),
+                       DKBadge(badgeText, color: DK.blue, background: DK.blueSoft)]),
+            periods, mode
+        ]
+
+        if details != nil && advanceEntries.isEmpty && paymentEntries.isEmpty {
+            views.append(DKEmptyState(
+                symbol: "chart.bar",
+                title: DK.tr("Brak danych finansowych", "No finance data")))
+            return DKCard(views, spacing: 12)
+        }
+
+        let bars = DK.hstack([], spacing: chartPeriod == 12 ? 3 : 8, alignment: .bottom, distribution: .fillEqually)
+        bars.translatesAutoresizingMaskIntoConstraints = false
+        bars.heightAnchor.constraint(equalToConstant: 150).isActive = true
+        for (index, value) in values.enumerated() {
+            let isSelected = (selectedChartBar == index)
+            let valueLabel = DK.label(chartPeriod == 12 ? "" : wholeAmount(value), size: 10, weight: .bold,
+                                      color: isSelected ? DK.blue : DK.faint, lines: 1, alignment: .center)
+            let bar: UIView = isSelected ? DKGradientView(cornerRadius: 6) : UIView()
+            if !isSelected {
+                bar.backgroundColor = DK.blue.withAlphaComponent(0.8)
+                bar.layer.cornerRadius = 6
+            }
+            bar.translatesAutoresizingMaskIntoConstraints = false
+            bar.heightAnchor.constraint(
+                equalToConstant: max(8, CGFloat(maxValue > 0 ? abs(value) / maxValue : 0) * 104)).isActive = true
+            let month = DK.label(monthLabel(months[index]), size: chartPeriod == 12 ? 8 : 10, weight: .bold,
+                                 color: isSelected ? DK.blue : DK.muted, lines: 1, alignment: .center)
+            let column = FinancesBarControl(views: [valueLabel, bar, month])
+            column.accessibilityLabel = "\(monthYearLabel(months[index])): \(formatted(value))"
+            column.onTap = { [weak self] in
+                self?.selectedChartBar = isSelected ? nil : index
+                self?.render()
+            }
+            bars.addArrangedSubview(column)
+        }
+        views.append(bars)
+
+        if let index = selectedChartBar, values.indices.contains(index) {
+            // Tapped month + amount in the apartment currency, with the
+            // other series for the same month below (as Meters shows the
+            // other of usage/cost).
+            let detail = DK.padded(DK.vstack([
+                DK.label("\(monthYearLabel(months[index])) · \(formatted(values[index]))",
+                         size: 13, weight: .bold, color: DK.blue),
+                DK.label("\(chartShowsPayments ? advanceTitle : paymentsTitle): \(formatted(otherValues[index]))",
+                         size: 12, color: DK.text),
+                DK.label(DK.tr("Kliknij słupek ponownie, aby ukryć.", "Tap the bar again to hide."),
+                         size: 11, color: DK.faint)
+            ], spacing: 2), UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12))
+            detail.backgroundColor = DK.blueSoft
+            detail.layer.cornerRadius = 16
+            views.append(detail)
+        } else {
+            views.append(DK.label(DK.tr("Kliknij słupek, aby zobaczyć miesiąc i kwotę.",
+                                        "Tap a bar to see the month and amount."),
+                                  size: 11, color: DK.faint, alignment: .center))
+        }
+        return DKCard(views, spacing: 12)
+    }
+}
+
+/// One tappable chart column (value, bar, month), as in the Meters chart —
+/// that control is private to MetersViewController, so it is mirrored here.
+private final class FinancesBarControl: UIControl {
+
+    var onTap: (() -> Void)?
+
+    init(views: [UIView]) {
+        super.init(frame: .zero)
+        let stack = DK.vstack(views, spacing: 4)
+        stack.isUserInteractionEnabled = false
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(greaterThanOrEqualTo: topAnchor),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor)
+        ])
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+        addTarget(self, action: #selector(tapped), for: .touchUpInside)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    @objc private func tapped() {
+        onTap?()
     }
 }
