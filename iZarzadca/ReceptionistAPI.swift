@@ -257,12 +257,114 @@ final class ReceptionistAPI {
     /// 161 rejects provision/tenant calls without this header (401), which
     /// the UI used to misreport as "No connection".
     private func addLoginAuthorization(to req: inout URLRequest) {
-        guard let stored = Helper.getToken()?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !stored.isEmpty else { return }
-        let value = stored.lowercased().hasPrefix("bearer ")
-            ? stored
-            : "\(Constants.TokenPrefix) \(stored)"
-        req.setValue(value, forHTTPHeaderField: "Authorization")
+        guard let stored = Helper.getToken() else { return }
+        // An expired JWT must not ride along: tenant routes also accept
+        // the per-tenant x-api-key, and a backend that validates a
+        // present-but-expired Bearer would 401 a call the api key alone
+        // would have passed. Provisioning checks the session separately
+        // and asks for a fresh login.
+        if let exp = Self.jwtClaims(Helper.rawToken(stored))?["exp"] as? NSNumber,
+           exp.doubleValue <= Date().timeIntervalSince1970 {
+            return
+        }
+        // Helper.getToken() already collapses repeated/missing prefixes.
+        req.setValue(stored, forHTTPHeaderField: "Authorization")
+    }
+
+    /// True when a usable login session exists. A missing token, or a JWT
+    /// whose `exp` has passed, can never prove tenant ownership, so
+    /// provisioning must stop with a friendly re-login message instead of
+    /// unlinking the tenant and looping on HTTP 401. Non-JWT (opaque)
+    /// tokens have no readable expiry and are left to the backend.
+    static var hasUsableLoginSession: Bool {
+        guard let stored = Helper.getToken() else { return false }
+        let raw = Helper.rawToken(stored)
+        guard !raw.isEmpty else { return false }
+        if let exp = jwtClaims(raw)?["exp"] as? NSNumber {
+            return exp.doubleValue > Date().timeIntervalSince1970
+        }
+        return true
+    }
+
+    /// Decoded JWT payload (identity/expiry hints only — never trusted for
+    /// authorisation; the backend verifies the signature), or nil for an
+    /// opaque token.
+    private static func jwtClaims(_ raw: String) -> [String: Any]? {
+        let parts = raw.split(separator: ".")
+        guard parts.count == 3 else { return nil }
+        var base64 = String(parts[1])
+            .replacingOccurrences(of: "-", with: "+")
+            .replacingOccurrences(of: "_", with: "/")
+        while base64.count % 4 != 0 { base64 += "=" }
+        guard let data = Data(base64Encoded: base64),
+              let object = try? JSONSerialization.jsonObject(with: data),
+              let claims = object as? [String: Any] else { return nil }
+        return claims
+    }
+
+    /// The signed-in account's identity for `user_id` — NEVER the device id.
+    ///
+    /// Root cause of the build-187 "HTTP 401:
+    /// tenant_recovery_requires_login": the screens read UserDefaults keys
+    /// "login"/"userEmail" that nothing in the app ever writes, so
+    /// `user_id` always fell back to `identifierForVendor`. Tenants were
+    /// therefore created owned by a device UUID, while the login Bearer
+    /// proves the account identity — the two can never match, so backend
+    /// 164 rightly refused to hand the tenant (and its api key) back.
+    ///
+    /// Prefer the archived profile's userId, then its e-mail, then the
+    /// usual JWT identity claims. The backend remains the authority: it
+    /// derives ownership from the verified Bearer, this value is only the
+    /// lookup hint that must agree with it.
+    static func loginIdentity() -> String? {
+        if let data = Helper.getUserData(),
+           let user = (try? NSKeyedUnarchiver.unarchiveTopLevelObjectWithData(data)) as? User {
+            if !user.userId.trimmingCharacters(in: .whitespaces).isEmpty { return user.userId }
+            if !user.email.trimmingCharacters(in: .whitespaces).isEmpty { return user.email }
+        }
+        if let stored = Helper.getToken(),
+           let claims = jwtClaims(Helper.rawToken(stored)) {
+            for key in ["sub", "nameid",
+                        "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier",
+                        "unique_name", "upn", "email", "login", "username"] {
+                if let value = claims[key] as? String,
+                   !value.trimmingCharacters(in: .whitespaces).isEmpty {
+                    return value
+                }
+            }
+            if let value = claims["sub"] as? NSNumber { return value.stringValue }
+        }
+        return nil
+    }
+
+    /// Friendly, localised text for auth/tenant failures. Raw backend
+    /// codes (e.g. `tenant_recovery_requires_login`) are for logs, never
+    /// for the screen.
+    static func friendlyAuthMessage(sessionExpired: Bool = false) -> String {
+        switch ServiceAppI18n.currentLanguageCode {
+        case "pl":
+            return sessionExpired
+                ? "Sesja wygasła. Zaloguj się ponownie, aby otworzyć Recepcjonistkę."
+                : "Nie udało się połączyć konta z Recepcjonistką. Zaloguj się ponownie i spróbuj jeszcze raz."
+        case "pt":
+            return sessionExpired
+                ? "A sessão expirou. Faça login novamente para abrir a Recepcionista."
+                : "Não foi possível vincular a conta à Recepcionista. Faça login novamente e tente outra vez."
+        case "es":
+            return sessionExpired
+                ? "La sesión ha caducado. Inicia sesión de nuevo para abrir la Recepcionista."
+                : "No se pudo vincular la cuenta con la Recepcionista. Inicia sesión de nuevo e inténtalo otra vez."
+        default:
+            return sessionExpired
+                ? "Your session has expired. Log in again to open your Receptionist."
+                : "We could not link your account to your Receptionist. Log in again and try once more."
+        }
+    }
+
+    static func sessionExpiredError() -> NSError {
+        NSError(domain: "ReceptionistAPI", code: 401,
+                userInfo: [NSLocalizedDescriptionKey: friendlyAuthMessage(sessionExpired: true),
+                           "ReceptionistErrorCode": "session_expired"])
     }
 
     /// Real HTTP error (status + backend message) instead of a generic
@@ -283,10 +385,26 @@ final class ReceptionistAPI {
            !text.isEmpty, !text.hasPrefix("<") {
             msg = String(text.prefix(200))
         }
-        let description = msg.map { "HTTP \(http.statusCode): \($0)" }
-            ?? "HTTP \(http.statusCode)"
+        // Machine-readable backend code stays in userInfo for the
+        // self-heal logic; the user only ever sees friendly text.
+        let machineCode = (msg ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let knownAuthCodes = ["tenant_recovery_requires_login",
+                              "tenant_ownership_required",
+                              "unauthorized", "invalid_token", "token_expired"]
+        let description: String
+        if http.statusCode == 401 || knownAuthCodes.contains(machineCode) {
+            description = friendlyAuthMessage(
+                sessionExpired: machineCode == "token_expired" || !hasUsableLoginSession)
+        } else if machineCode.contains("_") && !machineCode.contains(" ") {
+            // Unknown snake_case code: still never show it raw.
+            description = "HTTP \(http.statusCode)"
+        } else {
+            description = msg.map { "HTTP \(http.statusCode): \($0)" }
+                ?? "HTTP \(http.statusCode)"
+        }
         return NSError(domain: domain, code: http.statusCode,
-                       userInfo: [NSLocalizedDescriptionKey: description])
+                       userInfo: [NSLocalizedDescriptionKey: description,
+                                  "ReceptionistErrorCode": machineCode])
     }
 
     /// Message to show for a server (HTTP) failure, or nil for a genuine
@@ -295,6 +413,7 @@ final class ReceptionistAPI {
         let ns = error as NSError
         guard ["ReceptionistAPI", "ReceptionistBilling", "ReceptionistPIX"].contains(ns.domain),
               (400...599).contains(ns.code) else { return nil }
+        if ns.code == 401 { return friendlyAuthMessage(sessionExpired: !hasUsableLoginSession) }
         return String(ns.localizedDescription.prefix(200))
     }
 
@@ -308,27 +427,94 @@ final class ReceptionistAPI {
         }
     }
 
-    /// Automatically provisions or retrieves the Receptionist tenant for the signed-in user on Elastic Beanstalk.
+    /// Old tenant link captured before unlinking, offered to the backend
+    /// as ownership proof on the recovery retry so it can migrate the
+    /// existing subscription/settings instead of starting empty.
+    /// Transient only — never persisted beyond the stored config itself.
+    private var recoveryProof: Config?
+
+    /// Automatically provisions or retrieves the Receptionist tenant for
+    /// the signed-in account on Elastic Beanstalk.
+    ///
+    /// Self-heal for a stale/device-owned tenant (build 187 loop):
+    /// 1. `user_id` is the LOGIN identity (see `loginIdentity()`); a
+    ///    caller-supplied device UUID is ignored, never sent.
+    /// 2. If the backend still answers 401
+    ///    `tenant_recovery_requires_login` — an existing tenant is owned
+    ///    by something the Bearer cannot prove (the old device UUID) —
+    ///    retry once with NO `user_id`, so the backend creates/links the
+    ///    tenant for the verified Bearer identity, and include the old
+    ///    tenant id + api key as `recovery_tenant_id` /
+    ///    `recovery_api_key` ownership proof.
+    /// 3. If that retry is rejected as a bad request (backend build that
+    ///    does not know the recovery fields), retry plain, no user_id.
+    ///
+    /// Backend contract assumed (164): ownership is derived from the
+    /// verified Bearer; provision with no `user_id` is idempotent per
+    /// account and returns that account's tenant; the recovery fields,
+    /// when honoured, let it carry the old tenant's subscription over.
+    /// Without backend support for the recovery fields the new tenant
+    /// starts on the free plan — the app cannot prove or move a paid
+    /// subscription on its own, and must not pretend otherwise.
     @discardableResult
     func provisionTenantIfNeeded(userId: String?, businessName: String? = nil, ownerName: String? = nil, phone: String? = nil, language: String? = nil) async throws -> TenantInfo {
+        guard Self.hasUsableLoginSession else {
+            // No/expired session: keep any existing tenant link intact
+            // and ask for a fresh login instead of provisioning a
+            // device-owned tenant nobody can recover later.
+            throw Self.sessionExpiredError()
+        }
         if isLinked {
             do { return try await getTenantInfo() }
             catch let error as NSError where error.code == 401 {
-                // ONLY HTTP 401 (tenant gone server-side) may unlink and
-                // re-provision. Offline / timeout / 5xx must keep the
-                // existing tenant: deleting it would lose the paid
-                // subscription, calls and settings on a transient failure.
+                // ONLY HTTP 401 (tenant gone / not provably ours) may
+                // unlink and re-provision. Offline / timeout / 5xx must
+                // keep the existing tenant: deleting it would lose the
+                // paid subscription, calls and settings on a transient
+                // failure.
+                recoveryProof = cfg
                 unlink()
             }
             // Any other error propagates with the tenant link intact.
         }
+        // Ignore a device UUID passed by older call sites: identity is
+        // the account, not this handset.
+        let deviceId = UIDevice.current.identifierForVendor?.uuidString
+        let identity = (userId != nil && userId != deviceId) ? userId : Self.loginIdentity()
+        do {
+            return try await provision(userId: identity, businessName: businessName,
+                                       ownerName: ownerName, phone: phone,
+                                       language: language, includeRecoveryProof: false)
+        } catch let error as NSError
+            where error.code == 401
+                && (error.userInfo["ReceptionistErrorCode"] as? String) == "tenant_recovery_requires_login" {
+            // Stale tenant owned by the old device identity: link a
+            // tenant to the login identity instead of looping on 401.
+            do {
+                return try await provision(userId: nil, businessName: businessName,
+                                           ownerName: ownerName, phone: phone,
+                                           language: language, includeRecoveryProof: true)
+            } catch let retryError as NSError where retryError.code == 400 {
+                return try await provision(userId: nil, businessName: businessName,
+                                           ownerName: ownerName, phone: phone,
+                                           language: language, includeRecoveryProof: false)
+            }
+        }
+    }
+
+    private func provision(userId: String?, businessName: String?, ownerName: String?,
+                           phone: String?, language: String?,
+                           includeRecoveryProof: Bool) async throws -> TenantInfo {
         struct Body: Encodable {
             let user_id: String?
             let business_name: String?
             let owner_name: String?
             let phone: String?
             let language: String?
+            let recovery_tenant_id: String?
+            let recovery_api_key: String?
         }
+        let proof = includeRecoveryProof ? recoveryProof : nil
         let url = Self.productionBaseURL.appendingPathComponent("api/tenants/provision")
         var req = URLRequest(url: url)
         req.httpMethod = "POST"
@@ -341,7 +527,9 @@ final class ReceptionistAPI {
             business_name: businessName,
             owner_name: ownerName,
             phone: phone,
-            language: language ?? ServiceAppI18n.currentLanguageCode
+            language: language ?? ServiceAppI18n.currentLanguageCode,
+            recovery_tenant_id: proof?.tenantId,
+            recovery_api_key: proof?.apiKey
         ))
         let (data, resp) = try await dataRetryingTimeoutOnce(for: req)
         guard let http = resp as? HTTPURLResponse else { throw URLError(.badServerResponse) }
@@ -351,6 +539,7 @@ final class ReceptionistAPI {
         let info = try JSONDecoder().decode(TenantInfo.self, from: data)
         if let key = info.apiKey, !key.isEmpty {
             link(tenantId: info.id, apiKey: key, baseURL: Self.productionBaseURL)
+            recoveryProof = nil
         }
         if let activePhone = info.phones.first(where: { $0.status == "active" })?.phone_number {
             UserDefaults.standard.set(activePhone, forKey: "serviceapp_receptionist_forwarding_number")
@@ -764,6 +953,7 @@ final class ReceptionistAPI {
     /// never inherits the previous account's calls, billing or settings.
     func clearLocalDataForLogout() {
         cfg = nil
+        recoveryProof = nil
         let d = UserDefaults.standard
         for key in d.dictionaryRepresentation().keys
         where key.hasPrefix("serviceapp_receptionist_") {
@@ -796,13 +986,19 @@ final class ReceptionistAPI {
             // fresh api key is what fixes the 401, and requiring a changed
             // id used to fall through and surface the original 401 as
             // "No connection".
+            guard Self.hasUsableLoginSession else {
+                // Expired/missing login: keep the tenant link and ask
+                // for a fresh login; re-provisioning now could only
+                // create another unrecoverable device-owned tenant.
+                throw Self.sessionExpiredError()
+            }
             let oldCfg = cfg
+            recoveryProof = oldCfg
             unlink()
-            let uid = UserDefaults.standard.string(forKey: "login")
-                ?? UserDefaults.standard.string(forKey: "userEmail")
-                ?? UIDevice.current.identifierForVendor?.uuidString
             do {
-                _ = try await provisionTenantIfNeeded(userId: uid)
+                // Identity comes from the login (see loginIdentity());
+                // never the device UUID that caused the stale tenant.
+                _ = try await provisionTenantIfNeeded(userId: nil)
             } catch {
                 // Re-provisioning failed (e.g. its own HTTP error): restore
                 // the previous link so a paid tenant is not lost, and
