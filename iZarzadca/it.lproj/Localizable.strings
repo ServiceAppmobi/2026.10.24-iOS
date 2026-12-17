@@ -480,7 +480,6 @@
 "Mieszkanie" = "Appartamento";
 "Notatka" = "Nota";
 "Skanowanie dokumentu" = "Scansione del documento";
-"Podgląd demonstracyjny — aparat nie jest używany." = "Anteprima dimostrativa — la fotocamera non viene usata.";
 "Skan %1$@.pdf" = "Scansione %1$@.pdf";
 "Skaner" = "Scanner";
 "Skan zapisany" = "Scansione salvata";
@@ -663,6 +662,14 @@
 "Użyj odczytu" = "Usa questa lettura";
 "Skanuj ponownie" = "Scansiona di nuovo";
 "Skanuj" = "Scansiona";
+"Ustaw wyświetlacz licznika w ramce i przytrzymaj telefon nieruchomo." = "Allinea il display del contatore nella cornice e tieni fermo il telefono.";
+"Sprawdź odczyt — możesz go poprawić w następnym kroku." = "Controlla la lettura: puoi correggerla nel passaggio successivo.";
+"Brak dostępu do aparatu" = "Nessun accesso alla fotocamera";
+"Włącz aparat w Ustawieniach albo wpisz odczyt ręcznie." = "Attiva la fotocamera nelle Impostazioni oppure inserisci la lettura manualmente.";
+"Otwórz Ustawienia" = "Apri Impostazioni";
+"Aparat niedostępny" = "Fotocamera non disponibile";
+"Aparat jest niedostępny na tym urządzeniu. Wpisz odczyt ręcznie." = "La fotocamera non è disponibile su questo dispositivo. Inserisci la lettura manualmente.";
+"Włączanie aparatu…" = "Avvio della fotocamera…";
 "Nowy odczyt" = "Nuova lettura";
 "Edytuj odczyt" = "Modifica lettura";
 "Wyślij do zarządcy" = "Invia all'amministratore";

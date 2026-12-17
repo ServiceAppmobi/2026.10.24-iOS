@@ -480,7 +480,6 @@
 "Mieszkanie" = "Квартира";
 "Notatka" = "Примечание";
 "Skanowanie dokumentu" = "Сканирование документа";
-"Podgląd demonstracyjny — aparat nie jest używany." = "Демонстрационный просмотр — камера не используется.";
 "Skan %1$@.pdf" = "Скан %1$@.pdf";
 "Skaner" = "Сканер";
 "Skan zapisany" = "Скан сохранён";
@@ -663,6 +662,14 @@
 "Użyj odczytu" = "Использовать это показание";
 "Skanuj ponownie" = "Сканировать снова";
 "Skanuj" = "Сканировать";
+"Ustaw wyświetlacz licznika w ramce i przytrzymaj telefon nieruchomo." = "Совместите дисплей счётчика с рамкой и держите телефон неподвижно.";
+"Sprawdź odczyt — możesz go poprawić w następnym kroku." = "Проверьте показание — его можно исправить на следующем шаге.";
+"Brak dostępu do aparatu" = "Нет доступа к камере";
+"Włącz aparat w Ustawieniach albo wpisz odczyt ręcznie." = "Включите камеру в Настройках или введите показание вручную.";
+"Otwórz Ustawienia" = "Открыть Настройки";
+"Aparat niedostępny" = "Камера недоступна";
+"Aparat jest niedostępny na tym urządzeniu. Wpisz odczyt ręcznie." = "Камера недоступна на этом устройстве. Введите показание вручную.";
+"Włączanie aparatu…" = "Запуск камеры…";
 "Nowy odczyt" = "Новое показание";
 "Edytuj odczyt" = "Изменить показание";
 "Wyślij do zarządcy" = "Отправить управляющему";

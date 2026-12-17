@@ -480,7 +480,6 @@
 "Mieszkanie" = "住戸";
 "Notatka" = "メモ";
 "Skanowanie dokumentu" = "書類をスキャン中";
-"Podgląd demonstracyjny — aparat nie jest używany." = "デモ用プレビュー — カメラは使用されません。";
 "Skan %1$@.pdf" = "スキャン %1$@.pdf";
 "Skaner" = "スキャナー";
 "Skan zapisany" = "スキャンを保存しました";
@@ -663,6 +662,14 @@
 "Użyj odczytu" = "この検針値を使用";
 "Skanuj ponownie" = "もう一度スキャン";
 "Skanuj" = "スキャン";
+"Ustaw wyświetlacz licznika w ramce i przytrzymaj telefon nieruchomo." = "メーターの表示を枠に合わせ、電話を動かさずに保持してください。";
+"Sprawdź odczyt — możesz go poprawić w następnym kroku." = "読み取り値を確認してください。次のステップで修正できます。";
+"Brak dostępu do aparatu" = "カメラへのアクセスがありません";
+"Włącz aparat w Ustawieniach albo wpisz odczyt ręcznie." = "設定でカメラを有効にするか、読み取り値を手動で入力してください。";
+"Otwórz Ustawienia" = "設定を開く";
+"Aparat niedostępny" = "カメラを利用できません";
+"Aparat jest niedostępny na tym urządzeniu. Wpisz odczyt ręcznie." = "このデバイスではカメラを利用できません。読み取り値を手動で入力してください。";
+"Włączanie aparatu…" = "カメラを起動しています…";
 "Nowy odczyt" = "新しい検針値";
 "Edytuj odczyt" = "検針値を編集";
 "Wyślij do zarządcy" = "管理者に送信";

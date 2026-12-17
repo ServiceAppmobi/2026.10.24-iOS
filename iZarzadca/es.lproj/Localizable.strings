@@ -480,7 +480,6 @@
 "Mieszkanie" = "Apartamento";
 "Notatka" = "Nota";
 "Skanowanie dokumentu" = "Escaneando documento";
-"Podgląd demonstracyjny — aparat nie jest używany." = "Vista de demostración — no se usa la cámara.";
 "Skan %1$@.pdf" = "Escaneo %1$@.pdf";
 "Skaner" = "Escáner";
 "Skan zapisany" = "Escaneo guardado";
@@ -663,6 +662,14 @@
 "Użyj odczytu" = "Usar esta lectura";
 "Skanuj ponownie" = "Escanear de nuevo";
 "Skanuj" = "Escanear";
+"Ustaw wyświetlacz licznika w ramce i przytrzymaj telefon nieruchomo." = "Alinea la pantalla del medidor dentro del marco y mantén el teléfono quieto.";
+"Sprawdź odczyt — możesz go poprawić w następnym kroku." = "Comprueba la lectura: puedes corregirla en el siguiente paso.";
+"Brak dostępu do aparatu" = "Sin acceso a la cámara";
+"Włącz aparat w Ustawieniach albo wpisz odczyt ręcznie." = "Activa la cámara en Ajustes o introduce la lectura manualmente.";
+"Otwórz Ustawienia" = "Abrir Ajustes";
+"Aparat niedostępny" = "Cámara no disponible";
+"Aparat jest niedostępny na tym urządzeniu. Wpisz odczyt ręcznie." = "La cámara no está disponible en este dispositivo. Introduce la lectura manualmente.";
+"Włączanie aparatu…" = "Iniciando la cámara…";
 "Nowy odczyt" = "Nueva lectura";
 "Edytuj odczyt" = "Editar lectura";
 "Wyślij do zarządcy" = "Enviar al administrador";

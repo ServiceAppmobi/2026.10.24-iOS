@@ -480,7 +480,6 @@
 "Mieszkanie" = "Appartement";
 "Notatka" = "Notitie";
 "Skanowanie dokumentu" = "Document wordt gescand";
-"Podgląd demonstracyjny — aparat nie jest używany." = "Demovoorbeeld — de camera wordt niet gebruikt.";
 "Skan %1$@.pdf" = "Scan %1$@.pdf";
 "Skaner" = "Scanner";
 "Skan zapisany" = "Scan opgeslagen";
@@ -663,6 +662,14 @@
 "Użyj odczytu" = "Deze meterstand gebruiken";
 "Skanuj ponownie" = "Opnieuw scannen";
 "Skanuj" = "Scannen";
+"Ustaw wyświetlacz licznika w ramce i przytrzymaj telefon nieruchomo." = "Lijn het display van de meter uit in het kader en houd de telefoon stil.";
+"Sprawdź odczyt — możesz go poprawić w następnym kroku." = "Controleer de meterstand — je kunt deze in de volgende stap aanpassen.";
+"Brak dostępu do aparatu" = "Geen cameratoegang";
+"Włącz aparat w Ustawieniach albo wpisz odczyt ręcznie." = "Schakel de camera in via Instellingen of voer de meterstand handmatig in.";
+"Otwórz Ustawienia" = "Instellingen openen";
+"Aparat niedostępny" = "Camera niet beschikbaar";
+"Aparat jest niedostępny na tym urządzeniu. Wpisz odczyt ręcznie." = "De camera is niet beschikbaar op dit apparaat. Voer de meterstand handmatig in.";
+"Włączanie aparatu…" = "Camera starten…";
 "Nowy odczyt" = "Nieuwe meterstand";
 "Edytuj odczyt" = "Meterstand bewerken";
 "Wyślij do zarządcy" = "Naar de beheerder verzenden";
