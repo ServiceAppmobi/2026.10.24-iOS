@@ -2,15 +2,22 @@
 //  PresupuestoViewController.swift
 //  ServiceApp — "Presupuesto + Garantía + Manual de Uso" document wizard for service providers.
 //
-//  Four steps (data → package → simulated payment → send) on in-memory sample data.
+//  Four steps (data → package → Stripe payment → send). Step 1 starts from sample
+//  data; step 3 charges for real through Stripe PaymentSheet (card details are
+//  entered only in Stripe's sheet, never in this app) and the document is
+//  released only after the backend confirms the PaymentIntent as paid.
 //  Document wording stays Spanish (the documents target Latin America); UI chrome goes through DK.tr.
 //
 
 import UIKit
+import Alamofire
+import SwiftyJSON
+import StripePaymentSheet
 
 // MARK: - Sample data (from the design prototype)
 
 private struct PresupuestoCountry {
+    let code: String
     let name: String
     let law: String
     let desc: String
@@ -38,11 +45,9 @@ private struct PresupuestoForm {
     var paymentMethod = "Tarjeta"
 }
 
-private struct PresupuestoCardForm {
-    var number = ""
-    var expiry = ""
-    var cvc = ""
-    var name = ""
+/// E-mail addresses the paid document is generated for / sent to.
+/// Card details are never collected here — Stripe PaymentSheet handles them.
+private struct PresupuestoPaymentForm {
     var emailCompany = PresupuestoForm().emailCompany
     var emailClient = PresupuestoForm().emailClient
 }
@@ -51,6 +56,9 @@ private enum PresupuestoPackage {
     case inicio, completo
 
     var name: String { self == .inicio ? "INICIO" : "COMPLETO" }
+    /// Value sent to the backend; the backend prices the plan server-side.
+    var apiValue: String { self == .inicio ? "inicio" : "completo" }
+    var documentCount: Int { self == .inicio ? 1 : 3 }
     var price: Double { self == .inicio ? 2.99 : 9.99 }
     var listPrice: String { self == .inicio ? "2,99 USD" : "9,99 USD" }
     var chargePrice: String { String(format: "%.2f USD", price) }
@@ -75,19 +83,19 @@ private enum PresupuestoData {
     static let amberFill = DK.rgb(0xFBBF24)
 
     static let countries: [PresupuestoCountry] = [
-        PresupuestoCountry(name: "Argentina", law: "Ley N.º 24.240 — Defensa del Consumidor", desc: "El documento incluye garantía legal, derecho a reparación y plazos claros de reclamo para el consumidor."),
-        PresupuestoCountry(name: "Brasil", law: "Código de Defesa do Consumidor — Ley N.º 8.078/1990", desc: "El documento respeta la garantía legal, la información clara y el derecho a reparación o reembolso."),
-        PresupuestoCountry(name: "Bolivia", law: "Ley N.º 453 - Derechos de las Usuarias y los Usuarios y de las Consumidoras y los Consumidores", desc: "Este documento se emite conforme a la Ley N.º 453. El cliente tiene derecho a información clara, trato digno, garantía del servicio y reclamo ante la autoridad competente."),
-        PresupuestoCountry(name: "Chile", law: "Ley N.º 19.496 — Protección de los Derechos de los Consumidores", desc: "El documento garantiza información veraz, garantía del servicio y derecho a reclamar por defectos o incumplimientos."),
-        PresupuestoCountry(name: "Colombia", law: "Ley 1480 de 2011 — Estatuto del Consumidor", desc: "El documento incluye garantía legal, información clara sobre precio y alcance, y derecho a efectividad de la garantía."),
-        PresupuestoCountry(name: "Perú", law: "Código de Protección y Defensa del Consumidor — Ley N.º 29571", desc: "El documento asegura información veraz, garantía del servicio y mecanismos de reclamo para el consumidor."),
-        PresupuestoCountry(name: "Ecuador", law: "Ley Orgánica de Defensa del Consumidor", desc: "El documento garantiza información clara, garantía del servicio y derecho a reclamar ante la autoridad competente."),
-        PresupuestoCountry(name: "Paraguay", law: "Ley N.º 1334/98 — Defensa del Consumidor y del Usuario", desc: "El documento incluye garantía, información clara y derecho a reclamar por servicios defectuosos."),
-        PresupuestoCountry(name: "Uruguay", law: "Ley N.º 17.250 — Defensa del Consumidor", desc: "El documento respeta la garantía legal, la información veraz y el derecho a reclamar."),
-        PresupuestoCountry(name: "Venezuela", law: "Ley Orgánica de Precios Justos y Defensa al Consumidor", desc: "El documento incluye precio claro, garantía del servicio y derecho a reclamar."),
-        PresupuestoCountry(name: "Guyana", law: "Consumer Affairs Act — Guyana", desc: "El documento incluye información clara, garantía del servicio y derecho a reclamar."),
-        PresupuestoCountry(name: "Suriname", law: "Wet Consumentenbescherming — Suriname", desc: "El documento incluye información clara, garantía del servicio y derecho a reclamar."),
-        PresupuestoCountry(name: "Otro", law: "Normativa local de defensa del consumidor", desc: "El documento se adapta a la normativa local de defensa del consumidor vigente en tu país.")
+        PresupuestoCountry(code: "AR", name: "Argentina", law: "Ley N.º 24.240 — Defensa del Consumidor", desc: "El documento incluye garantía legal, derecho a reparación y plazos claros de reclamo para el consumidor."),
+        PresupuestoCountry(code: "BR", name: "Brasil", law: "Código de Defesa do Consumidor — Ley N.º 8.078/1990", desc: "El documento respeta la garantía legal, la información clara y el derecho a reparación o reembolso."),
+        PresupuestoCountry(code: "BO", name: "Bolivia", law: "Ley N.º 453 - Derechos de las Usuarias y los Usuarios y de las Consumidoras y los Consumidores", desc: "Este documento se emite conforme a la Ley N.º 453. El cliente tiene derecho a información clara, trato digno, garantía del servicio y reclamo ante la autoridad competente."),
+        PresupuestoCountry(code: "CL", name: "Chile", law: "Ley N.º 19.496 — Protección de los Derechos de los Consumidores", desc: "El documento garantiza información veraz, garantía del servicio y derecho a reclamar por defectos o incumplimientos."),
+        PresupuestoCountry(code: "CO", name: "Colombia", law: "Ley 1480 de 2011 — Estatuto del Consumidor", desc: "El documento incluye garantía legal, información clara sobre precio y alcance, y derecho a efectividad de la garantía."),
+        PresupuestoCountry(code: "PE", name: "Perú", law: "Código de Protección y Defensa del Consumidor — Ley N.º 29571", desc: "El documento asegura información veraz, garantía del servicio y mecanismos de reclamo para el consumidor."),
+        PresupuestoCountry(code: "EC", name: "Ecuador", law: "Ley Orgánica de Defensa del Consumidor", desc: "El documento garantiza información clara, garantía del servicio y derecho a reclamar ante la autoridad competente."),
+        PresupuestoCountry(code: "PY", name: "Paraguay", law: "Ley N.º 1334/98 — Defensa del Consumidor y del Usuario", desc: "El documento incluye garantía, información clara y derecho a reclamar por servicios defectuosos."),
+        PresupuestoCountry(code: "UY", name: "Uruguay", law: "Ley N.º 17.250 — Defensa del Consumidor", desc: "El documento respeta la garantía legal, la información veraz y el derecho a reclamar."),
+        PresupuestoCountry(code: "VE", name: "Venezuela", law: "Ley Orgánica de Precios Justos y Defensa al Consumidor", desc: "El documento incluye precio claro, garantía del servicio y derecho a reclamar."),
+        PresupuestoCountry(code: "GY", name: "Guyana", law: "Consumer Affairs Act — Guyana", desc: "El documento incluye información clara, garantía del servicio y derecho a reclamar."),
+        PresupuestoCountry(code: "SR", name: "Suriname", law: "Wet Consumentenbescherming — Suriname", desc: "El documento incluye información clara, garantía del servicio y derecho a reclamar."),
+        PresupuestoCountry(code: "", name: "Otro", law: "Normativa local de defensa del consumidor", desc: "El documento se adapta a la normativa local de defensa del consumidor vigente en tu país.")
     ]
 
     static let trades = [
@@ -314,8 +322,12 @@ final class PresupuestoViewController: DKScreenViewController {
     private var form = PresupuestoForm()
     private var selected: [PresupuestoService] = []
     private var package: PresupuestoPackage?
-    private var card = PresupuestoCardForm()
+    private var payment = PresupuestoPaymentForm()
     private var isPaying = false
+    private var activePaymentSheet: PaymentSheet?
+    /// Set once Stripe completes but backend confirmation has not succeeded yet,
+    /// so a retry re-confirms instead of charging the card a second time.
+    private var pendingPaymentIntentId = ""
     private var transaction = ""
     private var sentChannels: [PresupuestoChannel] = []
 
@@ -602,8 +614,8 @@ final class PresupuestoViewController: DKScreenViewController {
         next.isEnabled = (package != nil)
         next.onTap = { [weak self] in
             guard let self = self else { return }
-            self.card.emailCompany = self.form.emailCompany
-            self.card.emailClient = self.form.emailClient
+            self.payment.emailCompany = self.form.emailCompany
+            self.payment.emailClient = self.form.emailClient
             self.go(to: 3)
         }
         return [
@@ -616,56 +628,48 @@ final class PresupuestoViewController: DKScreenViewController {
         ]
     }
 
-    // MARK: Step 3 — payment (simulated, no charge is made)
+    // MARK: Step 3 — payment (real charge via Stripe PaymentSheet)
+    //
+    // Backend contract (no Presupuesto endpoint existed before this change):
+    //   POST /api/Presupuesto/CreatePaymentIntent
+    //     { plan, documentCount, companyEmail, clientEmail, company, client,
+    //       country, trade, docNumber, address, date, installDate, taxId,
+    //       whatsapp, paymentMethod, labor, materials, discount, total,
+    //       services: [{ name, price }] }
+    //     -> { paymentIntentId, clientSecret, customerId, ephemeralKeySecret,
+    //          publishableKey, amountMinor, currency, productId, priceId }
+    // The backend resolves amount/currency from the existing Stripe
+    // product/price already used by docs.serviceapp.mobi for plan+countryCode
+    // (e.g. INICIO/START 1 documento, COMPLETO 3 documentos); the app never
+    // sends or invents an amount, and PaymentSheet shows the backend amount.
+    //   POST /api/Presupuesto/ConfirmPayment
+    //     { paymentIntentId, plan, documentCount, companyEmail, clientEmail, ...document fields as above }
+    //     -> { paid, status, paymentIntentId, transactionId, emailSent }
+    // The backend must price `plan`+`countryCode` server-side from that
+    // existing Stripe price, verify the PaymentIntent with Stripe in ConfirmPayment,
+    // and only then generate + e-mail the document. Auth matches the existing
+    // Provider acceptance flow: Authorization token from Helper.getToken().
 
     private func paymentStep() -> [UIView] {
         let chosen = package ?? .inicio
-        let numberField = DKTextField(placeholder: "4242 4242 4242 4242", text: card.number, keyboard: .numberPad)
-        numberField.onChange = { [weak self, weak numberField] value in
-            let digits = String(value.filter { $0.isNumber }.prefix(16))
-            var grouped = ""
-            for (index, digit) in digits.enumerated() {
-                if index > 0 && index % 4 == 0 { grouped.append(" ") }
-                grouped.append(digit)
-            }
-            numberField?.text = grouped
-            self?.card.number = grouped
-        }
-        let expiryField = DKTextField(placeholder: "MM/AA", text: card.expiry, keyboard: .numberPad)
-        expiryField.onChange = { [weak self, weak expiryField] value in
-            let digits = String(value.filter { $0.isNumber }.prefix(4))
-            let formatted = digits.count > 2 ? "\(digits.prefix(2))/\(digits.dropFirst(2))" : digits
-            expiryField?.text = formatted
-            self?.card.expiry = formatted
-        }
-        let cvcField = DKTextField(placeholder: "123", text: card.cvc, keyboard: .numberPad)
-        cvcField.isSecureTextEntry = true
-        cvcField.onChange = { [weak self, weak cvcField] value in
-            let digits = String(value.filter { $0.isNumber }.prefix(4))
-            cvcField?.text = digits
-            self?.card.cvc = digits
-        }
-        let nameField = DKTextField(placeholder: "Como figura en la tarjeta", text: card.name)
-        nameField.onChange = { [weak self] in self?.card.name = $0 }
-        let companyMail = DKTextField(placeholder: "E-mail", text: card.emailCompany, keyboard: .emailAddress)
+        let companyMail = DKTextField(placeholder: "E-mail", text: payment.emailCompany, keyboard: .emailAddress)
         companyMail.autocapitalizationType = .none
-        companyMail.onChange = { [weak self] in self?.card.emailCompany = $0 }
-        let clientMail = DKTextField(placeholder: "E-mail", text: card.emailClient, keyboard: .emailAddress)
+        companyMail.onChange = { [weak self] in self?.payment.emailCompany = $0 }
+        let clientMail = DKTextField(placeholder: "E-mail", text: payment.emailClient, keyboard: .emailAddress)
         clientMail.autocapitalizationType = .none
-        clientMail.onChange = { [weak self] in self?.card.emailClient = $0 }
+        clientMail.onChange = { [weak self] in self?.payment.emailClient = $0 }
 
         let summary = "Resumen: \(chosen == .completo ? "COMPLETO — 3 documentos" : "INICIO — 1 documento") · \(chosen.chargePrice)"
         let paymentCard = DKCard([
             DK.label("4 - Pagar para generar y enviar por e-mail", size: 16, weight: .bold),
             DK.label("Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente.", size: 12, color: DK.muted),
             box([DK.hstack([DK.icon("creditcard", size: 14, color: DK.blue), DK.label(summary, size: 12, weight: .bold, color: DK.text)])], background: DK.blueSoft),
-            DK.field("Número de tarjeta", numberField),
-            DK.hstack([DK.field("MM/AA", expiryField), DK.field("CVC", cvcField)], spacing: 8, alignment: .top, distribution: .fillEqually),
-            DK.field("Nombre en la tarjeta", nameField),
             DK.field("E-mail empresa", companyMail),
             DK.field("E-mail cliente", clientMail),
             DK.hstack([DK.icon("lock", size: 11, color: DK.faint),
-                       DK.label(DK.tr("Symulacja płatności — karta nie zostanie obciążona.", "Payment simulation — no real charge is made."), size: 11, color: DK.faint)])
+                       DK.label(DK.tr("Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe.",
+                                      "Secure payment by Stripe — card details are entered only in Stripe's payment window."),
+                                size: 11, color: DK.faint)])
         ], spacing: 10)
 
         let back = DKButton(title: DK.tr("Wstecz", "Back"), style: .outline)
@@ -677,26 +681,197 @@ final class PresupuestoViewController: DKScreenViewController {
         return [paymentCard, DK.hstack([back, pay], spacing: 8, distribution: .fillEqually)]
     }
 
+    private func documentParams(chosen: PresupuestoPackage) -> [String: Any] {
+        [
+            "plan": chosen.apiValue,
+            "documentCount": chosen.documentCount,
+            "companyEmail": payment.emailCompany.trimmingCharacters(in: .whitespacesAndNewlines),
+            "clientEmail": payment.emailClient.trimmingCharacters(in: .whitespacesAndNewlines),
+            "company": form.company,
+            "client": form.client,
+            "country": country.name,
+            "countryCode": country.code,
+            "trade": trade,
+            "docNumber": form.docNumber,
+            "address": form.address,
+            "date": form.date,
+            "installDate": form.installDate,
+            "taxId": form.taxId,
+            "whatsapp": form.whatsapp,
+            "paymentMethod": form.paymentMethod,
+            "labor": Self.number(form.labor),
+            "materials": Self.number(form.materials),
+            "discount": Self.number(form.discount),
+            "total": total,
+            "services": selected.map { ["name": $0.name, "price": $0.price] }
+        ]
+    }
+
     private func pay() {
         view.endEditing(true)
-        let digits = card.number.filter { $0.isNumber }
-        let expiryParts = card.expiry.split(separator: "/")
-        if digits.count != 16 { return toast("La tarjeta debe tener 16 dígitos") }
-        if expiryParts.count != 2 || expiryParts.contains(where: { $0.count != 2 }) { return toast("Formato de vencimiento: MM/AA") }
-        if card.cvc.count < 3 { return toast("Ingresa el CVC") }
-        if card.name.trimmingCharacters(in: .whitespaces).isEmpty { return toast("Ingresa el nombre en la tarjeta") }
+        let companyEmail = payment.emailCompany.trimmingCharacters(in: .whitespacesAndNewlines)
+        let clientEmail = payment.emailClient.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !companyEmail.contains("@") { return toast("Ingresa el e-mail de la empresa") }
+        if !clientEmail.contains("@") { return toast("Ingresa el e-mail del cliente") }
+        let chosen = package ?? .inicio
         isPaying = true
         rebuild()
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
-            guard let self = self, self.isPaying else { return }
-            self.isPaying = false
-            let code = String((0..<6).compactMap { _ in "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".randomElement() })
-            self.transaction = "TXN-\(code)-\(String(Int(Date().timeIntervalSince1970)).suffix(6))"
-            // The card is used only for the simulation and is not kept.
-            self.card = PresupuestoCardForm()
-            self.go(to: 4)
-            self.toast("Pago confirmado")
+        // Stripe already took the money but confirmation failed earlier:
+        // re-confirm only, never create a second charge.
+        if !pendingPaymentIntentId.isEmpty {
+            confirmPayment(paymentIntentId: pendingPaymentIntentId, chosen: chosen)
+            return
         }
+        guard let token = Helper.getToken(),
+              let url = IZURL.presupuestoCreatePaymentIntentEndpoint else {
+            finishPayingWithError(Constants.defaultErrorMessage)
+            return
+        }
+        let headers = ["Authorization": token, "Content-Type": ContentType.json]
+        AlamofireSessionManager.sharedInstance
+            .request(url, method: .post, parameters: documentParams(chosen: chosen),
+                     encoding: JSONEncoding.default, headers: headers)
+            .responseJSON { [weak self] response in
+                guard let self = self else { return }
+                let statusCode = response.response?.statusCode ?? 0
+                if statusCode == 401 {
+                    Helper.removeTokenInfo()
+                    self.finishPayingWithError(Constants.defaultErrorMessage)
+                    return
+                }
+                guard response.result.isSuccess, let raw = response.result.value else {
+                    self.finishPayingWithError("No se pudo iniciar el pago. Inténtalo de nuevo.")
+                    return
+                }
+                let json = JSON(raw)
+                if statusCode >= 400 {
+                    let msg = json["message"].string ?? json["Message"].string
+                        ?? "No se pudo iniciar el pago. Inténtalo de nuevo."
+                    self.finishPayingWithError(msg)
+                    return
+                }
+                let clientSecret = json["clientSecret"].string
+                    ?? json["paymentIntentClientSecret"].string ?? ""
+                // PaymentIntent id is the part of the client secret before "_secret_".
+                let paymentIntentId = json["paymentIntentId"].string ?? json["id"].string
+                    ?? clientSecret.components(separatedBy: "_secret_").first ?? ""
+                let serverKey = (json["publishableKey"].string ?? "")
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                let publishableKey = !serverKey.isEmpty ? serverKey : Constants.stripePublishableKey
+                let customerId = json["customer"]["id"].string
+                    ?? json["customer"].string
+                    ?? json["customerId"].string
+                    ?? json["stripeCustomerId"].string
+                    ?? ""
+                let ephemeralKeySecret = json["customer"]["ephemeralKeySecret"].string
+                    ?? json["ephemeralKeySecret"].string
+                    ?? json["ephemeralKey"].string
+                    ?? json["customerEphemeralKeySecret"].string
+                    ?? ""
+                guard !clientSecret.isEmpty else {
+                    self.finishPayingWithError("No se pudo iniciar el pago. Inténtalo de nuevo.")
+                    return
+                }
+                if !publishableKey.isEmpty {
+                    StripeAPI.defaultPublishableKey = publishableKey
+                    STPAPIClient.shared.publishableKey = publishableKey
+                }
+                self.presentStripeSheet(clientSecret: clientSecret,
+                                        paymentIntentId: paymentIntentId,
+                                        customerId: customerId,
+                                        ephemeralKeySecret: ephemeralKeySecret,
+                                        chosen: chosen)
+            }
+    }
+
+    private func presentStripeSheet(clientSecret: String, paymentIntentId: String,
+                                    customerId: String, ephemeralKeySecret: String,
+                                    chosen: PresupuestoPackage) {
+        if (STPAPIClient.shared.publishableKey ?? "").isEmpty {
+            let key = Constants.stripePublishableKey
+            StripeAPI.defaultPublishableKey = key
+            STPAPIClient.shared.publishableKey = key
+        }
+        var config = PaymentSheet.Configuration()
+        config.merchantDisplayName = "ServiceApp"
+        config.returnURL = Constants.stripeReturnURL
+        config.allowsDelayedPaymentMethods = true
+        config.savePaymentMethodOptInBehavior = .requiresOptOut
+        config.billingDetailsCollectionConfiguration.attachDefaultsToPaymentMethod = true
+        if !form.company.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            config.defaultBillingDetails.name = form.company
+        }
+        let companyEmail = payment.emailCompany.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !companyEmail.isEmpty {
+            config.defaultBillingDetails.email = companyEmail
+        }
+        if !customerId.isEmpty, !ephemeralKeySecret.isEmpty {
+            config.customer = .init(id: customerId, ephemeralKeySecret: ephemeralKeySecret)
+        }
+        let sheet = PaymentSheet(paymentIntentClientSecret: clientSecret, configuration: config)
+        activePaymentSheet = sheet
+        sheet.present(from: self) { [weak self] result in
+            guard let self = self else { return }
+            self.activePaymentSheet = nil
+            switch result {
+            case .completed:
+                // Document is released only after the backend verifies the
+                // PaymentIntent as paid and generates/e-mails it.
+                self.pendingPaymentIntentId = paymentIntentId
+                self.confirmPayment(paymentIntentId: paymentIntentId, chosen: chosen)
+            case .canceled:
+                self.isPaying = false
+                self.rebuild()
+                self.toast("Pago cancelado. No se realizó ningún cargo.")
+            case .failed:
+                self.finishPayingWithError("El pago no se completó. Revisa los datos e inténtalo de nuevo.")
+            }
+        }
+    }
+
+    private func confirmPayment(paymentIntentId: String, chosen: PresupuestoPackage) {
+        guard let token = Helper.getToken(),
+              let url = IZURL.presupuestoConfirmPaymentEndpoint else {
+            finishPayingWithError("El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación.")
+            return
+        }
+        var params = documentParams(chosen: chosen)
+        params["paymentIntentId"] = paymentIntentId
+        let headers = ["Authorization": token, "Content-Type": ContentType.json]
+        AlamofireSessionManager.sharedInstance
+            .request(url, method: .post, parameters: params,
+                     encoding: JSONEncoding.default, headers: headers)
+            .responseJSON { [weak self] response in
+                guard let self = self else { return }
+                let statusCode = response.response?.statusCode ?? 0
+                if statusCode == 401 {
+                    Helper.removeTokenInfo()
+                    self.finishPayingWithError("El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación.")
+                    return
+                }
+                let json = response.result.value.map { JSON($0) } ?? JSON.null
+                let status = (json["status"].string ?? "").lowercased()
+                let paid = json["paid"].bool ?? (status == "paid" || status == "succeeded")
+                guard (200...299).contains(statusCode), paid else {
+                    let msg = json["message"].string ?? json["Message"].string
+                        ?? "El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación."
+                    self.finishPayingWithError(msg)
+                    return
+                }
+                self.isPaying = false
+                self.pendingPaymentIntentId = ""
+                self.transaction = json["transactionId"].string
+                    ?? json["paymentIntentId"].string
+                    ?? paymentIntentId
+                self.go(to: 4)
+                self.toast("Pago confirmado")
+            }
+    }
+
+    private func finishPayingWithError(_ message: String) {
+        isPaying = false
+        rebuild()
+        toast(message)
     }
 
     // MARK: Step 4 — send
@@ -714,7 +889,7 @@ final class PresupuestoViewController: DKScreenViewController {
         let paid = DKCard([
             DK.hstack([DK.spacer(), DKIconTile(symbol: "checkmark", tint: PresupuestoData.emerald, background: DK.greenSoft, size: 52), DK.spacer()]),
             DK.label("Pago confirmado", size: 18, weight: .bold, alignment: .center),
-            DK.label("Transacción simulada: \(transaction)", size: 12, color: DK.muted, alignment: .center),
+            DK.label("Transacción: \(transaction)", size: 12, color: DK.muted, alignment: .center),
             DK.label("Paquete \(chosen.name) · \(chosen.chargePrice)", size: 12, weight: .bold, color: DK.text, alignment: .center)
         ], spacing: 6)
 
@@ -748,6 +923,8 @@ final class PresupuestoViewController: DKScreenViewController {
             self.package = nil
             self.sentChannels = []
             self.transaction = ""
+            self.pendingPaymentIntentId = ""
+            self.payment = PresupuestoPaymentForm()
             self.go(to: 1)
         }
         return [paid, DKCard(sendViews, spacing: 10), restart]
