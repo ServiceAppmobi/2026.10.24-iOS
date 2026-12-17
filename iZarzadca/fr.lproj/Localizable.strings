@@ -480,7 +480,6 @@
 "Mieszkanie" = "Appartement";
 "Notatka" = "Note";
 "Skanowanie dokumentu" = "Numérisation du document";
-"Podgląd demonstracyjny — aparat nie jest używany." = "Aperçu de démonstration — la caméra n'est pas utilisée.";
 "Skan %1$@.pdf" = "Scan %1$@.pdf";
 "Skaner" = "Scanner";
 "Skan zapisany" = "Scan enregistré";
@@ -663,6 +662,14 @@
 "Użyj odczytu" = "Utiliser ce relevé";
 "Skanuj ponownie" = "Scanner à nouveau";
 "Skanuj" = "Scanner";
+"Ustaw wyświetlacz licznika w ramce i przytrzymaj telefon nieruchomo." = "Alignez l'affichage du compteur dans le cadre et gardez le téléphone immobile.";
+"Sprawdź odczyt — możesz go poprawić w następnym kroku." = "Vérifiez le relevé — vous pourrez le corriger à l'étape suivante.";
+"Brak dostępu do aparatu" = "Pas d'accès à l'appareil photo";
+"Włącz aparat w Ustawieniach albo wpisz odczyt ręcznie." = "Activez l'appareil photo dans les Réglages ou saisissez le relevé manuellement.";
+"Otwórz Ustawienia" = "Ouvrir les Réglages";
+"Aparat niedostępny" = "Appareil photo indisponible";
+"Aparat jest niedostępny na tym urządzeniu. Wpisz odczyt ręcznie." = "L'appareil photo n'est pas disponible sur cet appareil. Saisissez le relevé manuellement.";
+"Włączanie aparatu…" = "Démarrage de l'appareil photo…";
 "Nowy odczyt" = "Nouveau relevé";
 "Edytuj odczyt" = "Modifier le relevé";
 "Wyślij do zarządcy" = "Envoyer au gestionnaire";
