@@ -480,7 +480,6 @@
 "Mieszkanie" = "Wohnung";
 "Notatka" = "Notiz";
 "Skanowanie dokumentu" = "Dokument wird gescannt";
-"Podgląd demonstracyjny — aparat nie jest używany." = "Demo-Vorschau — die Kamera wird nicht verwendet.";
 "Skan %1$@.pdf" = "Scan %1$@.pdf";
 "Skaner" = "Scanner";
 "Skan zapisany" = "Scan gespeichert";
@@ -663,6 +662,14 @@
 "Użyj odczytu" = "Diesen Wert verwenden";
 "Skanuj ponownie" = "Erneut scannen";
 "Skanuj" = "Scannen";
+"Ustaw wyświetlacz licznika w ramce i przytrzymaj telefon nieruchomo." = "Richten Sie die Zähleranzeige im Rahmen aus und halten Sie das Telefon ruhig.";
+"Sprawdź odczyt — możesz go poprawić w następnym kroku." = "Prüfen Sie den Wert — Sie können ihn im nächsten Schritt korrigieren.";
+"Brak dostępu do aparatu" = "Kein Kamerazugriff";
+"Włącz aparat w Ustawieniach albo wpisz odczyt ręcznie." = "Aktivieren Sie die Kamera in den Einstellungen oder geben Sie den Wert manuell ein.";
+"Otwórz Ustawienia" = "Einstellungen öffnen";
+"Aparat niedostępny" = "Kamera nicht verfügbar";
+"Aparat jest niedostępny na tym urządzeniu. Wpisz odczyt ręcznie." = "Die Kamera ist auf diesem Gerät nicht verfügbar. Geben Sie den Wert manuell ein.";
+"Włączanie aparatu…" = "Kamera wird gestartet…";
 "Nowy odczyt" = "Neue Ablesung";
 "Edytuj odczyt" = "Ablesung bearbeiten";
 "Wyślij do zarządcy" = "An die Verwaltung senden";

@@ -62,7 +62,7 @@
 	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
 	<string>ServiceApp uses calendar access to add accepted service appointments to your calendar.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>ServiceApp uses the camera so you can attach photos to service requests and your profile.</string>
+	<string>ServiceApp uses the camera so you can attach photos to service requests and your profile, and scan meter readings.</string>
 	<key>NSContactsUsageDescription</key>
 	<string>ServiceApp uses contacts access when you choose to invite friends to the app.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>

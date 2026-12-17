@@ -480,7 +480,6 @@
 "Mieszkanie" = "Daire";
 "Notatka" = "Not";
 "Skanowanie dokumentu" = "Belge taranıyor";
-"Podgląd demonstracyjny — aparat nie jest używany." = "Demo önizleme — kamera kullanılmıyor.";
 "Skan %1$@.pdf" = "Tarama %1$@.pdf";
 "Skaner" = "Tarayıcı";
 "Skan zapisany" = "Tarama kaydedildi";
@@ -663,6 +662,14 @@
 "Użyj odczytu" = "Bu okumayı kullan";
 "Skanuj ponownie" = "Yeniden tara";
 "Skanuj" = "Tara";
+"Ustaw wyświetlacz licznika w ramce i przytrzymaj telefon nieruchomo." = "Sayaç ekranını çerçevenin içine hizalayın ve telefonu sabit tutun.";
+"Sprawdź odczyt — możesz go poprawić w następnym kroku." = "Okumayı kontrol edin — sonraki adımda düzeltebilirsiniz.";
+"Brak dostępu do aparatu" = "Kamera erişimi yok";
+"Włącz aparat w Ustawieniach albo wpisz odczyt ręcznie." = "Kamerayı Ayarlar'dan etkinleştirin veya okumayı elle girin.";
+"Otwórz Ustawienia" = "Ayarlar'ı Aç";
+"Aparat niedostępny" = "Kamera kullanılamıyor";
+"Aparat jest niedostępny na tym urządzeniu. Wpisz odczyt ręcznie." = "Kamera bu cihazda kullanılamıyor. Okumayı elle girin.";
+"Włączanie aparatu…" = "Kamera başlatılıyor…";
 "Nowy odczyt" = "Yeni okuma";
 "Edytuj odczyt" = "Okumayı düzenle";
 "Wyślij do zarządcy" = "Yöneticiye gönder";

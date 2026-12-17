@@ -480,7 +480,6 @@
 "Mieszkanie" = "住戶";
 "Notatka" = "備註";
 "Skanowanie dokumentu" = "正在掃描文件";
-"Podgląd demonstracyjny — aparat nie jest używany." = "示範預覽 — 未使用相機。";
 "Skan %1$@.pdf" = "掃描檔 %1$@.pdf";
 "Skaner" = "掃描器";
 "Skan zapisany" = "掃描檔已儲存";
@@ -663,6 +662,14 @@
 "Użyj odczytu" = "使用此讀數";
 "Skanuj ponownie" = "重新掃描";
 "Skanuj" = "掃描";
+"Ustaw wyświetlacz licznika w ramce i przytrzymaj telefon nieruchomo." = "將儀表顯示屏對準框內，並保持手機穩定。";
+"Sprawdź odczyt — możesz go poprawić w następnym kroku." = "請檢查讀數 — 您可以在下一步中修改。";
+"Brak dostępu do aparatu" = "無相機存取權限";
+"Włącz aparat w Ustawieniach albo wpisz odczyt ręcznie." = "請在「設定」中啟用相機，或手動輸入讀數。";
+"Otwórz Ustawienia" = "開啟設定";
+"Aparat niedostępny" = "相機無法使用";
+"Aparat jest niedostępny na tym urządzeniu. Wpisz odczyt ręcznie." = "此裝置上的相機無法使用。請手動輸入讀數。";
+"Włączanie aparatu…" = "正在啟動相機…";
 "Nowy odczyt" = "新讀數";
 "Edytuj odczyt" = "編輯讀數";
 "Wyślij do zarządcy" = "傳送給管理者";
