@@ -19,6 +19,7 @@ class NewFailureReportViewController: UIViewController {
     @IBOutlet weak var categoryPicker: UIPickerView!
     @IBOutlet weak var contentText: UITextView!
     @IBOutlet weak var createFailureReportButton: UIButton!
+    private let designContent = DKContentView()
     @IBAction func cancelButton(_ sender: Any) {
         self.dismiss(animated: true, completion: nil )
     }
@@ -72,8 +73,102 @@ class NewFailureReportViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         registerForKeyboardNotifications()
+        buildDesign()
         loadCategories()
         // Do any additional setup after loading the view.
+    }
+
+    // MARK: - Design (white rounded cards + gradient REPORT, like Meters/Finances)
+    // Presentation only: the storyboard inputs, picker and actions are reused
+    // unchanged, so validation and submission behave exactly as before.
+
+    private func buildDesign() {
+        overrideUserInterfaceStyle = .light
+        // Keep the storyboard's (already localised) captions and button titles.
+        let captions = allLabels(in: view).compactMap { $0.text }.filter { !$0.isEmpty }
+        let reportTitle = createFailureReportButton.title(for: .normal)
+            ?? DK.tr("Zgłoś", "Report").uppercased()
+        let cancelTitle = allButtons(in: view)
+            .first { $0 !== createFailureReportButton }?.title(for: .normal)
+            ?? DK.tr("Anuluj", "Cancel").uppercased()
+
+        designContent.install(in: view)
+
+        styleSubjectField()
+        styleCategoryPicker()
+        styleContentField()
+
+        let cancel = DKButton(title: cancelTitle,
+                              style: .soft(tint: DK.blue, background: .white), height: 54)
+        cancel.layer.borderWidth = 1
+        cancel.layer.borderColor = DK.blue.cgColor
+        cancel.onTap = { [weak self] in self?.cancelButton(self as Any) }
+
+        let report = DKButton(title: reportTitle, height: 54)
+        report.onTap = { [weak self] in self?.createFailureReport(self as Any) }
+
+        designContent.set([
+            DKCard([DK.field(captions[safe: 0] ?? DK.tr("Tytuł", "Subject"), titleText)]),
+            DKCard([DK.field(captions[safe: 1] ?? DK.tr("Kategoria", "Category"), categoryPicker)]),
+            DKCard([DK.field(captions[safe: 2] ?? DK.tr("Treść", "Content"), contentText)]),
+            DK.hstack([cancel, report], spacing: 10, distribution: .fillEqually)
+        ])
+    }
+
+    /// Moves a storyboard input into the redesigned layout, dropping its
+    /// storyboard constraints (the card stack positions it now).
+    private func adopt(_ input: UIView, height: CGFloat) {
+        input.removeFromSuperview()
+        input.isHidden = false
+        NSLayoutConstraint.deactivate(input.constraints)
+        input.translatesAutoresizingMaskIntoConstraints = false
+        input.heightAnchor.constraint(equalToConstant: height).isActive = true
+    }
+
+    private func styleSubjectField() {
+        adopt(titleText, height: 48)
+        titleText.font = DK.font(14, .semibold)
+        titleText.textColor = DK.ink
+        titleText.backgroundColor = .white
+        titleText.layer.cornerRadius = 16
+        titleText.layer.borderWidth = 1
+        titleText.layer.borderColor = DK.line.cgColor
+        titleText.leftView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 1))
+        titleText.leftViewMode = .always
+        titleText.rightView = UIView(frame: CGRect(x: 0, y: 0, width: 16, height: 1))
+        titleText.rightViewMode = .always
+    }
+
+    private func styleCategoryPicker() {
+        adopt(categoryPicker, height: 126)
+        categoryPicker.backgroundColor = DK.soft
+        categoryPicker.layer.cornerRadius = 16
+        categoryPicker.layer.borderWidth = 1
+        categoryPicker.layer.borderColor = DK.line.cgColor
+        categoryPicker.clipsToBounds = true
+    }
+
+    private func styleContentField() {
+        adopt(contentText, height: 160)
+        contentText.font = DK.font(14, .medium)
+        contentText.textColor = DK.ink
+        contentText.backgroundColor = .white
+        contentText.layer.cornerRadius = 16
+        contentText.layer.borderWidth = 1
+        contentText.layer.borderColor = DK.line.cgColor
+        contentText.textContainerInset = UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
+    }
+
+    private func allLabels(in root: UIView) -> [UILabel] {
+        root.subviews.flatMap { view -> [UILabel] in
+            (view as? UILabel).map { [$0] } ?? allLabels(in: view)
+        }
+    }
+
+    private func allButtons(in root: UIView) -> [UIButton] {
+        root.subviews.flatMap { view -> [UIButton] in
+            (view as? UIButton).map { [$0] } ?? allButtons(in: view)
+        }
     }
     
     override func didReceiveMemoryWarning() {
@@ -268,5 +363,11 @@ extension NewFailureReportViewController : UIPickerViewDataSource,UIPickerViewDe
     }
     func pickerView(_ pickerView: UIPickerView, titleForRow row: Int, forComponent component: Int) -> String? {
         return failureSubjects[row].title;
+    }
+}
+
+private extension Array {
+    subscript(safe index: Int) -> Element? {
+        indices.contains(index) ? self[index] : nil
     }
 }
