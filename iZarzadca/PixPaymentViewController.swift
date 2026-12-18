@@ -483,7 +483,7 @@ final class PixPaymentViewController: UIViewController {
                         self.receptionistCheckoutPending = true
                         self.formStack.isHidden = true
                         self.qrStack.isHidden = false
-                        (self.qrStack.arrangedSubviews.first as? UILabel)?.text = "PIX Automático — monthly authorization"
+                        (self.qrStack.arrangedSubviews.first as? UILabel)?.text = ServiceAppI18n.tr("PIX Automático — autoryzacja miesięczna", "PIX Automático — monthly authorization")
                         // Hosted Checkout performs the recurring bank mandate;
                         // there is no one-time PIX QR code for this flow.
                         for index in [1, 2, 3] where self.qrStack.arrangedSubviews.indices.contains(index) {
