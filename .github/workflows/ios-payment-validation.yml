@@ -6,6 +6,7 @@ on:
     paths:
       - 'iZarzadca/ReceptionistAPI.swift'
       - 'iZarzadca/PixPaymentViewController.swift'
+      - 'iZarzadca/ReceptionistScreens.swift'
       - 'Podfile'
       - 'Podfile.lock'
       - '.github/workflows/ios-payment-validation.yml'
