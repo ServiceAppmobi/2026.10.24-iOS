@@ -225,6 +225,7 @@ final class PixPaymentViewController: UIViewController {
 
     private var currentPixCode: String = ""
     private var receptionistPaymentIntentId: String?
+    private var receptionistCheckoutPending = false
     private var pollTimer: Timer?
     private var isVerifying = false
     private var completed = false
@@ -361,6 +362,12 @@ final class PixPaymentViewController: UIViewController {
         formStack.addArrangedSubview(nameField)
         formStack.addArrangedSubview(emailField)
         formStack.addArrangedSubview(taxIdField)
+        if case .receptionist = mode {
+            // Stripe Checkout collects the legal name and Brazilian CPF/CNPJ
+            // for the recurring Pix Automático mandate on the shared backend.
+            nameField.isHidden = true
+            taxIdField.isHidden = true
+        }
 
         errorLabel.textColor = ServiceTheme.coralAlert
         errorLabel.font = ServiceTheme.regularFont(13)
@@ -458,45 +465,36 @@ final class PixPaymentViewController: UIViewController {
 
         let payerName = Helper.trim(nameField.text)
         let payerEmail = Helper.trim(emailField.text)
-        guard !payerName.isEmpty, payerEmail.contains("@") else {
-            showFormError(ServiceAppI18n.tr("pix_invalid_payer"))
-            return
-        }
-        guard let normalizedTaxId = BrazilianTaxIdValidator.normalizeAndValidate(taxIdField.text ?? "") else {
-            showFormError(ServiceAppI18n.tr("pix_invalid_tax_id"))
-            return
-        }
 
         if case .receptionist(let planId) = mode {
+            guard payerEmail.contains("@") else {
+                showFormError(ServiceAppI18n.tr("pix_invalid_payer"))
+                return
+            }
             LoadingView.cover()
             Task { [weak self] in
                 guard let self else { return }
                 do {
-                    let pixSession = try await ReceptionistAPI.shared.createReceptionistPix(
+                    let checkoutURL = try await ReceptionistAPI.shared.createPixAutomaticoCheckout(
                         plan: planId,
-                        payerName: payerName,
-                        payerEmail: payerEmail,
-                        taxId: normalizedTaxId
+                        email: payerEmail
                     )
                     await MainActor.run {
                         LoadingView.hide()
-                        self.receptionistPaymentIntentId = pixSession.paymentIntentId
-                        if pixSession.status.lowercased() == "succeeded" || pixSession.status.lowercased() == "paid" {
-                            self.completed = true
-                            self.stopPolling()
-                            let paidCallback = self.onPaid
-                            self.dismiss(animated: true) { paidCallback() }
-                            return
-                        }
-                        guard !pixSession.pixCode.isEmpty else {
-                            self.showFormError(Constants.defaultErrorMessage)
-                            return
-                        }
-                        self.currentPixCode = pixSession.pixCode
-                        self.codePreviewLabel.text = pixSession.pixCode
-                        self.qrImageView.image = self.generateQRCode(from: pixSession.pixCode)
+                        self.receptionistCheckoutPending = true
                         self.formStack.isHidden = true
                         self.qrStack.isHidden = false
+                        // Hosted Checkout performs the recurring bank mandate;
+                        // there is no one-time PIX QR code for this flow.
+                        for index in [1, 2, 3] where self.qrStack.arrangedSubviews.indices.contains(index) {
+                            self.qrStack.arrangedSubviews[index].isHidden = true
+                        }
+                        self.statusLabel.text = "Authorize the monthly Pix Automático mandate in the secure Stripe checkout. Return to ServiceApp after authorization; activation follows Stripe confirmation."
+                        UIApplication.shared.open(checkoutURL, options: [:]) { opened in
+                            if !opened {
+                                self.statusLabel.text = "Unable to open the secure Stripe checkout. Tap Verify after opening the link again."
+                            }
+                        }
                         self.startPolling()
                     }
                 } catch {
@@ -506,6 +504,15 @@ final class PixPaymentViewController: UIViewController {
                     }
                 }
             }
+            return
+        }
+
+        guard !payerName.isEmpty, payerEmail.contains("@") else {
+            showFormError(ServiceAppI18n.tr("pix_invalid_payer"))
+            return
+        }
+        guard let normalizedTaxId = BrazilianTaxIdValidator.normalizeAndValidate(taxIdField.text ?? "") else {
+            showFormError(ServiceAppI18n.tr("pix_invalid_tax_id"))
             return
         }
 
@@ -623,28 +630,23 @@ final class PixPaymentViewController: UIViewController {
     private func verifyPaymentStatus(forceNotifyOnPending: Bool) {
         guard !isVerifying, !completed else { return }
 
-        if case .receptionist(let planId) = mode {
-            guard let piId = receptionistPaymentIntentId else { return }
+        if case .receptionist = mode {
+            guard receptionistCheckoutPending else { return }
             isVerifying = true
             if forceNotifyOnPending { LoadingView.cover() }
             Task { [weak self] in
                 guard let self else { return }
-                let res = try? await ReceptionistAPI.shared.verifyReceptionistPayment(
-                    paymentIntentId: piId,
-                    subscriptionId: nil,
-                    plan: planId
-                )
+                let usage = try? await ReceptionistAPI.shared.usage()
                 await MainActor.run {
                     self.isVerifying = false
                     if forceNotifyOnPending { LoadingView.hide() }
-                    let st = (res?.status ?? "").lowercased()
-                    if st == "paid" || st == "succeeded" || st == "active" {
+                    if usage?.hasPaidPlan == true {
                         self.completed = true
                         self.stopPolling()
                         let paidCallback = self.onPaid
                         self.dismiss(animated: true) { paidCallback() }
                     } else if forceNotifyOnPending {
-                        self.statusLabel.text = ServiceAppI18n.tr("pix_waiting")
+                        self.statusLabel.text = "Pix Automático authorization is still pending. The plan activates only after Stripe confirms the recurring payment."
                         self.statusLabel.textColor = ServiceTheme.cardBodyText
                     }
                 }
