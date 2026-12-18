@@ -2681,6 +2681,7 @@ final class ReceptionistForwardingViewController: DKScreenViewController {
     private var activeDialCode: String {
         let rawField = (numberField.text ?? "").filter { $0.isNumber || $0 == "+" }
         let clean = rawField.count >= 6 ? rawField : (targetNumber.count >= 6 ? targetNumber : "")
+        guard clean.count >= 6 else { return "" }
         if forwardAllImmediately {
             return "*21*\(clean)#"
         }
