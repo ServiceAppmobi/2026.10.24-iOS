@@ -2553,7 +2553,21 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
                 return
             }
             let fallbackNumber = !enteredNumber.isEmpty ? enteredNumber : (ReceptionistAPI.shared.forwardingNumber ?? ReceptionistPrefs.forwardPhone)
-            let info = self.buildForwardingInfo(number: fallbackNumber)
+            let clean = fallbackNumber.filter { $0.isNumber || $0 == "+" }
+            guard clean.count >= 6 else {
+                await MainActor.run {
+                    let alert = UIAlertController(
+                        title: DK.tr("Brak numeru recepcjonistki", "Receptionist number unavailable"),
+                        message: DK.tr("Nie można pobrać numeru z serwera. Sprawdź połączenie i spróbuj ponownie — nie używamy numeru zastępczego z innego kraju.",
+                                       "The server did not provide a receptionist number. Check your connection and try again; a number from another country will not be substituted."),
+                        preferredStyle: .alert
+                    )
+                    alert.addAction(UIAlertAction(title: "OK", style: .default))
+                    self.present(alert, animated: true)
+                }
+                return
+            }
+            let info = self.buildForwardingInfo(number: clean)
             await MainActor.run { self.showForwardingWizard(info: info) }
         }
     }
@@ -2583,7 +2597,7 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
 /// Guided step-by-step call forwarding setup with inline number fallback, 1-tap copy & dial, and auto-verification.
 final class ReceptionistForwardingViewController: DKScreenViewController {
 
-    private static let defaultReceptionistNumber = "+551142108900"
+    private static let defaultReceptionistNumber = ""
 
     private var targetNumber: String
     private var forwardAllImmediately: Bool
@@ -2610,7 +2624,7 @@ final class ReceptionistForwardingViewController: DKScreenViewController {
     convenience init() {
         let rawSaved = ReceptionistAPI.shared.forwardingNumber ?? ReceptionistPrefs.forwardPhone
         let savedClean = rawSaved.filter { $0.isNumber || $0 == "+" }
-        let clean = savedClean.count >= 6 ? savedClean : Self.defaultReceptionistNumber
+        let clean = savedClean.count >= 6 ? savedClean : ""
         let delay = ReceptionistPrefs.ringDelaySeconds
         let info = ReceptionistSettingsViewController.ForwardingInfo(
             number: clean,
@@ -2623,7 +2637,7 @@ final class ReceptionistForwardingViewController: DKScreenViewController {
 
     init(info: ReceptionistSettingsViewController.ForwardingInfo) {
         let clean = info.number.filter { $0.isNumber || $0 == "+" }
-        self.targetNumber = clean.count >= 6 ? clean : Self.defaultReceptionistNumber
+        self.targetNumber = clean.count >= 6 ? clean : ""
         self.forwardAllImmediately = (ReceptionistPrefs.ringDelaySeconds == 1)
         super.init(nibName: nil, bundle: nil)
         title = DK.tr("Włącz przekierowanie", "Call forwarding setup")
@@ -2666,7 +2680,8 @@ final class ReceptionistForwardingViewController: DKScreenViewController {
 
     private var activeDialCode: String {
         let rawField = (numberField.text ?? "").filter { $0.isNumber || $0 == "+" }
-        let clean = rawField.count >= 6 ? rawField : (targetNumber.count >= 6 ? targetNumber : Self.defaultReceptionistNumber)
+        let clean = rawField.count >= 6 ? rawField : (targetNumber.count >= 6 ? targetNumber : "")
+        guard clean.count >= 6 else { return "" }
         if forwardAllImmediately {
             return "*21*\(clean)#"
         }
@@ -2676,7 +2691,7 @@ final class ReceptionistForwardingViewController: DKScreenViewController {
 
     private var activeCleanNumber: String {
         let rawField = (numberField.text ?? "").filter { $0.isNumber || $0 == "+" }
-        return rawField.count >= 6 ? rawField : (targetNumber.count >= 6 ? targetNumber : Self.defaultReceptionistNumber)
+        return rawField.count >= 6 ? rawField : (targetNumber.count >= 6 ? targetNumber : "")
     }
 
     private var disableDialCode: String {
@@ -2910,6 +2925,10 @@ final class ReceptionistForwardingViewController: DKScreenViewController {
             message: DK.tr("Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI.",
                            "Call forwarding is configured. Incoming calls will now be answered by your AI Receptionist."),
             preferredStyle: .alert
+        )
+        alert.message = DK.tr(
+            "Zapisano ręczne potwierdzenie. Wykonaj połączenie testowe, aby sprawdzić, czy operator rzeczywiście przekazuje rozmowy do recepcjonistki.",
+            "Your manual confirmation was saved. Place a test call to verify that your carrier actually forwards calls to the receptionist."
         )
         alert.addAction(UIAlertAction(title: "OK", style: .default) { [weak self] _ in
             self?.navigationController?.popViewController(animated: true)
