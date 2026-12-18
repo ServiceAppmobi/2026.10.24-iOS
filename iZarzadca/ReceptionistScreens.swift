@@ -2825,7 +2825,6 @@ final class ReceptionistForwardingViewController: DKScreenViewController {
             guard let self else { return }
             let clean = self.activeCleanNumber
             self.targetNumber = clean
-            ReceptionistPrefs.forwardPhone = clean
             UserDefaults.standard.set(clean, forKey: "serviceapp_receptionist_forwarding_number")
             self.copyAndOpenPhoneApp(
                 textToCopy: clean,
