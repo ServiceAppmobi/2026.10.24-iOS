@@ -757,6 +757,12 @@ enum ReceptionistPrefs {
         set { defaults.set(newValue, forKey: "serviceapp_receptionist_forwarding_configured") }
     }
 
+    /// Carrier acknowledged the USSD code, but no forwarded test call has been detected yet.
+    static var forwardingAcknowledged: Bool {
+        get { defaults.bool(forKey: "serviceapp_receptionist_forwarding_acknowledged") }
+        set { defaults.set(newValue, forKey: "serviceapp_receptionist_forwarding_acknowledged") }
+    }
+
     static var services: [ReceptionistService] {
         get {
             if let data = defaults.data(forKey: "serviceapp_receptionist_services"),
@@ -2051,8 +2057,9 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
         }
 
         let isFwdDone = ReceptionistPrefs.forwardingConfigured
+        let isFwdPending = ReceptionistPrefs.forwardingAcknowledged && !isFwdDone
         let fwdStatusBadge = DKBadge(
-            isFwdDone ? DK.tr("Aktywne ✓", "Active ✓") : DK.tr("WYMAGANE", "REQUIRED"),
+            isFwdDone ? DK.tr("Aktywne ✓", "Active ✓") : (isFwdPending ? DK.tr("TEST POŁĄCZENIA", "TEST CALL") : DK.tr("WYMAGANE", "REQUIRED")),
             color: isFwdDone ? DK.green : DK.amber,
             background: isFwdDone ? DK.greenSoft : DK.amberSoft
         )
@@ -2552,23 +2559,16 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
                 await MainActor.run { self.showForwardingWizard(info: info) }
                 return
             }
-            let fallbackNumber = !enteredNumber.isEmpty ? enteredNumber : (ReceptionistAPI.shared.forwardingNumber ?? ReceptionistPrefs.forwardPhone)
-            let clean = fallbackNumber.filter { $0.isNumber || $0 == "+" }
-            guard clean.count >= 6 else {
-                await MainActor.run {
-                    let alert = UIAlertController(
-                        title: DK.tr("Brak numeru recepcjonistki", "Receptionist number unavailable"),
-                        message: DK.tr("Nie można pobrać numeru z serwera. Sprawdź połączenie i spróbuj ponownie — nie używamy numeru zastępczego z innego kraju.",
-                                       "The server did not provide a receptionist number. Check your connection and try again; a number from another country will not be substituted."),
-                        preferredStyle: .alert
-                    )
-                    alert.addAction(UIAlertAction(title: "OK", style: .default))
-                    self.present(alert, animated: true)
-                }
-                return
+            await MainActor.run {
+                let alert = UIAlertController(
+                    title: DK.tr("Brak numeru recepcjonistki", "Receptionist number unavailable"),
+                    message: DK.tr("Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego.",
+                                   "The server did not provide the AI Receptionist number. Check your connection and try again. Your business phone will not be substituted as the destination."),
+                    preferredStyle: .alert
+                )
+                alert.addAction(UIAlertAction(title: "OK", style: .default))
+                self.present(alert, animated: true)
             }
-            let info = self.buildForwardingInfo(number: clean)
-            await MainActor.run { self.showForwardingWizard(info: info) }
         }
     }
 
@@ -2603,17 +2603,9 @@ final class ReceptionistForwardingViewController: DKScreenViewController {
     private var forwardAllImmediately: Bool
     private lazy var numberField: DKTextField = {
         let tf = DKTextField(placeholder: "+55 11 4210-8900", text: targetNumber, keyboard: .phonePad)
-        tf.onChange = { [weak self] text in
-            guard let self else { return }
-            let clean = text.filter { $0.isNumber || $0 == "+" }
-            if clean.count >= 6 {
-                self.targetNumber = clean
-                ReceptionistPrefs.forwardPhone = clean
-                UserDefaults.standard.set(clean, forKey: "serviceapp_receptionist_forwarding_number")
-                UIPasteboard.general.string = self.activeDialCode
-                self.codeDisplayLabel.text = self.activeDialCode
-            }
-        }
+        // The destination is assigned by the backend. Do not let this field
+        // overwrite the customer's own business phone (Config.TransferNumber).
+        tf.isEnabled = false
         return tf
     }()
     private let codeDisplayLabel = DK.label("", size: 17, weight: .bold, color: DK.blue, lines: 1, alignment: .center)
@@ -2622,7 +2614,7 @@ final class ReceptionistForwardingViewController: DKScreenViewController {
     private var verified = ReceptionistPrefs.forwardingConfigured
 
     convenience init() {
-        let rawSaved = ReceptionistAPI.shared.forwardingNumber ?? ReceptionistPrefs.forwardPhone
+        let rawSaved = ReceptionistAPI.shared.forwardingNumber ?? ""
         let savedClean = rawSaved.filter { $0.isNumber || $0 == "+" }
         let clean = savedClean.count >= 6 ? savedClean : ""
         let delay = ReceptionistPrefs.ringDelaySeconds
@@ -2744,10 +2736,11 @@ final class ReceptionistForwardingViewController: DKScreenViewController {
     override func buildContent() -> [UIView] {
         var views: [UIView] = []
         let isConfigured = ReceptionistPrefs.forwardingConfigured
+        let isPending = ReceptionistPrefs.forwardingAcknowledged && !isConfigured
 
         // Status Hero Card
         let statusBadge = DKBadge(
-            isConfigured ? DK.tr("AKTYWNE ✓", "ACTIVE ✓") : DK.tr("WYMAGANE", "REQUIRED"),
+            isConfigured ? DK.tr("AKTYWNE ✓", "ACTIVE ✓") : (isPending ? DK.tr("TEST POŁĄCZENIA", "TEST CALL") : DK.tr("WYMAGANE", "REQUIRED")),
             color: isConfigured ? DK.green : DK.amber,
             background: isConfigured ? DK.greenSoft : DK.amberSoft
         )
@@ -2814,7 +2807,6 @@ final class ReceptionistForwardingViewController: DKScreenViewController {
             guard let self else { return }
             let clean = self.activeCleanNumber
             self.targetNumber = clean
-            ReceptionistPrefs.forwardPhone = clean
             UserDefaults.standard.set(clean, forKey: "serviceapp_receptionist_forwarding_number")
             self.copyAndOpenPhoneApp(
                 textToCopy: self.activeDialCode,
@@ -2833,7 +2825,6 @@ final class ReceptionistForwardingViewController: DKScreenViewController {
             guard let self else { return }
             let clean = self.activeCleanNumber
             self.targetNumber = clean
-            ReceptionistPrefs.forwardPhone = clean
             UserDefaults.standard.set(clean, forKey: "serviceapp_receptionist_forwarding_number")
             self.copyAndOpenPhoneApp(
                 textToCopy: clean,
@@ -2858,14 +2849,14 @@ final class ReceptionistForwardingViewController: DKScreenViewController {
 
         // Step 2: Confirm / Auto-Verify
         let confirmBtn = DKButton(
-            title: DK.tr("2. Wybrałem kod — potwierdź aktywację ✅", "2. I dialed the code — Confirm Active ✅"),
+            title: DK.tr("2. Operator potwierdził — sprawdź połączenie", "2. Carrier accepted — verify test call"),
             symbol: "checkmark.seal.fill",
             style: .primary,
             height: 46,
             fontSize: 13
         )
         confirmBtn.onTap = { [weak self] in
-            self?.markForwardingActive()
+            self?.markForwardingPending()
         }
 
         let verifyTestBtn = DKButton(
@@ -2882,11 +2873,11 @@ final class ReceptionistForwardingViewController: DKScreenViewController {
         views.append(DKCard([
             DK.hstack([
                 DKIconTile(initials: "2", size: 30),
-                DK.label(DK.tr("Potwierdź włączenie przekierowania", "Confirm forwarding activation"), size: 15, weight: .bold)
+                DK.label(DK.tr("Potwierdzenie operatora", "Carrier confirmation"), size: 15, weight: .bold)
             ], spacing: 10),
             DK.label(
-                DK.tr("Po wyświetleniu potwierdzenia operatora wróć do aplikacji i kliknij przycisk potwierdzenia poniżej.",
-                      "Once your mobile carrier shows the forwarding confirmation screen, come back here and tap Confirm below."),
+                DK.tr("Po potwierdzeniu przez operatora wykonaj połączenie testowe na swój numer firmowy z innego telefonu. Status zmieni się na aktywny dopiero po wykryciu przekierowanej rozmowy.",
+                      "After your carrier confirms the code, call your business number from another phone. The status changes to active only after the backend detects the forwarded call."),
                 size: 13, color: DK.text
             ),
             confirmBtn,
@@ -2904,6 +2895,7 @@ final class ReceptionistForwardingViewController: DKScreenViewController {
         disableBtn.onTap = { [weak self] in
             guard let self else { return }
             ReceptionistPrefs.forwardingConfigured = false
+            ReceptionistPrefs.forwardingAcknowledged = false
             self.verified = false
             self.rebuild()
             self.copyAndOpenPhoneApp(
@@ -2915,20 +2907,32 @@ final class ReceptionistForwardingViewController: DKScreenViewController {
         return views
     }
 
+    private func markForwardingPending() {
+        ReceptionistPrefs.forwardingAcknowledged = true
+        ReceptionistPrefs.forwardingConfigured = false
+        verified = false
+        rebuild()
+        let alert = UIAlertController(
+            title: DK.tr("Potwierdzenie operatora zapisane", "Carrier confirmation recorded"),
+            message: DK.tr("Teraz zadzwoń na swój numer firmowy z innego telefonu. Recepcjonistka zostanie oznaczona jako aktywna dopiero wtedy, gdy serwer wykryje przekierowaną rozmowę.",
+                           "Now call your business number from another phone. The Receptionist will be marked active only after the server detects the forwarded call."),
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        present(alert, animated: true)
+    }
+
     private func markForwardingActive() {
         verified = true
         verifyTimer?.invalidate()
         ReceptionistPrefs.forwardingConfigured = true
+        ReceptionistPrefs.forwardingAcknowledged = false
         rebuild()
         let alert = UIAlertController(
             title: "✅ " + DK.tr("Recepcjonistka aktywna", "Receptionist active"),
             message: DK.tr("Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI.",
                            "Call forwarding is configured. Incoming calls will now be answered by your AI Receptionist."),
             preferredStyle: .alert
-        )
-        alert.message = DK.tr(
-            "Zapisano ręczne potwierdzenie. Wykonaj połączenie testowe, aby sprawdzić, czy operator rzeczywiście przekazuje rozmowy do recepcjonistki.",
-            "Your manual confirmation was saved. Place a test call to verify that your carrier actually forwards calls to the receptionist."
         )
         alert.addAction(UIAlertAction(title: "OK", style: .default) { [weak self] _ in
             self?.navigationController?.popViewController(animated: true)
@@ -2984,8 +2988,8 @@ final class ReceptionistForwardingViewController: DKScreenViewController {
                 if ok {
                     self.markForwardingActive()
                 } else if manual {
-                    self.toast(DK.tr("Jeszcze nie wykryto połączenia testowego — możesz też potwierdzić ręcznie powyżej",
-                                     "No test call detected yet — call your number or confirm above if your carrier showed activation"))
+                    self.toast(DK.tr("Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie.",
+                                     "No forwarded call detected yet. Call your business number from another phone and try again."))
                 }
             }
         }
