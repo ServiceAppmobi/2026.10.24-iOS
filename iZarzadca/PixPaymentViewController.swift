@@ -224,7 +224,6 @@ final class PixPaymentViewController: UIViewController {
     private let statusLabel = UILabel()
 
     private var currentPixCode: String = ""
-    private var receptionistPaymentIntentId: String?
     private var receptionistCheckoutPending = false
     private var pollTimer: Timer?
     private var isVerifying = false
