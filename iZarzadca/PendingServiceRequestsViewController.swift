@@ -100,7 +100,9 @@ class PendingServiceRequestsViewController: UIViewController, PendingServiceRequ
 
         // 2. Docked bottom bar when list has items
         bottomActionBar = AndroidEnquiryBottomBar(
-            showPromote: true,
+            // Promotion is only available in the empty Awaiting state.
+            // Hide it while the provider has requests waiting for action.
+            showPromote: false,
             onRefresh: { [weak self] in self?.getPendingServiceRequests() },
             onModifyArea: { [weak self] in self?.modifyServiceAreaTapped() },
             onPromote: { [weak self] in
