@@ -46,14 +46,11 @@ final class PaymentHelper: NSObject {
                 LoadingView.hide()
                 guard let self = self, let vc = viewController else { return }
 
-                guard response.result.isSuccess, let raw = response.result.value else {
-                    onError(response.result.error?.localizedDescription ?? Constants.defaultErrorMessage)
-                    return
-                }
-
                 let statusCode = response.response?.statusCode ?? 0
-                let json = JSON(raw)
 
+                // Handle HTTP errors before checking Alamofire's result. Alamofire
+                // represents non-2xx responses as failures, so checking result first
+                // hides the WebService's actual error message behind a generic error.
                 if statusCode == 401 {
                     Helper.removeTokenInfo()
                     vc.presentingViewController?.dismiss(animated: true, completion: nil)
@@ -61,8 +58,17 @@ final class PaymentHelper: NSObject {
                 }
 
                 if statusCode >= 400 {
-                    let msg = json["message"].string ?? json["Message"].string ?? Constants.defaultErrorMessage
+                    let errorJSON = response.data.flatMap { try? JSON(data: $0) } ?? JSON()
+                    let msg = errorJSON["message"].string
+                        ?? errorJSON["Message"].string
+                        ?? response.result.error?.localizedDescription
+                        ?? Constants.defaultErrorMessage
                     onError(msg)
+                    return
+                }
+
+                guard let raw = response.data, let json = try? JSON(data: raw) else {
+                    onError(response.result.error?.localizedDescription ?? Constants.defaultErrorMessage)
                     return
                 }
 
