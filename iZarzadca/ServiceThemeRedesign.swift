@@ -1739,7 +1739,7 @@ final class AndroidEmptyStateView: UIView {
     private let buttonsStack = UIStackView()
     private let containerStack = UIStackView()
     private let refreshButton: UIButton
-    private let promoteButton: UIButton?
+    private let promoteButton: UIButton
     private let modifyAreaButton: UIButton?
 
     private var containerLeading: NSLayoutConstraint!
@@ -1767,13 +1767,11 @@ final class AndroidEmptyStateView: UIView {
             iconName: "arrow.clockwise",
             height: m.primaryButtonHeight
         )
-        self.promoteButton = showPromote
-            ? ServiceTheme.makeAndroidPromotionButton(
-                title: ServiceAppI18n.tr("promote_title"),
-                iconName: "megaphone.fill",
-                height: m.primaryButtonHeight
-            )
-            : nil
+        self.promoteButton = ServiceTheme.makeAndroidPromotionButton(
+            title: ServiceAppI18n.tr("promote_title"),
+            iconName: "megaphone.fill",
+            height: m.primaryButtonHeight
+        )
         self.modifyAreaButton = showModifyServiceArea
             ? ServiceTheme.makeAndroidSolidBlueButton(
                 title: ServiceAppI18n.tr("modify_service_area"),
@@ -1813,12 +1811,10 @@ final class AndroidEmptyStateView: UIView {
 
         // When Promote My Service is enabled (Awaiting tab with 0 requests), put it FIRST as the primary CTA
         // and pair Refresh + Modify Service Area cleanly side-by-side underneath so ALL buttons fit above the fold!
-        if let promoteBtn = promoteButton {
-            promoteBtn.addTarget(self, action: #selector(handlePromote), for: .touchUpInside)
-            promoteBtn.titleLabel?.adjustsFontSizeToFitWidth = true
-            promoteBtn.titleLabel?.minimumScaleFactor = 0.85
-            buttonsStack.addArrangedSubview(promoteBtn)
-        }
+        promoteButton.addTarget(self, action: #selector(handlePromote), for: .touchUpInside)
+        promoteButton.titleLabel?.adjustsFontSizeToFitWidth = true
+        promoteButton.titleLabel?.minimumScaleFactor = 0.85
+        if showPromote { buttonsStack.addArrangedSubview(promoteButton) }
 
         if let areaBtn = modifyAreaButton {
             areaBtn.addTarget(self, action: #selector(handleModifyArea), for: .touchUpInside)
@@ -1904,6 +1900,18 @@ final class AndroidEmptyStateView: UIView {
         messageLabel.text = text
     }
 
+    func setPromotionVisible(_ visible: Bool) {
+        let isVisible = buttonsStack.arrangedSubviews.contains(promoteButton)
+        guard visible != isVisible else { return }
+        if visible {
+            buttonsStack.insertArrangedSubview(promoteButton, at: 0)
+        } else {
+            buttonsStack.removeArrangedSubview(promoteButton)
+            promoteButton.removeFromSuperview()
+        }
+        setNeedsLayout()
+    }
+
     @objc private func handleRefresh() { onRefresh() }
     @objc private func handlePromote() { onPromote?() }
     @objc private func handleModifyArea() { onModifyArea?() }
@@ -1925,7 +1933,7 @@ final class AndroidEnquiryBottomBar: UIView {
     private let outerStack = UIStackView()
     private let refreshBtn: UIButton
     private let areaBtn: UIButton
-    private let promoteBtn: UIButton?
+    private let promoteBtn: UIButton
     private var stackLeading: NSLayoutConstraint!
     private var stackTrailing: NSLayoutConstraint!
     private var lastMetrics: ResponsiveMetrics?
@@ -1937,9 +1945,7 @@ final class AndroidEnquiryBottomBar: UIView {
         let m = ResponsiveMetrics.forView(nil)
         self.refreshBtn = ServiceTheme.makeAndroidOutlinedButton(title: ServiceAppI18n.tr("refresh_list"), iconName: "arrow.clockwise", height: m.compactButtonHeight)
         self.areaBtn = ServiceTheme.makeAndroidSolidBlueButton(title: ServiceAppI18n.tr("modify_service_area"), iconName: "mappin.and.ellipse", height: m.compactButtonHeight)
-        self.promoteBtn = showPromote
-            ? ServiceTheme.makeAndroidPromotionButton(title: ServiceAppI18n.tr("promote_title"), iconName: "megaphone.fill", height: m.secondaryButtonHeight)
-            : nil
+        self.promoteBtn = ServiceTheme.makeAndroidPromotionButton(title: ServiceAppI18n.tr("promote_title"), iconName: "megaphone.fill", height: m.secondaryButtonHeight)
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false
         backgroundColor = .white
@@ -1976,11 +1982,9 @@ final class AndroidEnquiryBottomBar: UIView {
         refreshBtn.widthAnchor.constraint(equalTo: areaBtn.widthAnchor, multiplier: 0.78).isActive = true
         outerStack.addArrangedSubview(row)
 
-        if let pBtn = promoteBtn {
-            pBtn.titleLabel?.font = ServiceTheme.boldFont(m.fontSize(14))
-            pBtn.addTarget(self, action: #selector(handlePromote), for: .touchUpInside)
-            outerStack.addArrangedSubview(pBtn)
-        }
+        promoteBtn.titleLabel?.font = ServiceTheme.boldFont(m.fontSize(14))
+        promoteBtn.addTarget(self, action: #selector(handlePromote), for: .touchUpInside)
+        if showPromote { outerStack.addArrangedSubview(promoteBtn) }
 
         stackLeading = outerStack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: m.horizontalMargin)
         stackTrailing = outerStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -m.horizontalMargin)
@@ -2015,6 +2019,18 @@ final class AndroidEnquiryBottomBar: UIView {
         areaBtn.constraints.first(where: { $0.firstAttribute == .height })?.constant = m.compactButtonHeight
         promoteBtn?.constraints.first(where: { $0.firstAttribute == .height })?.constant = m.secondaryButtonHeight
         [refreshBtn, areaBtn, promoteBtn].compactMap { $0 }.forEach { ServiceTheme.refreshAndroidGradientFrame($0) }
+    }
+
+    func setPromotionVisible(_ visible: Bool) {
+        let isVisible = outerStack.arrangedSubviews.contains(promoteBtn)
+        guard visible != isVisible else { return }
+        if visible {
+            outerStack.addArrangedSubview(promoteBtn)
+        } else {
+            outerStack.removeArrangedSubview(promoteBtn)
+            promoteBtn.removeFromSuperview()
+        }
+        setNeedsLayout()
     }
 
     @objc private func handleRefresh() { onRefresh() }
