@@ -28,7 +28,7 @@ class PendingServiceRequestsViewController: UIViewController, PendingServiceRequ
     private var emptyStateView: AndroidEmptyStateView!
     private var bottomActionBar: AndroidEnquiryBottomBar!
     private var responsiveMapLayout: AndroidResponsiveMapLayout?
-    private var hasActiveAcceptedServiceRequests = false
+    private var hasActiveAcceptedServiceRequests = true
 
     @IBOutlet fileprivate weak var mapView: MKMapView! {
         didSet {
