@@ -75,7 +75,6 @@ class PendingServiceRequestsViewController: UIViewController, PendingServiceRequ
         }
 
         setupAndroidEmptyStateAndActionBar()
-        refreshPromotionAvailability()
         getPendingServiceRequests()
     }
 
@@ -141,10 +140,11 @@ class PendingServiceRequestsViewController: UIViewController, PendingServiceRequ
     /// Promotion is available only when the provider has no active accepted service requests.
     /// Uses the existing read-only EU WebService endpoint; no backend changes.
     private func refreshPromotionAvailability() {
+        // Fail closed until the server confirms that there are no accepted orders.
+        hasActiveAcceptedServiceRequests = true
+        updateEmptyAndBarVisibility()
         guard let token = Helper.getToken(),
               let url = IZURL.getAcceptedServiceRequestsEndpoint else {
-            hasActiveAcceptedServiceRequests = false
-            updateEmptyAndBarVisibility()
             return
         }
 
@@ -163,15 +163,15 @@ class PendingServiceRequestsViewController: UIViewController, PendingServiceRequ
                 if statusCode == HTTPStatusCode.noContent.rawValue {
                     self.hasActiveAcceptedServiceRequests = false
                 } else if let data = response.data, !data.isEmpty,
-                          let json = try? JSON(data: data) {
-                    let orders = json.array
-                        ?? json["items"].array
-                        ?? json["data"].array
-                        ?? json["orders"].array
-                        ?? []
+                          let json = try? JSON(data: data),
+                          let orders = json.array
+                            ?? json["items"].array
+                            ?? json["data"].array
+                            ?? json["orders"].array {
                     self.hasActiveAcceptedServiceRequests = !orders.isEmpty
                 } else {
-                    self.hasActiveAcceptedServiceRequests = false
+                    // Unknown or malformed payload is not proof that the provider is free.
+                    self.hasActiveAcceptedServiceRequests = true
                 }
                 self.updateEmptyAndBarVisibility()
             }
@@ -205,6 +205,7 @@ class PendingServiceRequestsViewController: UIViewController, PendingServiceRequ
     }
 
     @objc func getPendingServiceRequests() {
+        refreshPromotionAvailability()
         guard let token = Helper.getToken() else {
             refreshControl.endRefreshing()
             updateEmptyAndBarVisibility()
