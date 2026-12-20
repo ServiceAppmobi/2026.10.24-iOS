@@ -8,9 +8,9 @@ import Foundation
 extension IZURL {
     // MARK: - Promotion Campaign Flow (AWS FIX9 live contract)
     static let promotionPolicyEndpoint = URL(string: baseWebServiceUrl + "/api/Payment/promotion-policy")
-    static let promotionAudienceEndpoint = URL(string: baseWebServiceUrl + "/api/Payment/promotion-audience")
+    static let promotionAudienceEndpoint = URL(string: baseWebServiceUrl + "/api/Service/GetPromotionRecipients")
     static let promotionQuoteEndpoint = URL(string: baseWebServiceUrl + "/api/Payment/promotion-quote")
-    static let promotionCheckoutEndpoint = URL(string: baseWebServiceUrl + "/api/Payment/promotion-checkout")
+    static let promotionCheckoutEndpoint = URL(string: baseWebServiceUrl + "/api/Payment/create-promotion-payment-intent")
     static let promotionPixEndpoint = URL(string: baseWebServiceUrl + "/api/PixPayment/PromotionPix")
 
     static func promotionCampaignEndpoint(campaignId: String) -> URL? {
