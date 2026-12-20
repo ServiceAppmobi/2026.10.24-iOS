@@ -1298,36 +1298,16 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
         resetWizard: Bool = false,
         completion: (() -> Void)? = nil
     ) {
-        let resolved = (explicitId ?? pendingCampaignId ?? loadPersistedPendingCampaignId() ?? "")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        // The deployed legacy WebService has no promotion-campaign cancel route.
+        // Clearing the client-side stale ID is safe; an unpaid PaymentIntent does not
+        // trigger the Stripe webhook and therefore does not send a promotion.
         setPendingCampaignId(nil)
         hasValidServerQuote = false
         checkoutIdempotencyKey = UUID().uuidString
-
-        guard !resolved.isEmpty,
-              let url = IZURL.promotionCampaignCancelEndpoint(campaignId: resolved),
-              let token = Helper.getToken(), !token.isEmpty else {
-            if resetWizard {
-                renderStep(.chooseService, animated: true)
-            }
-            completion?()
-            return
+        if resetWizard {
+            renderStep(.chooseService, animated: true)
         }
-
-        if showLoader { LoadingView.cover() }
-        AlamofireSessionManager.sharedInstance
-            .request(url, method: .post, headers: ["Authorization": token, "Content-Type": ContentType.json])
-            .responseData { [weak self] _ in
-                if showLoader { LoadingView.hide() }
-                ServiceAppNewRelicLogger.logEvent(
-                    "PromotionEvent",
-                    attributes: ["action": "canceled", "campaignId": resolved]
-                )
-                if resetWizard {
-                    self?.renderStep(.chooseService, animated: true)
-                }
-                completion?()
-            }
+        completion?()
     }
 
     private func performCancelUnpaidPromotion() {
