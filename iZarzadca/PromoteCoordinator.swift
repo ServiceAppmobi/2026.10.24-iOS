@@ -1097,9 +1097,11 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
             step3MinInfoPill.textColor = promoWarnText
         }
 
-        // Quote & Price UI
+        // The deployed legacy endpoint returns the authoritative amount with the Stripe PaymentIntent.
+        // Before checkout, show that the amount will be calculated by Stripe instead of displaying a fake zero.
         let formattedPrice = quotePaymentRequired
-            ? formatPrice(quotePrice, currency: quoteCurrency)
+            ? (quoteTotalAmountMinor > 0 ? formatPrice(quotePrice, currency: quoteCurrency)
+               : NSLocalizedString("Ustalana przez Stripe", comment: ""))
             : NSLocalizedString("Bezpłatna promocja", comment: "")
         if isLoadingQuote {
             step3QuotePill.text = NSLocalizedString("Obliczanie ceny…", comment: "")
@@ -1108,7 +1110,9 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
             step3QuotePill.text = "  ⚠️ \(qErr)  "
             step4PriceLabel.text = formattedPrice
         } else {
-            step3QuotePill.text = String(format: NSLocalizedString("Szacowany koszt: %@", comment: ""), formattedPrice)
+            step3QuotePill.text = quoteTotalAmountMinor > 0
+                ? String(format: NSLocalizedString("Szacowany koszt: %@", comment: ""), formattedPrice)
+                : NSLocalizedString("Cena zostanie wyliczona przez Stripe", comment: "")
             step4PriceLabel.text = formattedPrice
         }
 
