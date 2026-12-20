@@ -1514,42 +1514,59 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
 
     /// Exact Android 1.4.50 PromotionApi: @GET("Payment/promotion-policy")
     private func fetchPromotionPolicy() {
-        guard let token = Helper.getToken(),
-              let url = IZURL.promotionPolicyEndpoint else { return }
+        // The deployed WebService exposes no separate promotion-policy or quote routes.
+        // Its payment endpoint calculates the authoritative amount when the intent is created.
+        policyMinRecipients = Constants.PromoteMinCustomers
+        quoteMinRecipients = Constants.PromoteMinCustomers
+        quotePaymentRequired = true
+        quotePaymentAvailable = true
+        updateUIStateForCurrentStep()
+    }
 
+    private func fetchAudienceCount() {
+        guard let token = Helper.getToken(), let url = IZURL.promotionAudienceEndpoint else { return }
+        isLoadingAudience = true
+        audienceError = nil
+        updateUIStateForCurrentStep()
+        let params: [String: Any] = ["radius": effectiveRadiusKm, "maxRecipients": Constants.PromoteMaxCustomers]
         AlamofireSessionManager.sharedInstance
-            .request(url, method: .get, headers: ["Authorization": token])
+            .request(url, method: .get, parameters: params, encoding: URLEncoding.queryString,
+                     headers: ["Authorization": token])
             .responseData { [weak self] response in
                 guard let self = self else { return }
+                self.isLoadingAudience = false
                 let code = response.response?.statusCode ?? 0
-                guard (200...299).contains(code),
-                      let data = response.data,
-                      let json = try? JSON(data: data) else { return }
-
-                if let minRec = self.jsonInt(json, keys: ["minRecipients", "minimumRecipients", "minCustomerCount"]), minRec > 0 {
-                    self.policyMinRecipients = max(Constants.PromoteMinCustomers, minRec)
+                guard (200...299).contains(code), let data = response.data,
+                      let json = try? JSON(data: data), let recipients = json.array else {
+                    self.hasLoadedAudience = false
+                    self.potentialCustomerCount = 0
+                    self.audienceError = self.extractServerError(from: response.data)
+                        ?? NSLocalizedString("Nie udało się pobrać liczby odbiorców", comment: "")
+                    self.updateUIStateForCurrentStep()
+                    return
                 }
-                if let minTotal = self.jsonInt64(json, keys: ["minimumTotalAmountMinor", "minTotalAmountMinor"]), minTotal > 0 {
-                    self.quoteMinimumTotalAmountMinor = minTotal
-                }
-                if let unitMinor = self.jsonInt64(json, keys: ["unitAmountMinor", "pricePerRecipientMinor"]), unitMinor > 0 {
-                    self.quoteUnitAmountMinor = unitMinor
-                }
-                if let cur = self.jsonString(json, keys: ["currency"]) {
-                    self.quoteCurrencyRaw = cur.lowercased()
-                    self.quoteCurrency = cur.uppercased()
-                }
-                if let decimals = self.jsonInt(json, keys: ["currencyDecimals"]) {
-                    self.quoteCurrencyDecimals = max(0, decimals)
-                }
-                if let payReq = self.jsonBool(json, keys: ["paymentRequired"]) {
-                    self.quotePaymentRequired = payReq
-                }
-                if let payAvail = self.jsonBool(json, keys: ["paymentAvailable"]) {
-                    self.quotePaymentAvailable = payAvail
-                }
+                self.hasLoadedAudience = true
+                self.potentialCustomerCount = recipients.count
+                self.selectedTargetCount = min(max(Constants.PromoteMinCustomers, self.selectedTargetCount),
+                                               max(recipients.count, Constants.PromoteMinCustomers))
+                self.audienceRadiusKm = self.effectiveRadiusKm
                 self.updateUIStateForCurrentStep()
             }
+    }
+
+    private func fetchQuote(completion: ((Bool) -> Void)? = nil) {
+        // Legacy API calculates the exact amount inside create-promotion-payment-intent.
+        // Do not fabricate a local amount or call the non-existent quote endpoint.
+        isLoadingQuote = false
+        hasValidServerQuote = true
+        quotePaymentRequired = true
+        quotePaymentAvailable = true
+        quoteTotalAmountMinor = 0
+        quotePrice = 0
+        quoteCurrency = (user?.country ?? "").uppercased() == "BRAZIL" ? "BRL" : quoteCurrency
+        quoteError = nil
+        updateUIStateForCurrentStep()
+        completion?(true)
     }
 
     /// Exact Android 1.4.50 PromotionApi: @GET("Payment/promotion-audience") -> PromotionAudienceInfo
@@ -1706,285 +1723,101 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
 
     /// Exact Android 1.4.50 PromotionApi: @POST("Payment/promotion-checkout") PromotionCheckout$Request -> PromotionCheckout
     @objc private func payNowTapped() {
-        guard Helper.getToken() != nil, IZURL.promotionCheckoutEndpoint != nil else {
+        guard let token = Helper.getToken(), IZURL.promotionCheckoutEndpoint != nil else {
             present(Helper.standardAlert(NSLocalizedString("Sesja wygasła. Zaloguj się ponownie.", comment: "")), animated: true)
             return
         }
-
-        let serviceId = selectedServiceIndex < serviceOptions.count ? serviceOptions[selectedServiceIndex].id : ""
-        guard !serviceId.isEmpty else {
+        guard selectedServiceIndex < serviceOptions.count else {
             present(Helper.standardAlert(NSLocalizedString("Wybierz usługę przed kontynuowaniem.", comment: "")), animated: true)
             return
         }
-
         guard isAudienceEligible else {
             let warn = String(format: ServiceAppI18n.tr("promo_too_few_recipients"), effectiveMinRecipients)
             present(Helper.standardAlert(warn), animated: true)
             return
         }
-
-        if selectedTargetCount < effectiveMinRecipients {
-            selectedTargetCount = effectiveMinRecipients
-            hasValidServerQuote = false
-        }
-
-        // Always ensure we have an up-to-date server quote matching the minimum payment rule before submitting checkout
-        let needsFreshQuote = !hasValidServerQuote
-            || isLoadingQuote
-            || (quotePaymentRequired && effectiveMinimumTotalAmountMinor > 0 && quoteTotalAmountMinor < effectiveMinimumTotalAmountMinor)
-
-        if needsFreshQuote {
-            LoadingView.cover()
-            fetchQuote { [weak self] success in
-                LoadingView.hide()
-                guard let self = self else { return }
-                guard success, self.hasValidServerQuote else {
-                    self.present(Helper.standardAlert(self.quoteError ?? NSLocalizedString("Nie udało się pobrać wyceny", comment: "")), animated: true)
-                    return
-                }
-                guard self.isAudienceEligible else {
-                    let warn = String(format: ServiceAppI18n.tr("promo_too_few_recipients"), self.effectiveMinRecipients)
-                    self.present(Helper.standardAlert(warn), animated: true)
-                    return
-                }
-                self.executePromotionCheckout(serviceId: serviceId, allowConflictRetry: true)
-            }
-            return
-        }
-
-        executePromotionCheckout(serviceId: serviceId, allowConflictRetry: true)
+        executePromotionCheckout(serviceId: serviceOptions[selectedServiceIndex].id, allowConflictRetry: false)
     }
 
     private func executePromotionCheckout(serviceId: String, allowConflictRetry: Bool) {
-        guard let token = Helper.getToken(),
-              let url = IZURL.promotionCheckoutEndpoint else { return }
-
-        if checkoutIdempotencyKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            checkoutIdempotencyKey = UUID().uuidString
+        guard let token = Helper.getToken(), let url = IZURL.promotionCheckoutEndpoint else { return }
+        let description = (user?.companyDescription ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !description.isEmpty else {
+            present(Helper.standardAlert(NSLocalizedString("Opis firmy nie może być pusty.", comment: "")), animated: true)
+            return
         }
-
-        LoadingView.cover()
-        var params: [String: Any] = [
+        let params: [String: Any] = [
             "serviceId": serviceId,
-            "recipientCount": selectedTargetCount,
-            "expectedTotalAmountMinor": quoteTotalAmountMinor,
-            "expectedCurrency": quoteCurrencyRaw.lowercased(),
-            "expectedPaymentRequired": quotePaymentRequired,
-            "idempotencyKey": checkoutIdempotencyKey
+            "description": description,
+            "radiusKilometers": effectiveRadiusKm,
+            "maxRecipients": selectedTargetCount
         ]
-        if !quotePriceId.isEmpty {
-            params["expectedPriceId"] = quotePriceId
-        }
-
+        LoadingView.cover()
         AlamofireSessionManager.sharedInstance
-            .request(url, method: .post, parameters: params, encoding: JSONEncoding.default, headers: ["Authorization": token, "Content-Type": ContentType.json])
+            .request(url, method: .post, parameters: params, encoding: JSONEncoding.default,
+                     headers: ["Authorization": token, "Content-Type": ContentType.json])
             .responseData { [weak self] response in
                 LoadingView.hide()
                 guard let self = self else { return }
-
                 let code = response.response?.statusCode ?? 0
-
-                // HTTP 409 Conflict = stale quote / pending campaign conflict -> cancel conflicting campaign if returned, refresh quote + new idempotency key!
-                if code == 409 && allowConflictRetry {
-                    var conflictCid: String?
-                    if let data = response.data, let errJson = try? JSON(data: data) {
-                        conflictCid = self.jsonString(errJson, keys: ["campaignId", "pendingCampaignId", "activeCampaignId", "promotionCampaignId"])
-                    }
-                    let refreshAndRetry: () -> Void = {
-                        self.checkoutIdempotencyKey = UUID().uuidString
-                        self.hasValidServerQuote = false
-                        LoadingView.cover()
-                        self.fetchQuote { [weak self] ok in
-                            LoadingView.hide()
-                            guard let self = self else { return }
-                            if ok && self.isAudienceEligible {
-                                self.executePromotionCheckout(serviceId: serviceId, allowConflictRetry: false)
-                            } else {
-                                let msg = self.extractServerError(from: response.data) ?? self.quoteError ?? Constants.defaultErrorMessage
-                                self.present(Helper.standardAlert(msg), animated: true)
-                            }
-                        }
-                    }
-                    if let conflictCid = conflictCid, !conflictCid.isEmpty {
-                        self.cancelPendingCampaign(campaignId: conflictCid, showLoader: false) {
-                            refreshAndRetry()
-                        }
-                    } else {
-                        refreshAndRetry()
-                    }
-                    return
-                }
-
-                guard (200...299).contains(code), let data = response.data else {
+                guard (200...299).contains(code), let data = response.data,
+                      let root = try? JSON(data: data) else {
                     let msg = self.extractServerError(from: response.data)
-                        ?? response.result.error?.localizedDescription
-                        ?? Constants.defaultErrorMessage
+                        ?? response.result.error?.localizedDescription ?? Constants.defaultErrorMessage
                     self.present(Helper.standardAlert(msg), animated: true)
                     return
                 }
-
-                guard let json = try? JSON(data: data) else {
+                // Legacy WebService wraps PaymentIntentResponse in { response: {...}, recipientsCount, validUntil }.
+                let payment = root["response"].exists() ? root["response"] : root
+                let clientSecret = self.jsonString(payment, keys: ["clientSecret", "ClientSecret"]) ?? ""
+                let customerId = self.jsonString(payment, keys: ["customerId", "CustomerId"]) ?? ""
+                let ephemeralKey = self.jsonString(payment, keys: ["ephemeralKey", "EphemeralKey"]) ?? ""
+                guard !clientSecret.isEmpty else {
                     self.present(Helper.standardAlert(Constants.defaultErrorMessage), animated: true)
                     return
                 }
-
-                let campaignId = self.jsonString(json, keys: ["campaignId", "promotionCampaignId", "id"]) ?? ""
-                let clientSecret = self.jsonString(json, keys: ["clientSecret", "paymentIntentClientSecret"]) ?? ""
-                let serverKey = self.jsonString(json, keys: ["publishableKey", "stripePublishableKey"]) ?? ""
-                let publishableKey = !serverKey.isEmpty ? serverKey : Constants.stripePublishableKey
-                let currency = (self.jsonString(json, keys: ["currency"]) ?? self.quoteCurrency).uppercased()
-                let paymentRequired = self.jsonBool(json, keys: ["paymentRequired"]) ?? self.quotePaymentRequired
-                let status = (self.jsonString(json, keys: ["status"]) ?? "").lowercased()
-
-                let customerObj = self.jsonValue(json, keys: ["customer"]) ?? JSON.null
-                let customerId = self.jsonString(customerObj, keys: ["id", "customerId"])
-                    ?? self.jsonString(json, keys: ["customerId"]) ?? ""
-                let ephemeralKeySecret = self.jsonString(customerObj, keys: ["ephemeralKeySecret"])
-                    ?? self.jsonString(json, keys: ["ephemeralKeySecret"]) ?? ""
-
-                if let minor = self.jsonInt64(json, keys: ["totalAmountMinor", "amountMinor"]), minor > 0 {
-                    let divisor = pow(10.0, Double(max(0, self.quoteCurrencyDecimals)))
-                    self.quoteTotalAmountMinor = minor
-                    self.quotePrice = Double(minor) / divisor
-                }
-                self.quoteCurrency = currency
-                self.quoteCurrencyRaw = currency.lowercased()
-
-                if !campaignId.isEmpty {
-                    self.setPendingCampaignId(campaignId)
-                }
-
-                // Free / fee-waived / already-completed campaign requires no Stripe PaymentSheet
-                if !paymentRequired || status == "succeeded" || status == "paid" || status == "active" || status == "completed" {
-                    self.isPaymentCompleted = true
-                    self.verifyAndFinishPromotion(campaignId: campaignId)
-                    return
-                }
-
-                // Always configure BOTH StripeAPI & STPAPIClient before PaymentSheet init
+                let publishableKey = Constants.stripePublishableKey
                 StripeAPI.defaultPublishableKey = publishableKey
                 STPAPIClient.shared.publishableKey = publishableKey
-
-                let launchCard: () -> Void = {
-                    guard !clientSecret.isEmpty else {
-                        let msg = self.jsonString(json, keys: ["message", "detail"]) ?? Constants.defaultErrorMessage
-                        self.present(Helper.standardAlert(msg), animated: true)
-                        return
-                    }
-                    var cfg = PaymentSheet.Configuration()
-                    cfg.merchantDisplayName = "ServiceApp"
-                    cfg.returnURL = Constants.stripeReturnURL
-                    cfg.allowsDelayedPaymentMethods = true
-                    cfg.savePaymentMethodOptInBehavior = .requiresOptOut
-                    cfg.billingDetailsCollectionConfiguration.attachDefaultsToPaymentMethod = true
-                    if let u = self.user {
-                        let fullName = [u.name, u.lastname].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.joined(separator: " ")
-                        if !fullName.isEmpty { cfg.defaultBillingDetails.name = fullName }
-                        if !u.email.isEmpty { cfg.defaultBillingDetails.email = u.email }
-                        if !u.phone.isEmpty { cfg.defaultBillingDetails.phone = u.phone }
-                        let line1 = [u.street, u.number].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.joined(separator: " ")
-                        if !line1.isEmpty { cfg.defaultBillingDetails.address.line1 = line1 }
-                        if !u.city.isEmpty { cfg.defaultBillingDetails.address.city = u.city }
-                        if !u.postalCode.isEmpty { cfg.defaultBillingDetails.address.postalCode = u.postalCode }
-                    }
-                    let resolvedCustId = !customerId.isEmpty ? customerId : (json["customer"].string ?? json["stripeCustomerId"].string ?? "")
-                    let resolvedEphKey = !ephemeralKeySecret.isEmpty ? ephemeralKeySecret : (json["ephemeralKey"].string ?? json["customerEphemeralKeySecret"].string ?? "")
-                    if !resolvedCustId.isEmpty, !resolvedEphKey.isEmpty {
-                        cfg.customer = .init(id: resolvedCustId, ephemeralKeySecret: resolvedEphKey)
-                    }
-                    let sheet = PaymentSheet(paymentIntentClientSecret: clientSecret, configuration: cfg)
-                    self.activePaymentSheet = sheet
-                    sheet.present(from: self) { result in
-                        self.activePaymentSheet = nil
-                        switch result {
-                        case .completed:
-                            self.isPaymentCompleted = true
-                            self.verifyAndFinishPromotion(campaignId: campaignId)
-                        case .canceled:
-                            self.cancelPendingCampaign(campaignId: campaignId, showLoader: true)
-                        case .failed(let err):
-                            self.cancelPendingCampaign(campaignId: campaignId, showLoader: false)
-                            self.present(Helper.standardAlert(err.localizedDescription), animated: true)
-                        }
-                    }
+                var cfg = PaymentSheet.Configuration()
+                cfg.merchantDisplayName = "ServiceApp"
+                cfg.returnURL = Constants.stripeReturnURL
+                cfg.allowsDelayedPaymentMethods = true
+                if !customerId.isEmpty && !ephemeralKey.isEmpty {
+                    cfg.customer = .init(id: customerId, ephemeralKeySecret: ephemeralKey)
                 }
-
-                if currency == "BRL", !campaignId.isEmpty {
-                    let amountText = self.formatPrice(self.quotePrice, currency: "BRL")
-                    PixPaymentChoiceViewController.present(
-                        from: self,
-                        amountDisplay: amountText,
-                        onPixSelected: {
-                            let pixVC = PixPaymentViewController(
-                                mode: .promotion(campaignId: campaignId),
-                                defaultName: self.user?.companyName ?? "",
-                                defaultEmail: self.user?.email ?? "",
-                                amountDisplay: amountText,
-                                onPaid: {
-                                    self.isPaymentCompleted = true
-                                    self.verifyAndFinishPromotion(campaignId: campaignId)
-                                },
-                                onFallbackToCard: launchCard,
-                                onCancel: {
-                                    self.cancelPendingCampaign(campaignId: campaignId, showLoader: true)
-                                }
-                            )
-                            let nav = UINavigationController(rootViewController: pixVC)
-                            nav.modalPresentationStyle = .fullScreen
-                            self.present(nav, animated: true)
-                        },
-                        onCardSelected: launchCard,
-                        onCancel: {
-                            self.cancelPendingCampaign(campaignId: campaignId, showLoader: true)
-                        }
-                    )
-                } else {
-                    launchCard()
+                let sheet = PaymentSheet(paymentIntentClientSecret: clientSecret, configuration: cfg)
+                self.activePaymentSheet = sheet
+                sheet.present(from: self) { result in
+                    self.activePaymentSheet = nil
+                    switch result {
+                    case .completed:
+                        self.isPaymentCompleted = true
+                        self.verifyAndFinishPromotion(campaignId: "")
+                    case .canceled:
+                        break // No legacy cancel endpoint exists; an unpaid PaymentIntent sends no promotion.
+                    case .failed(let err):
+                        self.present(Helper.standardAlert(err.localizedDescription), animated: true)
+                    }
                 }
             }
     }
 
     private func verifyAndFinishPromotion(campaignId: String) {
-        let completeSuccess: () -> Void = {
-            self.isPaymentCompleted = true
-            self.setPendingCampaignId(nil)
-            let successMsg = NSLocalizedString("Płatność zakończona pomyślnie. Promocja została wysłana do odbiorców!", comment: "")
-            ServiceAppNotificationManager.shared.deliverLocalAndInAppNotification(
-                identifier: "serviceapp.promotion.\(campaignId.isEmpty ? UUID().uuidString : campaignId)",
-                title: ServiceAppI18n.tr("promote_service"),
-                body: successMsg,
-                type: "promotion_sent",
-                userInfo: ["type": "promotion_sent"]
-            )
-            self.present(Helper.standardAlert(successMsg) {
-                self.dismiss(animated: true)
-            }, animated: true)
-        }
-
-        guard !campaignId.isEmpty,
-              let verifyUrl = IZURL.promotionCampaignVerifyEndpoint(campaignId: campaignId),
-              let token = Helper.getToken() else {
-            completeSuccess()
-            return
-        }
-
-        LoadingView.cover()
-        AlamofireSessionManager.sharedInstance
-            .request(verifyUrl, method: .post, headers: ["Authorization": token, "Content-Type": ContentType.json])
-            .responseData { [weak self] response in
-                LoadingView.hide()
-                guard let self = self else { return }
-                let code = response.response?.statusCode ?? 0
-                if (200...299).contains(code) {
-                    completeSuccess()
-                } else {
-                    let msg = self.extractServerError(from: response.data) ?? Constants.defaultErrorMessage
-                    self.present(Helper.standardAlert(msg), animated: true)
-                }
-            }
+        isPaymentCompleted = true
+        setPendingCampaignId(nil)
+        let successMsg = NSLocalizedString("Płatność zakończona pomyślnie. Promocja zostanie wysłana do odbiorców po potwierdzeniu płatności przez Stripe.", comment: "")
+        ServiceAppNotificationManager.shared.deliverLocalAndInAppNotification(
+            identifier: "serviceapp.promotion.\(UUID().uuidString)",
+            title: ServiceAppI18n.tr("promote_service"),
+            body: successMsg,
+            type: "promotion_sent",
+            userInfo: ["type": "promotion_sent"]
+        )
+        present(Helper.standardAlert(successMsg) { self.dismiss(animated: true) }, animated: true)
     }
 
-    // MARK: - Map & Geocoding Helpers
+        // MARK: - Map & Geocoding Helpers
 
     private func geocodeProviderLocation() {
         if let u = user, (abs(u.lat) > 0.0001 || abs(u.lng) > 0.0001) {
