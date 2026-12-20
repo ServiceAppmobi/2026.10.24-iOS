@@ -2017,7 +2017,7 @@ final class AndroidEnquiryBottomBar: UIView {
         stackTrailing.constant = -m.horizontalMargin
         refreshBtn.constraints.first(where: { $0.firstAttribute == .height })?.constant = m.compactButtonHeight
         areaBtn.constraints.first(where: { $0.firstAttribute == .height })?.constant = m.compactButtonHeight
-        promoteBtn?.constraints.first(where: { $0.firstAttribute == .height })?.constant = m.secondaryButtonHeight
+        promoteBtn.constraints.first(where: { $0.firstAttribute == .height })?.constant = m.secondaryButtonHeight
         [refreshBtn, areaBtn, promoteBtn].compactMap { $0 }.forEach { ServiceTheme.refreshAndroidGradientFrame($0) }
     }
 
