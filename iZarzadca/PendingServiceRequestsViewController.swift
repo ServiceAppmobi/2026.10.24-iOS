@@ -75,7 +75,6 @@ class PendingServiceRequestsViewController: UIViewController, PendingServiceRequ
         }
 
         setupAndroidEmptyStateAndActionBar()
-        getPendingServiceRequests()
     }
 
     override func viewDidLayoutSubviews() {
@@ -179,7 +178,8 @@ class PendingServiceRequestsViewController: UIViewController, PendingServiceRequ
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        refreshPromotionAvailability()
+        // One shared refresh path updates both pending requests and promotion availability.
+        getPendingServiceRequests()
     }
 
     private func modifyServiceAreaTapped() {
