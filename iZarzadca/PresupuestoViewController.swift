@@ -321,6 +321,7 @@ final class PresupuestoViewController: DKScreenViewController {
     private var quoteSort = "newest"
     private var quoteItems: [[String: Any]] = []
     private var activeQuotePreview: UIDocumentInteractionController?
+    private var archivedQuoteId: String?
     private var step = 1
     private var countryIndex = 2            // Bolivia, as in the prototype
     private var trade = "Electricista"
@@ -992,8 +993,11 @@ final class PresupuestoViewController: DKScreenViewController {
         AF.request(url, method: .post, parameters: payload, encoding: JSONEncoding.default,
                    headers: ["Authorization": token, "Content-Type": "application/json"])
             .validate().responseJSON { [weak self] response in
-                if response.error != nil {
-                    self?.toast("Pago confirmado, pero no se pudo archivar el PDF. Contacta con soporte.")
+                guard let self else { return }
+                if let json = response.value as? [String: Any], let id = json["id"] as? String {
+                    self.archivedQuoteId = id
+                } else {
+                    self.toast("Pago confirmado, pero no se pudo archivar el PDF. Contacta con soporte.")
                 }
             }
     }
@@ -1061,19 +1065,24 @@ final class PresupuestoViewController: DKScreenViewController {
     }
 
     private func share(_ channel: PresupuestoChannel, from source: UIView) {
-        let item = PresupuestoShareItem(item: message(for: channel), subject: "Presupuesto + Garantía + Manual de Uso", typeIdentifier: "public.plain-text")
-        let activity = UIActivityViewController(activityItems: [item], applicationActivities: nil)
-        activity.popoverPresentationController?.sourceView = source
-        activity.popoverPresentationController?.sourceRect = source.bounds
-        activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
-            guard let self = self, completed else { return }
-            if !self.sentChannels.contains(channel) { self.sentChannels.append(channel) }
-            self.rebuild()
-            self.toast("Enviado por \(channel.name)")
+        guard let id = archivedQuoteId,
+              let token = Helper.getToken(),
+              let url = URL(string: IZURL.secureBaseWebServiceUrl + "/api/Presupuesto/Download/\\(id)") else {
+            toast("El PDF todavía no está archivado. No se puede compartir.")
+            return
         }
-        present(activity, animated: true)
+        AF.request(url, headers: ["Authorization": token]).validate().responseData { [weak self] response in
+            guard let self, let data = response.data else {
+                self?.toast("No se pudo descargar el PDF")
+                return
+            }
+            let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("Presupuesto-\\(id).pdf")
+            do {
+                try data.write(to: fileURL, options: .atomic)
+                let activity = UIActivityViewController(activityItems: [fileURL], applicationActivities: nil)
+                activity.popoverPresentationController?.sourceView = source
+                activity.popoverPresentationController?.sourceRect = source.bounds
+                self.present(activity, animated: true)
+            } catch { self.toast("No se pudo compartir el PDF") }
+        }
     }
-}
-
-
-extension PresupuestoViewController: UIDocumentInteractionControllerDelegate {}
