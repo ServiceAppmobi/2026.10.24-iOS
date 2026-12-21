@@ -1067,7 +1067,7 @@ final class PresupuestoViewController: DKScreenViewController {
     private func share(_ channel: PresupuestoChannel, from source: UIView) {
         guard let id = archivedQuoteId,
               let token = Helper.getToken(),
-              let url = URL(string: IZURL.secureBaseWebServiceUrl + "/api/Presupuesto/Download/\\(id)") else {
+              let url = URL(string: IZURL.secureBaseWebServiceUrl + "/api/Presupuesto/Download/\(id)") else {
             toast("El PDF todavía no está archivado. No se puede compartir.")
             return
         }
@@ -1076,7 +1076,7 @@ final class PresupuestoViewController: DKScreenViewController {
                 self?.toast("No se pudo descargar el PDF")
                 return
             }
-            let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("Presupuesto-\\(id).pdf")
+            let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("Presupuesto-\(id).pdf")
             do {
                 try data.write(to: fileURL, options: .atomic)
                 let activity = UIActivityViewController(activityItems: [fileURL], applicationActivities: nil)
