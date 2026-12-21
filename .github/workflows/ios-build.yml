@@ -1,0 +1,51 @@
+name: iOS simulator build
+
+on:
+  pull_request:
+    paths:
+      - "iZarzadca/**"
+      - "ServiceApp.xcodeproj/**"
+      - "Podfile"
+      - "Podfile.lock"
+      - ".github/workflows/ios-build.yml"
+  push:
+    branches:
+      - main
+      - feature/presupuesto-all-quotes-20261221
+    paths:
+      - "iZarzadca/**"
+      - "ServiceApp.xcodeproj/**"
+      - "Podfile"
+      - "Podfile.lock"
+      - ".github/workflows/ios-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: Cache CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: |
+            Pods
+            ~/Library/Caches/CocoaPods
+          key: ${{ runner.os }}-pods-${{ hashFiles('Podfile.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pods-
+      - name: Install CocoaPods
+        run: pod install
+      - name: Build iOS simulator target
+        run: |
+          xcodebuild build \
+            -workspace ServiceApp.xcworkspace \
+            -scheme iZarzadca \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
