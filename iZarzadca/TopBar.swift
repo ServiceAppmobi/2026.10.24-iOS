@@ -391,7 +391,7 @@ enum OrderServiceProgressHeader {
         // Shift only the main content container, never the sticky footer.
         func containsServiceRequestContent(_ candidate: UIView) -> Bool {
             if candidate is UIScrollView { return true }
-            if candidate.subviews.contains(where: { $0 is UITableView || $0 is MKMapView }) { return true }
+            if candidate.subviews.contains(where: { $0 is UITableView }) { return true }
             return candidate.subviews.contains(where: containsServiceRequestContent)
         }
 
