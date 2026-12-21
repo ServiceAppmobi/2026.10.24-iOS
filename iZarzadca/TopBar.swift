@@ -388,18 +388,27 @@ enum OrderServiceProgressHeader {
             header.heightAnchor.constraint(equalToConstant: height)
         ])
 
-        // Move each existing root content view below the header without
-        // changing its internal layout, footer actions, or scroll behaviour.
-        let rootContentTopConstraints = controller.view.constraints.filter { constraint in
-            guard constraint.firstAttribute == .top,
-                  let firstView = constraint.firstItem as? UIView,
-                  firstView !== header,
-                  controller.view.subviews.contains(where: { $0 === firstView }) else { return false }
-            return constraint.secondItem === controller.view ||
-                constraint.secondItem === controller.view.safeAreaLayoutGuide ||
-                constraint.secondItem is UILayoutGuide
+        // Shift only the main content container, never the sticky footer.
+        func containsServiceRequestContent(_ candidate: UIView) -> Bool {
+            if candidate is UIScrollView { return true }
+            if candidate.subviews.contains(where: { $0 is UITableView || $0 is MKMapView }) { return true }
+            return candidate.subviews.contains(where: containsServiceRequestContent)
         }
-        rootContentTopConstraints.forEach { $0.constant += height }
+
+        let contentRoot: UIView?
+        if clampedStep == 1 {
+            contentRoot = controller.view.subviews.first {
+                ($0 as? UILabel)?.text == NSLocalizedString("Krok 1 z 5", comment: "")
+            }
+        } else {
+            contentRoot = controller.view.subviews.first(where: containsServiceRequestContent)
+        }
+
+        if let contentRoot {
+            controller.view.constraints
+                .filter { $0.firstItem === contentRoot && $0.firstAttribute == .top }
+                .forEach { $0.constant += height }
+        }
 
         if clampedStep == 1 {
             controller.view.subviews.compactMap { $0 as? UILabel }
