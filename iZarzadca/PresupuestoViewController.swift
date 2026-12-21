@@ -961,6 +961,7 @@ final class PresupuestoViewController: DKScreenViewController {
                     self.finishPayingWithError(msg)
                     return
                 }
+                self.archiveQuote(paymentIntentId: paymentIntentId, currency: json["currency"].string ?? "USD")
                 self.isPaying = false
                 self.pendingPaymentIntentId = ""
                 self.transaction = json["transactionId"].string
@@ -968,6 +969,32 @@ final class PresupuestoViewController: DKScreenViewController {
                     ?? paymentIntentId
                 self.go(to: 4)
                 self.toast("Pago confirmado")
+            }
+    }
+
+
+    private func archiveQuote(paymentIntentId: String, currency: String) {
+        guard let token = Helper.getToken() else { return }
+        let services = selected.map { $0.name }.joined(separator: ", ")
+        let payload: [String: Any] = [
+            "paymentIntentId": paymentIntentId,
+            "documentNumber": form.docNumber,
+            "customerName": form.client,
+            "customerEmail": form.emailClient,
+            "serviceName": trade,
+            "address": form.address,
+            "providerName": form.company,
+            "description": services,
+            "amount": total,
+            "currency": currency
+        ]
+        guard let url = URL(string: IZURL.secureBaseWebServiceUrl + "/api/Presupuesto/Archive") else { return }
+        AF.request(url, method: .post, parameters: payload, encoding: JSONEncoding.default,
+                   headers: ["Authorization": token, "Content-Type": "application/json"])
+            .validate().responseJSON { [weak self] response in
+                if response.error != nil {
+                    self?.toast("Pago confirmado, pero no se pudo archivar el PDF. Contacta con soporte.")
+                }
             }
     }
 
@@ -1047,3 +1074,6 @@ final class PresupuestoViewController: DKScreenViewController {
         present(activity, animated: true)
     }
 }
+
+
+extension PresupuestoViewController: UIDocumentInteractionControllerDelegate {}
