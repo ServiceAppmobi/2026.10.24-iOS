@@ -1,0 +1,21 @@
+name: Validate iOS ServiceApp
+
+on:
+  push:
+    branches: [ feature/presupuesto-sharepoint-documents ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve Swift packages
+        run: xcodebuild -resolvePackageDependencies -workspace ServiceApp.xcworkspace -scheme iZarzadca
+
+      - name: Build iOS Simulator target (no signing, no TestFlight upload)
+        run: xcodebuild -workspace ServiceApp.xcworkspace -scheme iZarzadca -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
