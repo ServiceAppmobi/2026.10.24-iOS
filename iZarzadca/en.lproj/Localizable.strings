@@ -302,3 +302,4 @@
 
 "Usuń konto" = "Delete account";
 "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "Are you sure you want to delete your account? This cannot be undone.";
+"order_progress_step" = "Step %d of 5";
