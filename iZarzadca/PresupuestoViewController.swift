@@ -962,7 +962,7 @@ final class PresupuestoViewController: DKScreenViewController {
                     self.finishPayingWithError(msg)
                     return
                 }
-                self.archiveQuote(paymentIntentId: paymentIntentId, currency: json["currency"].string ?? "USD") { [weak self] archivedId in
+                self.archiveQuote(paymentIntentId: paymentIntentId, currency: json["currency"].string ?? "USD", packageName: chosen.apiValue) { [weak self] archivedId in
                     guard let self else { return }
                     guard let archivedId else {
                         // Keep the confirmed PaymentIntent so the user can retry
@@ -983,7 +983,7 @@ final class PresupuestoViewController: DKScreenViewController {
     }
 
 
-    private func archiveQuote(paymentIntentId: String, currency: String,
+    private func archiveQuote(paymentIntentId: String, currency: String, packageName: String,
                                completion: @escaping (String?) -> Void) {
         guard let token = Helper.getToken() else { completion(nil); return }
         let services = selected.map { $0.name }.joined(separator: ", ")
@@ -997,7 +997,22 @@ final class PresupuestoViewController: DKScreenViewController {
             "providerName": form.company,
             "description": services,
             "amount": total,
-            "currency": currency
+            "currency": currency,
+            "date": form.date,
+            "installationDate": form.installDate,
+            "country": country.name,
+            "countryCode": country.code,
+            "countryLaw": country.law,
+            "countryDescription": country.desc,
+            "taxId": form.taxId,
+            "providerPhone": form.whatsapp,
+            "providerEmail": form.emailCompany,
+            "paymentMethod": form.paymentMethod,
+            "packageName": packageName,
+            "labor": Self.number(form.labor),
+            "materials": Self.number(form.materials),
+            "discount": Self.number(form.discount),
+            "services": selected.map { ["name": $0.name, "price": $0.price] }
         ]
         guard let url = URL(string: IZURL.secureBaseWebServiceUrl + "/api/Presupuesto/Archive") else {
             completion(nil)
