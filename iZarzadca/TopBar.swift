@@ -341,3 +341,82 @@ final class TopBar: UIView {
         actions.onTrailingTap?()
     }
 }
+
+
+// MARK: - Shared Service Request Progress Header
+
+enum OrderServiceProgressHeader {
+    static let height: CGFloat = 88
+
+    static func install(on controller: UIViewController, step: Int) {
+        let clampedStep = min(max(step, 1), 5)
+        let metrics = ResponsiveMetrics.forView(controller.view)
+        let promoBlue = UIColor(red: 22/255.0, green: 65/255.0, blue: 148/255.0, alpha: 1.0)
+        let progressCyan = UIColor(red: 89/255.0, green: 201/255.0, blue: 247/255.0, alpha: 1.0)
+        let border = UIColor(red: 226/255.0, green: 232/255.0, blue: 240/255.0, alpha: 1.0)
+        let caption = String(format: NSLocalizedString("order_progress_step", comment: ""), clampedStep)
+
+        let header = TopBar(
+            state: TopBar.State(
+                title: NSLocalizedString("Zamówienie zlecenia", comment: ""),
+                showsBackButton: false,
+                trailing: .none,
+                stepProgress: TopBar.StepProgress(
+                    caption: caption,
+                    percentText: "\(clampedStep * 20)%",
+                    progress: Float(clampedStep) / 5.0,
+                    accentColor: promoBlue,
+                    fillColor: progressCyan,
+                    captionColor: promoBlue,
+                    trackColor: border
+                ),
+                backgroundColor: UIColor(red: 248/255.0, green: 250/255.0, blue: 252/255.0, alpha: 1.0),
+                titleColor: UIColor(red: 15/255.0, green: 23/255.0, blue: 42/255.0, alpha: 1.0),
+                accentColor: promoBlue,
+                borderColor: border,
+                backButtonBackgroundColor: .white,
+                backButtonIconTint: promoBlue,
+                metrics: metrics
+            )
+        )
+        header.translatesAutoresizingMaskIntoConstraints = false
+        controller.view.addSubview(header)
+        NSLayoutConstraint.activate([
+            header.topAnchor.constraint(equalTo: controller.view.safeAreaLayoutGuide.topAnchor),
+            header.leadingAnchor.constraint(equalTo: controller.view.leadingAnchor),
+            header.trailingAnchor.constraint(equalTo: controller.view.trailingAnchor),
+            header.heightAnchor.constraint(equalToConstant: height)
+        ])
+
+        // Move each existing root content view below the header without
+        // changing its internal layout, footer actions, or scroll behaviour.
+        let rootContentTopConstraints = controller.view.constraints.filter { constraint in
+            guard constraint.firstAttribute == .top,
+                  let firstView = constraint.firstItem as? UIView,
+                  firstView !== header,
+                  controller.view.subviews.contains(where: { $0 === firstView }) else { return false }
+            return constraint.secondItem === controller.view ||
+                constraint.secondItem === controller.view.safeAreaLayoutGuide ||
+                constraint.secondItem is UILayoutGuide
+        }
+        rootContentTopConstraints.forEach { $0.constant += height }
+
+        if clampedStep == 1 {
+            controller.view.subviews.compactMap { $0 as? UILabel }
+                .filter { $0.text == NSLocalizedString("Krok 1 z 5", comment: "") }
+                .forEach { $0.isHidden = true }
+        }
+
+        let legacyProgressName = "barPROGRESSstep\(clampedStep)of5"
+        func hideLegacyProgress(in view: UIView) {
+            if let imageView = view as? UIImageView,
+               let legacyImage = UIImage(named: legacyProgressName),
+               imageView.image == legacyImage {
+                imageView.isHidden = true
+            }
+            view.subviews.forEach(hideLegacyProgress)
+        }
+        hideLegacyProgress(in: controller.view)
+        controller.view.bringSubviewToFront(header)
+    }
+}
