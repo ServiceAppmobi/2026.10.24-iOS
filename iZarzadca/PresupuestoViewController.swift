@@ -314,7 +314,7 @@ private final class PresupuestoShareItem: NSObject, UIActivityItemSource {
 
 // MARK: - Screen
 
-final class PresupuestoViewController: DKScreenViewController {
+final class PresupuestoViewController: DKScreenViewController, UIDocumentInteractionControllerDelegate {
 
     private var showingAllQuotes = false
     private var quoteSearch = ""
@@ -1090,6 +1090,12 @@ final class PresupuestoViewController: DKScreenViewController {
             self.go(to: 1)
         }
         return [paid, DKCard(sendViews, spacing: 10), restart]
+    }
+
+    func documentInteractionControllerViewControllerForPreview(
+        _ controller: UIDocumentInteractionController
+    ) -> UIViewController {
+        self
     }
 
     private func share(_ channel: PresupuestoChannel, from source: UIView) {
