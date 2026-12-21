@@ -891,26 +891,26 @@ final class PresupuestoViewController: DKScreenViewController {
         let pageRect = CGRect(x: 0, y: 0, width: 595, height: 842)
         let renderer = UIGraphicsPDFRenderer(bounds: pageRect)
         var lines = [
-            "Empresa: \\(form.company)",
-            "Identificación fiscal: \\(form.taxId)",
-            "WhatsApp: \\(form.whatsapp)",
-            "Cliente: \\(form.client)",
-            "Correo cliente: \\(payment.emailClient)",
-            "Dirección: \\(form.address)",
-            "País: \\(country.name)",
-            "Oficio: \\(trade)",
-            "Documento: \\(form.docNumber)",
-            "Fecha: \\(form.date)",
-            "Fecha de instalación: \\(form.installDate)",
+            "Empresa: \(form.company)",
+            "Identificación fiscal: \(form.taxId)",
+            "WhatsApp: \(form.whatsapp)",
+            "Cliente: \(form.client)",
+            "Correo cliente: \(payment.emailClient)",
+            "Dirección: \(form.address)",
+            "País: \(country.name)",
+            "Oficio: \(trade)",
+            "Documento: \(form.docNumber)",
+            "Fecha: \(form.date)",
+            "Fecha de instalación: \(form.installDate)",
             "",
             "DETALLE DE SERVICIOS"
         ]
-        for item in selected { lines.append("\\(item.name): \\(Self.money(item.price))") }
-        lines.append("Mano de obra: \\(Self.money(Self.number(form.labor)))")
-        lines.append("Materiales: \\(Self.money(Self.number(form.materials)))")
-        lines.append("Descuento: \\(Self.money(Self.number(form.discount)))")
-        lines.append("TOTAL: \\(Self.money(total))")
-        lines.append("Forma de pago indicada: \\(form.paymentMethod)")
+        for item in selected { lines.append("\(item.name): \(Self.money(item.price))") }
+        lines.append("Mano de obra: \(Self.money(Self.number(form.labor)))")
+        lines.append("Materiales: \(Self.money(Self.number(form.materials)))")
+        lines.append("Descuento: \(Self.money(Self.number(form.discount)))")
+        lines.append("TOTAL: \(Self.money(total))")
+        lines.append("Forma de pago indicada: \(form.paymentMethod)")
         lines.append("")
         lines.append("MARCO NORMATIVO")
         lines.append(country.law)
@@ -960,7 +960,7 @@ final class PresupuestoViewController: DKScreenViewController {
         let safeNumber = form.docNumber.replacingOccurrences(of: "[^A-Za-z0-9._-]", with: "_", options: .regularExpression)
         let params: [String: Any] = [
             "paymentIntentId": paymentIntentId,
-            "fileName": "Presupuesto-\\(safeNumber).pdf",
+            "fileName": "Presupuesto-\(safeNumber).pdf",
             "contentBase64": pdf.base64EncodedString()
         ]
         let headers = ["Authorization": token, "Content-Type": ContentType.json]
