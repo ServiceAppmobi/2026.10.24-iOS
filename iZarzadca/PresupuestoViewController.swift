@@ -316,6 +316,11 @@ private final class PresupuestoShareItem: NSObject, UIActivityItemSource {
 
 final class PresupuestoViewController: DKScreenViewController {
 
+    private var showingAllQuotes = false
+    private var quoteSearch = ""
+    private var quoteSort = "newest"
+    private var quoteItems: [[String: Any]] = []
+    private var activeQuotePreview: UIDocumentInteractionController?
     private var step = 1
     private var countryIndex = 2            // Bolivia, as in the prototype
     private var trade = "Electricista"
@@ -384,7 +389,8 @@ final class PresupuestoViewController: DKScreenViewController {
     override func buildContent() -> [UIView] {
         totalLabels = []
         breakdownLabels = []
-        var views: [UIView] = [headerCard()]
+        var views: [UIView] = [headerCard(), quoteTabs()]
+        if showingAllQuotes { views.append(contentsOf: allQuotesViews()); return views }
         switch step {
         case 1: views.append(contentsOf: dataStep())
         case 2: views.append(contentsOf: packageStep())
@@ -392,6 +398,103 @@ final class PresupuestoViewController: DKScreenViewController {
         default: views.append(contentsOf: sendStep())
         }
         return views
+    }
+
+
+    private func quoteTabs() -> UIView {
+        let control = UISegmentedControl(items: ["New Quote", "All Quotes"])
+        control.selectedSegmentIndex = showingAllQuotes ? 1 : 0
+        control.selectedSegmentTintColor = DK.blue
+        control.setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)
+        control.addTarget(self, action: #selector(quoteTabChanged(_:)), for: .valueChanged)
+        return control
+    }
+
+    @objc private func quoteTabChanged(_ sender: UISegmentedControl) {
+        showingAllQuotes = sender.selectedSegmentIndex == 1
+        if showingAllQuotes { loadAllQuotes() } else { rebuild() }
+    }
+
+    private func allQuotesViews() -> [UIView] {
+        let search = UITextField()
+        search.placeholder = "Buscar cliente o servicio"
+        search.text = quoteSearch
+        search.borderStyle = .roundedRect
+        search.addTarget(self, action: #selector(quoteSearchChanged(_:)), for: .editingChanged)
+        let sort = DKButton(title: quoteSort == "newest" ? "Más recientes" : "Más antiguos", symbol: "arrow.up.arrow.down", style: .outline)
+        sort.onTap = { [weak self] in
+            guard let self else { return }
+            self.quoteSort = self.quoteSort == "newest" ? "oldest" : "newest"
+            self.loadAllQuotes()
+        }
+        var views: [UIView] = [search, sort]
+        if quoteItems.isEmpty {
+            views.append(DK.label("Todavía no hay documentos creados en Presupuesto.", size: 14, color: DK.muted))
+        }
+        for item in quoteItems {
+            let customer = item["customerName"] as? String ?? ""
+            let service = item["serviceName"] as? String ?? ""
+            let amount = item["amount"] as? NSNumber ?? 0
+            let currency = item["currency"] as? String ?? ""
+            let date = String((item["createdUtc"] as? String ?? "").prefix(10))
+            let id = item["id"] as? String ?? ""
+            let fileName = item["fileName"] as? String ?? "Presupuesto.pdf"
+            let open = DKButton(title: "Abrir PDF", symbol: "doc.text", style: .outline)
+            open.onTap = { [weak self] in self?.downloadQuote(id: id, fileName: fileName, share: false) }
+            let share = DKButton(title: "Compartir PDF", symbol: "square.and.arrow.up", style: .soft(tint: DK.blue, background: DK.blueSoft))
+            share.onTap = { [weak self] in self?.downloadQuote(id: id, fileName: fileName, share: true) }
+            views.append(DKCard([
+                DK.label(customer, size: 15, weight: .bold),
+                DK.label("\(service) · \(PresupuestoViewController.money(amount.doubleValue)) \(currency)", size: 12, color: DK.muted),
+                DK.label(date, size: 11, color: DK.muted), open, share
+            ], spacing: 8))
+        }
+        return views
+    }
+
+    @objc private func quoteSearchChanged(_ sender: UITextField) {
+        quoteSearch = sender.text ?? ""
+        NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(debouncedQuoteSearch), object: nil)
+        perform(#selector(debouncedQuoteSearch), with: nil, afterDelay: 0.4)
+    }
+
+    @objc private func debouncedQuoteSearch() { loadAllQuotes() }
+
+    private func loadAllQuotes() {
+        guard let token = Helper.getToken(),
+              let url = URL(string: IZURL.secureBaseWebServiceUrl + "/api/Presupuesto/AllQuotes") else { return }
+        AF.request(url, parameters: ["search": quoteSearch, "sort": quoteSort],
+                   headers: ["Authorization": token, "Accept": "application/json"])
+            .validate().responseJSON { [weak self] response in
+                guard let self else { return }
+                if let rows = response.value as? [[String: Any]] { self.quoteItems = rows }
+                self.rebuild()
+            }
+    }
+
+    private func downloadQuote(id: String, fileName: String, share: Bool) {
+        guard let token = Helper.getToken(),
+              let url = URL(string: IZURL.secureBaseWebServiceUrl + "/api/Presupuesto/Download/\(id)") else { return }
+        AF.request(url, headers: ["Authorization": token]).validate().responseData { [weak self] response in
+            guard let self, let data = response.data else {
+                self?.toast("No se pudo descargar el PDF")
+                return
+            }
+            let safeName = fileName.replacingOccurrences(of: "/", with: "_")
+            let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent(safeName)
+            do {
+                try data.write(to: fileURL, options: .atomic)
+                if share {
+                    let activity = UIActivityViewController(activityItems: [fileURL], applicationActivities: nil)
+                    self.present(activity, animated: true)
+                } else {
+                    let preview = UIDocumentInteractionController(url: fileURL)
+                    preview.delegate = self
+                    preview.presentPreview(animated: true)
+                    self.activeQuotePreview = preview
+                }
+            } catch { self.toast("No se pudo abrir el PDF") }
+        }
     }
 
     // MARK: Header with step indicator
