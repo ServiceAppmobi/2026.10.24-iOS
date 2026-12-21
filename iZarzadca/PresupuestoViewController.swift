@@ -330,6 +330,9 @@ final class PresupuestoViewController: DKScreenViewController {
     private var pendingPaymentIntentId = ""
     private var transaction = ""
     private var sentChannels: [PresupuestoChannel] = []
+    private var storedDocumentNames: [String] = []
+    private var documentsLoaded = false
+    private var isLoadingDocuments = false
 
     // Views refreshed in place while typing, so text fields keep focus
     private let tradeSearch = DKSearchField(placeholder: "Ej: electricista, piscina...")
@@ -858,13 +861,23 @@ final class PresupuestoViewController: DKScreenViewController {
                     self.finishPayingWithError(msg)
                     return
                 }
-                self.isPaying = false
-                self.pendingPaymentIntentId = ""
                 self.transaction = json["transactionId"].string
                     ?? json["paymentIntentId"].string
                     ?? paymentIntentId
-                self.go(to: 4)
-                self.toast("Pago confirmado")
+                self.uploadPresupuestoPDF(paymentIntentId: paymentIntentId) { [weak self] uploaded in
+                    guard let self = self else { return }
+                    self.isPaying = false
+                    if uploaded {
+                        self.pendingPaymentIntentId = ""
+                        self.documentsLoaded = false
+                        self.go(to: 4)
+                        self.toast("Pago confirmado y PDF guardado en CRM/SharePoint")
+                    } else {
+                        self.pendingPaymentIntentId = paymentIntentId
+                        self.rebuild()
+                        self.toast("El pago está confirmado, pero no se pudo guardar el PDF. Pulsa confirmar de nuevo para reintentar sin volver a pagar.")
+                    }
+                }
             }
     }
 
@@ -872,6 +885,116 @@ final class PresupuestoViewController: DKScreenViewController {
         isPaying = false
         rebuild()
         toast(message)
+    }
+
+    private func generatePresupuestoPDF() -> Data {
+        let pageRect = CGRect(x: 0, y: 0, width: 595, height: 842)
+        let renderer = UIGraphicsPDFRenderer(bounds: pageRect)
+        var lines = [
+            "Empresa: ${form.company}",
+            "Identificación fiscal: ${form.taxId}",
+            "WhatsApp: ${form.whatsapp}",
+            "Cliente: ${form.client}",
+            "Correo cliente: ${payment.emailClient}",
+            "Dirección: ${form.address}",
+            "País: ${country.name}",
+            "Oficio: ${trade}",
+            "Documento: ${form.docNumber}",
+            "Fecha: ${form.date}",
+            "Fecha de instalación: ${form.installDate}",
+            "",
+            "DETALLE DE SERVICIOS"
+        ]
+        for item in selected { lines.append("(item.name): (Self.money(item.price))") }
+        lines.append("Mano de obra: (Self.money(Self.number(form.labor)))")
+        lines.append("Materiales: (Self.money(Self.number(form.materials)))")
+        lines.append("Descuento: (Self.money(Self.number(form.discount)))")
+        lines.append("TOTAL: (Self.money(total))")
+        lines.append("Forma de pago indicada: (form.paymentMethod)")
+        lines.append("")
+        lines.append("MARCO NORMATIVO")
+        lines.append(country.law)
+        lines.append(country.desc)
+        lines.append("")
+        lines.append("Documento generado en ServiceApp a partir de los datos introducidos por el proveedor.")
+        lines.append("La referencia normativa se muestra como información del país seleccionado.")
+
+        let titleAttributes: [NSAttributedString.Key: Any] = [
+            .font: UIFont.boldSystemFont(ofSize: 20),
+            .foregroundColor: UIColor(red: 0.08, green: 0.13, blue: 0.20, alpha: 1)
+        ]
+        let bodyAttributes: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 11),
+            .foregroundColor: UIColor.darkText
+        ]
+        return renderer.pdfData { context in
+            context.beginPage()
+            var y: CGFloat = 48
+            "PRESUPUESTO".draw(at: CGPoint(x: 42, y: y), withAttributes: titleAttributes)
+            y += 34
+            for line in lines {
+                let chunks = line.count <= 88 ? [line] : stride(from: 0, to: line.count, by: 88).map { start -> String in
+                    let a = line.index(line.startIndex, offsetBy: start)
+                    let b = line.index(a, offsetBy: min(88, line.distance(from: a, to: line.endIndex)))
+                    return String(line[a..<b])
+                }
+                for chunk in chunks {
+                    if y > 790 {
+                        context.beginPage()
+                        y = 48
+                    }
+                    chunk.draw(at: CGPoint(x: 42, y: y), withAttributes: bodyAttributes)
+                    y += 18
+                }
+            }
+        }
+    }
+
+    private func uploadPresupuestoPDF(paymentIntentId: String, completion: @escaping (Bool) -> Void) {
+        guard let token = Helper.getToken(),
+              let url = IZURL.presupuestoUploadDocumentEndpoint else {
+            completion(false)
+            return
+        }
+        let pdf = generatePresupuestoPDF()
+        let safeNumber = form.docNumber.replacingOccurrences(of: "[^A-Za-z0-9._-]", with: "_", options: .regularExpression)
+        let params: [String: Any] = [
+            "paymentIntentId": paymentIntentId,
+            "fileName": "Presupuesto-(safeNumber).pdf",
+            "contentBase64": pdf.base64EncodedString()
+        ]
+        let headers = ["Authorization": token, "Content-Type": ContentType.json]
+        AlamofireSessionManager.sharedInstance
+            .request(url, method: .post, parameters: params, encoding: JSONEncoding.default, headers: headers)
+            .responseJSON { response in
+                let statusCode = response.response?.statusCode ?? 0
+                let json = response.result.value.map { JSON($0) } ?? JSON.null
+                completion((200...299).contains(statusCode) && json["status"].string == "stored")
+            }
+    }
+
+    private func loadStoredPresupuestoDocuments() {
+        guard let token = Helper.getToken(),
+              let url = IZURL.presupuestoDocumentsEndpoint else {
+            return toast("No se pudo acceder a los documentos.")
+        }
+        isLoadingDocuments = true
+        rebuild()
+        AlamofireSessionManager.sharedInstance
+            .request(url, method: .get, headers: ["Authorization": token])
+            .responseJSON { [weak self] response in
+                guard let self = self else { return }
+                self.isLoadingDocuments = false
+                let json = response.result.value.map { JSON($0) } ?? JSON.null
+                guard (200...299).contains(response.response?.statusCode ?? 0) else {
+                    self.toast(json["message"].string ?? "No se pudieron cargar los documentos.")
+                    self.rebuild()
+                    return
+                }
+                self.storedDocumentNames = json["documents"].arrayValue.compactMap { $0["fileName"].string }
+                self.documentsLoaded = true
+                self.rebuild()
+            }
     }
 
     // MARK: Step 4 — send
