@@ -302,3 +302,4 @@
 
 "Usuń konto" = "Usuń konto";
 "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć.";
+"order_progress_step" = "Krok %d z 5";
