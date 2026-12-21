@@ -1064,6 +1064,8 @@ final class PresupuestoViewController: DKScreenViewController {
             self.sentChannels = []
             self.transaction = ""
             self.pendingPaymentIntentId = ""
+            self.storedDocumentNames = []
+            self.documentsLoaded = false
             self.payment = PresupuestoPaymentForm()
             self.go(to: 1)
         }
