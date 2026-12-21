@@ -919,3 +919,4 @@
 
 "Usuń konto" = "Excluir conta";
 "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "Tem certeza de que deseja excluir sua conta? Isso não pode ser desfeito.";
+"order_progress_step" = "Passo %d de 5";
