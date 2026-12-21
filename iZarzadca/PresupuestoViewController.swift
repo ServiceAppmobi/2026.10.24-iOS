@@ -1038,6 +1038,23 @@ final class PresupuestoViewController: DKScreenViewController {
             DK.label("Total: $ \(Self.money(total)) · \(country.law)", size: 12, color: DK.text)
         ], background: DK.soft))
 
+        let documentsButton = DKButton(
+            title: isLoadingDocuments ? "Cargando documentos..." : "Ver todos los documentos de Presupuesto",
+            symbol: "folder",
+            style: .soft(tint: DK.blue, background: DK.blueSoft)
+        )
+        documentsButton.isEnabled = !isLoadingDocuments
+        documentsButton.onTap = { [weak self] in self?.loadStoredPresupuestoDocuments() }
+        sendViews.append(documentsButton)
+        if documentsLoaded {
+            sendViews.append(box([
+                DK.caption("Documentos guardados en Presupuesto"),
+                storedDocumentNames.isEmpty
+                    ? DK.label("No hay documentos guardados.", size: 12, color: DK.muted)
+                    : DK.vstack(storedDocumentNames.map { DK.label($0, size: 12, color: DK.text) }, spacing: 6)
+            ], background: DK.soft))
+        }
+
         let restart = DKButton(title: DK.tr("Nowy dokument", "New document"), symbol: "plus", style: .outline)
         restart.onTap = { [weak self] in
             guard let self = self else { return }
@@ -1054,16 +1071,24 @@ final class PresupuestoViewController: DKScreenViewController {
     }
 
     private func share(_ channel: PresupuestoChannel, from source: UIView) {
-        let item = PresupuestoShareItem(item: message(for: channel), subject: "Presupuesto + Garantía + Manual de Uso", typeIdentifier: "public.plain-text")
-        let activity = UIActivityViewController(activityItems: [item], applicationActivities: nil)
-        activity.popoverPresentationController?.sourceView = source
-        activity.popoverPresentationController?.sourceRect = source.bounds
-        activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
-            guard let self = self, completed else { return }
-            if !self.sentChannels.contains(channel) { self.sentChannels.append(channel) }
-            self.rebuild()
-            self.toast("Enviado por \(channel.name)")
+        do {
+            let pdf = generatePresupuestoPDF()
+            let safeNumber = form.docNumber.replacingOccurrences(of: "[^A-Za-z0-9._-]", with: "_", options: .regularExpression)
+            let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("Presupuesto-\(safeNumber).pdf")
+            try pdf.write(to: fileURL, options: .atomic)
+            let item = PresupuestoShareItem(item: fileURL, subject: "Presupuesto + Garantía + Manual de Uso", typeIdentifier: "com.adobe.pdf")
+            let activity = UIActivityViewController(activityItems: [item], applicationActivities: nil)
+            activity.popoverPresentationController?.sourceView = source
+            activity.popoverPresentationController?.sourceRect = source.bounds
+            activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
+                guard let self = self, completed else { return }
+                if !self.sentChannels.contains(channel) { self.sentChannels.append(channel) }
+                self.rebuild()
+                self.toast("Enviado por \(channel.name)")
+            }
+            present(activity, animated: true)
+        } catch {
+            toast("No se pudo preparar el PDF para compartir.")
         }
-        present(activity, animated: true)
     }
 }
