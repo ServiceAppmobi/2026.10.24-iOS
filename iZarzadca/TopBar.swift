@@ -406,7 +406,7 @@ enum OrderServiceProgressHeader {
 
         if let contentRoot {
             controller.view.constraints
-                .filter { $0.firstItem === contentRoot && $0.firstAttribute == .top }
+                .filter { ($0.firstItem as? UIView) === contentRoot && $0.firstAttribute == .top }
                 .forEach { $0.constant += height }
         }
 
