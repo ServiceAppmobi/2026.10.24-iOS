@@ -1047,12 +1047,15 @@ final class PresupuestoViewController: DKScreenViewController {
         documentsButton.onTap = { [weak self] in self?.loadStoredPresupuestoDocuments() }
         sendViews.append(documentsButton)
         if documentsLoaded {
-            sendViews.append(box([
-                DK.caption("Documentos guardados en Presupuesto"),
-                storedDocumentNames.isEmpty
-                    ? DK.label("No hay documentos guardados.", size: 12, color: DK.muted)
-                    : DK.vstack(storedDocumentNames.map { DK.label($0, size: 12, color: DK.text) }, spacing: 6)
-            ], background: DK.soft))
+            var documentRows: [UIView] = [DK.caption("Documentos guardados en Presupuesto")]
+            if storedDocumentNames.isEmpty {
+                documentRows.append(DK.label("No hay documentos guardados.", size: 12, color: DK.muted))
+            } else {
+                for name in storedDocumentNames {
+                    documentRows.append(DK.label(name, size: 12, color: DK.text))
+                }
+            }
+            sendViews.append(DKCard(documentRows, spacing: 6))
         }
 
         let restart = DKButton(title: DK.tr("Nowy dokument", "New document"), symbol: "plus", style: .outline)
