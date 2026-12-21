@@ -962,20 +962,30 @@ final class PresupuestoViewController: DKScreenViewController {
                     self.finishPayingWithError(msg)
                     return
                 }
-                self.archiveQuote(paymentIntentId: paymentIntentId, currency: json["currency"].string ?? "USD")
-                self.isPaying = false
-                self.pendingPaymentIntentId = ""
-                self.transaction = json["transactionId"].string
-                    ?? json["paymentIntentId"].string
-                    ?? paymentIntentId
-                self.go(to: 4)
-                self.toast("Pago confirmado")
+                self.archiveQuote(paymentIntentId: paymentIntentId, currency: json["currency"].string ?? "USD") { [weak self] archivedId in
+                    guard let self else { return }
+                    guard let archivedId else {
+                        // Keep the confirmed PaymentIntent so the user can retry
+                        // archiving without charging the customer a second time.
+                        self.finishPayingWithError("Pago confirmado, pero no se pudo guardar el PDF en SharePoint. Pulsa Confirmar pago para reintentar sin volver a pagar.")
+                        return
+                    }
+                    self.archivedQuoteId = archivedId
+                    self.isPaying = false
+                    self.pendingPaymentIntentId = ""
+                    self.transaction = json["transactionId"].string
+                        ?? json["paymentIntentId"].string
+                        ?? paymentIntentId
+                    self.go(to: 4)
+                    self.toast("Pago confirmado y documento guardado")
+                }
             }
     }
 
 
-    private func archiveQuote(paymentIntentId: String, currency: String) {
-        guard let token = Helper.getToken() else { return }
+    private func archiveQuote(paymentIntentId: String, currency: String,
+                               completion: @escaping (String?) -> Void) {
+        guard let token = Helper.getToken() else { completion(nil); return }
         let services = selected.map { $0.name }.joined(separator: ", ")
         let payload: [String: Any] = [
             "paymentIntentId": paymentIntentId,
@@ -989,15 +999,17 @@ final class PresupuestoViewController: DKScreenViewController {
             "amount": total,
             "currency": currency
         ]
-        guard let url = URL(string: IZURL.secureBaseWebServiceUrl + "/api/Presupuesto/Archive") else { return }
+        guard let url = URL(string: IZURL.secureBaseWebServiceUrl + "/api/Presupuesto/Archive") else {
+            completion(nil)
+            return
+        }
         AF.request(url, method: .post, parameters: payload, encoding: JSONEncoding.default,
                    headers: ["Authorization": token, "Content-Type": "application/json"])
-            .validate().responseJSON { [weak self] response in
-                guard let self else { return }
+            .validate().responseJSON { response in
                 if let json = response.value as? [String: Any], let id = json["id"] as? String {
-                    self.archivedQuoteId = id
+                    completion(id)
                 } else {
-                    self.toast("Pago confirmado, pero no se pudo archivar el PDF. Contacta con soporte.")
+                    completion(nil)
                 }
             }
     }
