@@ -548,7 +548,7 @@ final class ServiceAppNotificationManager {
         if oneHourBefore > now {
             let content = UNMutableNotificationContent()
             content.title = ServiceAppI18n.tr("notif_calendar_reminder_title")
-            content.body = "\(title) — \(notes.isEmpty ? NSLocalizedString("Wizyta za 1 godzinę", comment: "") : notes)"
+            content.body = notificationTextWithoutBrand("\(title) — \(notes.isEmpty ? NSLocalizedString("Wizyta za 1 godzinę", comment: "") : notes)")
             content.sound = .default
             content.categoryIdentifier = Category.calendar.rawValue
             content.userInfo = ["type": "ServiceCalendarReminder", "orderId": baseId]
@@ -562,7 +562,7 @@ final class ServiceAppNotificationManager {
         if startDate > now {
             let content = UNMutableNotificationContent()
             content.title = ServiceAppI18n.tr("notif_calendar_reminder_title")
-            content.body = title.isEmpty ? "ServiceApp" : title
+            content.body = notificationTextWithoutBrand(title)
             content.sound = .default
             content.categoryIdentifier = Category.calendar.rawValue
             content.userInfo = ["type": "ServiceCalendarReminder", "orderId": baseId]
