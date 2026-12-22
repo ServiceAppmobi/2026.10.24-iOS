@@ -321,7 +321,7 @@ final class ArrivalTrackingManager: NSObject, CLLocationManagerDelegate {
         guard let next = futureOrders.min(by: { $0.dayStartUtc < $1.dayStartUtc }) else { return }
         let interval = max(60, next.dayStartUtc.timeIntervalSinceNow)
         let content = UNMutableNotificationContent()
-        content.title = NSLocalizedString("ServiceApp — wznów powiadomienia o przyjeździe", comment: "")
+        content.title = ServiceAppI18n.tr("arrival_consent_title")
         content.body = NSLocalizedString("Otwórz aplikację, aby sprawdzić zlecenia i uruchomić lokalizację.", comment: "")
         content.sound = .default
         content.userInfo = ["type": "arrival_resume", "orderId": next.id]
