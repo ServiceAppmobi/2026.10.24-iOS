@@ -642,7 +642,7 @@ final class ServiceAppNotificationManager {
         case "savedsearchavailable", "saved_search_available":
             tabs.selectTab(.request)
             let serviceName = stringValue(userInfo, keys: ["serviceName", "service"])
-            let msg = String(format: ServiceAppI18n.tr("notif_saved_search_body"), serviceName.isEmpty ? "ServiceApp" : serviceName)
+            let msg = String(format: ServiceAppI18n.tr("notif_saved_search_body"), serviceName.isEmpty ? "service" : serviceName)
             let alert = UIAlertController(title: ServiceAppI18n.tr("notif_saved_search_title"), message: msg, preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: NSLocalizedString("Zamów usługę", comment: ""), style: .default))
             alert.addAction(UIAlertAction(title: NSLocalizedString("Później", comment: ""), style: .cancel))
