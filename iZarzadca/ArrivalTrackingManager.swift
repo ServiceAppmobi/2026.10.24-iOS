@@ -425,7 +425,7 @@ final class ArrivalTrackingManager: NSObject, CLLocationManagerDelegate {
                 let arr = json.array ?? json["items"].array ?? json["requests"].array ?? []
                 let partners: [NearbyPartnerGeofence] = arr.compactMap { item in
                     let id = item["id"].stringValue
-                    let name = item["serviceName"].string ?? item["name"].string ?? "ServiceApp"
+                    let name = item["serviceName"].string ?? item["name"].string ?? ""
                     let pLat = AndroidMapHelper.parseCoordinate(item, keys: ["lat", "latitude", "Lat", "Latitude"])
                     let pLng = AndroidMapHelper.parseCoordinate(item, keys: ["lng", "longitude", "Lng", "Longitude"])
                     guard !id.isEmpty, (abs(pLat) > 0.0001 || abs(pLng) > 0.0001) else { return nil }
