@@ -11,7 +11,7 @@ final class NotificationInboxViewController: UIViewController, UITableViewDataSo
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = DK.surface
-        title = ServiceAppI18n.tr("notifications_title")
+        title = DK.tr("Powiadomienia", "Notifications")
         setupTable()
         loadNotifications()
     }
@@ -36,7 +36,7 @@ final class NotificationInboxViewController: UIViewController, UITableViewDataSo
         refreshControl.addTarget(self, action: #selector(refresh), for: .valueChanged)
         tableView.refreshControl = refreshControl
 
-        emptyLabel.text = ServiceAppI18n.tr("notifications_empty")
+        emptyLabel.text = DK.tr("Brak powiadomień.", "No notifications yet.")
         emptyLabel.textColor = DK.muted
         emptyLabel.textAlignment = .center
         emptyLabel.font = ServiceTheme.regularFont(15)
@@ -77,7 +77,7 @@ final class NotificationInboxViewController: UIViewController, UITableViewDataSo
                     self.emptyLabel.isHidden = !self.notifications.isEmpty
                     self.tableView.reloadData()
                 case .failure:
-                    self.emptyLabel.text = ServiceAppI18n.tr("notifications_load_error")
+                    self.emptyLabel.text = DK.tr("Nie udało się pobrać powiadomień.", "Could not load notifications.")
                     self.emptyLabel.isHidden = false
                 }
             }
@@ -101,7 +101,7 @@ final class NotificationInboxViewController: UIViewController, UITableViewDataSo
         content.secondaryTextProperties.numberOfLines = 0
         if let date = item.createdUtc {
             let formatter = DateFormatter()
-            formatter.locale = ServiceAppI18n.currentLanguage.locale
+            formatter.locale = Locale.current
             formatter.dateStyle = .medium
             formatter.timeStyle = .short
             content.secondaryText = "\(item.message)\n\(formatter.string(from: date))"
