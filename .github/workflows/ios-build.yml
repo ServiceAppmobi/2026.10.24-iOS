@@ -4,7 +4,8 @@ on:
   pull_request:
     paths:
       - "iZarzadca/**"
-      - "ServiceApp.xcodeproj/**"
+      - "iZarzadca.xcodeproj/**"
+      - "ServiceApp.xcworkspace/**"
       - "Podfile"
       - "Podfile.lock"
       - ".github/workflows/ios-build.yml"
@@ -17,9 +18,11 @@ on:
       - feature/order-request-progress-parity-20261221
       - fix/ios-hide-promotion-with-active-enquiry
       - fix/unified-serviceapp-payment-api
+      - fix/unified-serviceapp-payment-api-rebased
     paths:
       - "iZarzadca/**"
-      - "ServiceApp.xcodeproj/**"
+      - "iZarzadca.xcodeproj/**"
+      - "ServiceApp.xcworkspace/**"
       - "Podfile"
       - "Podfile.lock"
       - ".github/workflows/ios-build.yml"
