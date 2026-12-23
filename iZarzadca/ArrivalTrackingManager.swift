@@ -321,7 +321,7 @@ final class ArrivalTrackingManager: NSObject, CLLocationManagerDelegate {
         guard let next = futureOrders.min(by: { $0.dayStartUtc < $1.dayStartUtc }) else { return }
         let interval = max(60, next.dayStartUtc.timeIntervalSinceNow)
         let content = UNMutableNotificationContent()
-        content.title = NSLocalizedString("ServiceApp — wznów powiadomienia o przyjeździe", comment: "")
+        content.title = ServiceAppI18n.tr("arrival_consent_title")
         content.body = NSLocalizedString("Otwórz aplikację, aby sprawdzić zlecenia i uruchomić lokalizację.", comment: "")
         content.sound = .default
         content.userInfo = ["type": "arrival_resume", "orderId": next.id]
@@ -425,7 +425,7 @@ final class ArrivalTrackingManager: NSObject, CLLocationManagerDelegate {
                 let arr = json.array ?? json["items"].array ?? json["requests"].array ?? []
                 let partners: [NearbyPartnerGeofence] = arr.compactMap { item in
                     let id = item["id"].stringValue
-                    let name = item["serviceName"].string ?? item["name"].string ?? "ServiceApp"
+                    let name = item["serviceName"].string ?? item["name"].string ?? ""
                     let pLat = AndroidMapHelper.parseCoordinate(item, keys: ["lat", "latitude", "Lat", "Latitude"])
                     let pLng = AndroidMapHelper.parseCoordinate(item, keys: ["lng", "longitude", "Lng", "Longitude"])
                     guard !id.isEmpty, (abs(pLat) > 0.0001 || abs(pLng) > 0.0001) else { return nil }
