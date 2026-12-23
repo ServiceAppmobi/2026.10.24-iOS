@@ -166,6 +166,9 @@ final class ServiceAppNotificationManager {
             "handle": pushHandle,
             "deviceId": stableDeviceId,
             "platform": "iOS",
+            "isActive": true,
+            "operatingSystemVersion": UIDevice.current.systemVersion,
+            "serviceAppVersion": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "",
             "language": langCode
         ]
         AlamofireSessionManager.sharedInstance
