@@ -1512,7 +1512,10 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
         isLoadingAudience = true
         audienceError = nil
         updateUIStateForCurrentStep()
-        let params: [String: Any] = ["radius": effectiveRadiusKm, "maxRecipients": Constants.PromoteMaxCustomers]
+
+        // The .NET 10 endpoint returns a summary object (recipientCount/eligibleCustomers),
+        // not an array of recipient records.
+        let params: [String: Any] = ["radius": effectiveRadiusKm]
         AlamofireSessionManager.sharedInstance
             .request(url, method: .get, parameters: params, encoding: URLEncoding.queryString,
                      headers: ["Authorization": token])
@@ -1521,7 +1524,12 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
                 self.isLoadingAudience = false
                 let code = response.response?.statusCode ?? 0
                 guard (200...299).contains(code), let data = response.data,
-                      let json = try? JSON(data: data), let recipients = json.array else {
+                      let json = try? JSON(data: data),
+                      let recipientCount = self.jsonInt(json, keys: [
+                        "recipientCount", "eligibleCustomers", "eligibleCount",
+                        "potentialCustomers", "potentialCustomerCount", "customerCount",
+                        "count", "total", "recipients"
+                      ]), recipientCount >= 0 else {
                     self.hasLoadedAudience = false
                     self.potentialCustomerCount = 0
                     self.audienceError = self.extractServerError(from: response.data)
@@ -1529,10 +1537,13 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
                     self.updateUIStateForCurrentStep()
                     return
                 }
+
                 self.hasLoadedAudience = true
-                self.potentialCustomerCount = recipients.count
-                self.selectedTargetCount = min(max(Constants.PromoteMinCustomers, self.selectedTargetCount),
-                                               max(recipients.count, Constants.PromoteMinCustomers))
+                self.potentialCustomerCount = recipientCount
+                self.selectedTargetCount = min(
+                    max(Constants.PromoteMinCustomers, self.selectedTargetCount),
+                    max(recipientCount, Constants.PromoteMinCustomers)
+                )
                 self.audienceRadiusKm = self.effectiveRadiusKm
                 self.updateUIStateForCurrentStep()
             }
@@ -1572,17 +1583,17 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
 
     private func executePromotionCheckout(serviceId: String, allowConflictRetry: Bool) {
         guard let token = Helper.getToken(), let url = IZURL.promotionCheckoutEndpoint else { return }
-        let description = (user?.companyDescription ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !description.isEmpty else {
-            present(Helper.standardAlert(NSLocalizedString("Opis firmy nie może być pusty.", comment: "")), animated: true)
-            return
-        }
+        let message = (user?.companyDescription ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+
+        // Contract of /api/Payment/create-promotion-payment-intent:
+        // ServiceTypeId, RadiusKm, MaxRecipients and Message.
         let params: [String: Any] = [
-            "serviceId": serviceId,
-            "description": description,
-            "radiusKilometers": effectiveRadiusKm,
-            "maxRecipients": selectedTargetCount
+            "serviceTypeId": serviceId,
+            "radiusKm": effectiveRadiusKm,
+            "maxRecipients": selectedTargetCount,
+            "message": message
         ]
+
         LoadingView.cover()
         AlamofireSessionManager.sharedInstance
             .request(url, method: .post, parameters: params, encoding: JSONEncoding.default,
@@ -1598,18 +1609,27 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
                     self.present(Helper.standardAlert(msg), animated: true)
                     return
                 }
-                // Legacy WebService wraps PaymentIntentResponse in { response: {...}, recipientsCount, validUntil }.
-                let payment = root["response"].exists() ? root["response"] : root
-                let clientSecret = self.jsonString(payment, keys: ["clientSecret", "ClientSecret"]) ?? ""
-                let customerId = self.jsonString(payment, keys: ["customerId", "CustomerId"]) ?? ""
-                let ephemeralKey = self.jsonString(payment, keys: ["ephemeralKey", "EphemeralKey"]) ?? ""
-                guard !clientSecret.isEmpty else {
+
+                let campaignId = self.jsonString(root, keys: ["campaignId", "id"]) ?? ""
+                let clientSecret = self.jsonString(root, keys: [
+                    "clientSecret", "paymentIntentClientSecret"
+                ]) ?? ""
+                guard !campaignId.isEmpty, !clientSecret.isEmpty else {
                     self.present(Helper.standardAlert(Constants.defaultErrorMessage), animated: true)
                     return
                 }
-                let publishableKey = Constants.stripePublishableKey
+
+                self.setPendingCampaignId(campaignId)
+                let customer = root["customer"]
+                let customerId = self.jsonString(customer, keys: ["id"])
+                    ?? self.jsonString(root, keys: ["customerId"]) ?? ""
+                let ephemeralKey = self.jsonString(customer, keys: ["ephemeralKeySecret"])
+                    ?? self.jsonString(root, keys: ["ephemeralKeySecret", "ephemeralKey"]) ?? ""
+                let serverKey = self.jsonString(root, keys: ["publishableKey"]) ?? ""
+                let publishableKey = !serverKey.isEmpty ? serverKey : Constants.stripePublishableKey
                 StripeAPI.defaultPublishableKey = publishableKey
                 STPAPIClient.shared.publishableKey = publishableKey
+
                 var cfg = PaymentSheet.Configuration()
                 cfg.merchantDisplayName = "ServiceApp"
                 cfg.returnURL = Constants.stripeReturnURL
@@ -1617,35 +1637,77 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
                 if !customerId.isEmpty && !ephemeralKey.isEmpty {
                     cfg.customer = .init(id: customerId, ephemeralKeySecret: ephemeralKey)
                 }
+
                 let sheet = PaymentSheet(paymentIntentClientSecret: clientSecret, configuration: cfg)
                 self.activePaymentSheet = sheet
                 sheet.present(from: self) { result in
                     self.activePaymentSheet = nil
                     switch result {
                     case .completed:
-                        self.isPaymentCompleted = true
-                        self.verifyAndFinishPromotion(campaignId: "")
+                        // Stripe payment success is not enough: ask the server to verify it
+                        // and dispatch the paid promotion before showing a success message.
+                        self.verifyAndFinishPromotion(campaignId: campaignId)
                     case .canceled:
-                        break // No legacy cancel endpoint exists; an unpaid PaymentIntent sends no promotion.
+                        self.setPendingCampaignId(nil)
                     case .failed(let err):
+                        self.setPendingCampaignId(campaignId)
                         self.present(Helper.standardAlert(err.localizedDescription), animated: true)
                     }
                 }
             }
     }
 
-    private func verifyAndFinishPromotion(campaignId: String) {
-        isPaymentCompleted = true
-        setPendingCampaignId(nil)
-        let successMsg = NSLocalizedString("Płatność zakończona pomyślnie. Promocja zostanie wysłana do odbiorców po potwierdzeniu płatności przez Stripe.", comment: "")
-        ServiceAppNotificationManager.shared.deliverLocalAndInAppNotification(
-            identifier: "serviceapp.promotion.\(UUID().uuidString)",
-            title: ServiceAppI18n.tr("promote_service"),
-            body: successMsg,
-            type: "promotion_sent",
-            userInfo: ["type": "promotion_sent"]
-        )
-        present(Helper.standardAlert(successMsg) { self.dismiss(animated: true) }, animated: true)
+    private func verifyAndFinishPromotion(campaignId: String, attempt: Int = 0) {
+        guard !campaignId.isEmpty,
+              let token = Helper.getToken(),
+              let url = IZURL.promotionCampaignVerifyEndpoint(campaignId: campaignId) else {
+            present(Helper.standardAlert(Constants.defaultErrorMessage), animated: true)
+            return
+        }
+
+        AlamofireSessionManager.sharedInstance
+            .request(url, method: .post, encoding: JSONEncoding.default,
+                     headers: ["Authorization": token, "Content-Type": ContentType.json])
+            .responseData { [weak self] response in
+                guard let self = self else { return }
+                let code = response.response?.statusCode ?? 0
+                let root = response.data.flatMap { try? JSON(data: $0) } ?? JSON.null
+                let status = self.jsonString(root, keys: ["status"])?.lowercased() ?? ""
+                let paid = self.jsonBool(root, keys: ["paid"]) ?? false
+
+                if (200...299).contains(code), paid {
+                    self.isPaymentCompleted = true
+                    self.setPendingCampaignId(nil)
+                    let sentCount = self.jsonInt(root, keys: ["notificationsSent"]) ?? 0
+                    let successMsg = sentCount > 0
+                        ? "Płatność potwierdzona. Promocja została wysłana do odbiorców (\(sentCount))."
+                        : "Płatność potwierdzona. Promocja została przekazana do wysyłki."
+                    ServiceAppNotificationManager.shared.deliverLocalAndInAppNotification(
+                        identifier: "serviceapp.promotion.\(UUID().uuidString)",
+                        title: ServiceAppI18n.tr("promote_service"),
+                        body: successMsg,
+                        type: "promotion_sent",
+                        userInfo: ["type": "promotion_sent"]
+                    )
+                    self.present(Helper.standardAlert(successMsg) { self.dismiss(animated: true) }, animated: true)
+                    return
+                }
+
+                if attempt < 5 && (status == "dispatching" || status == "payment_pending") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                        self.verifyAndFinishPromotion(campaignId: campaignId, attempt: attempt + 1)
+                    }
+                    return
+                }
+
+                // Keep the campaign ID so that confirmation can be retried; never tell the
+                // provider that promotion succeeded until the server confirms payment and dispatch.
+                self.setPendingCampaignId(campaignId)
+                let pendingMessage = "Płatność została rozpoczęta, ale serwer nie potwierdził jeszcze wysłania promocji. Nie dokonuj ponownej płatności; spróbuj ponownie za chwilę."
+                self.present(Helper.standardAlert(
+                    self.extractServerError(from: response.data) ?? pendingMessage
+                ), animated: true)
+            }
     }
 
         // MARK: - Map & Geocoding Helpers
