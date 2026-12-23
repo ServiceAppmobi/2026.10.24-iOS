@@ -457,6 +457,12 @@ final class ServiceAppNotificationManager {
         var identifier = "sa_push_\(Int(Date().timeIntervalSince1970))_\(UUID().uuidString.prefix(6))"
 
         switch lower {
+        case "crm_campaign", "serviceapp_notification", "notification":
+            let inbox = NotificationInboxViewController()
+            let navigation = UINavigationController(rootViewController: inbox)
+            navigation.modalPresentationStyle = .fullScreen
+            topPresenter.present(navigation, animated: true)
+
         case "geofence_arrival", "arrival":
             let orderId = stringValue(userInfo, keys: ["orderId", "serviceRequestId", "id"])
             let stage = stringValue(userInfo, keys: ["stage", "radiusMeters", "distanceMeters"])
