@@ -39,7 +39,7 @@ enum DrawerMenuItem {
     var title: String {
         switch self {
         case .services: return ServiceAppI18n.localizedBundleString(forKey: "Usługi", fallback: "Services")
-        case .notifications: return ServiceAppI18n.tr("notifications_title")
+        case .notifications: return DK.tr("Powiadomienia", "Notifications")
         case .community: return ServiceAppI18n.localizedBundleString(forKey: "Wspólnota", fallback: "Community")
         case .finances: return ServiceAppI18n.localizedBundleString(forKey: "Finanse", fallback: "Finances")
         case .meters: return DK.tr("Liczniki", "Meters")
@@ -61,7 +61,7 @@ enum DrawerMenuItem {
     var subtitle: String {
         switch self {
         case .services: return ServiceAppI18n.tr("drawer_sub_services")
-        case .notifications: return ServiceAppI18n.tr("notifications_subtitle")
+        case .notifications: return DK.tr("Wiadomości z ServiceApp", "Messages from ServiceApp")
         case .community: return ServiceAppI18n.tr("drawer_sub_community")
         case .finances: return ServiceAppI18n.tr("drawer_sub_finances")
         case .meters: return DK.tr("Woda · Prąd · Gaz", "Water · Electricity · Gas")
