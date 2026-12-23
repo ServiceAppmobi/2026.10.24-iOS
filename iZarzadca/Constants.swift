@@ -62,6 +62,8 @@ struct IZURL {
         static let creditCardEndPoint  = Foundation.URL(string: baseWebServiceUrl + "/api/Account/CreditCard")
         static let changePasswordEndPoint  = Foundation.URL(string: baseWebServiceUrl + "/api/Account/ChangePassword")
         static let registerOrUpdateDeviceEndPoint = Foundation.URL(string: baseWebServiceUrl + "/api/Notifications/RegisterOrUpdateDevice")
+        static let notificationInboxEndpoint = Foundation.URL(string: baseWebServiceUrl + "/api/NotificationInbox/GetInbox")
+        static let markNotificationReadEndpoint = Foundation.URL(string: baseWebServiceUrl + "/api/NotificationInbox/MarkRead")
     
         static let communityContactDetailsEndPoint = Foundation.URL(string: baseWebServiceUrl + "/api/Community/GetContactDetails")
         static let communityBoardMemebersEndPoint = Foundation.URL(string: baseWebServiceUrl + "/api/Community/GetCommunityBoardMembers")
