@@ -168,6 +168,7 @@ final class ServiceAppNotificationManager {
             "handle": pushHandle,
             "deviceId": stableDeviceId,
             "platform": "iOS",
+            "isActive": true,
             "operatingSystemVersion": osVersion,
             "serviceAppVersion": appVersion,
             "language": langCode
