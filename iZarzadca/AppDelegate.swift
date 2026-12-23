@@ -162,15 +162,13 @@ final class ServiceAppNotificationManager {
 
         let headers: HTTPHeaders = ["Authorization": token, "Content-Type": ContentType.json]
         let langCode = String((Locale.preferredLanguages.first ?? "pl").prefix(2)).lowercased()
-        let osVersion = UIDevice.current.systemVersion
-        let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         let params: Parameters = [
             "handle": pushHandle,
             "deviceId": stableDeviceId,
             "platform": "iOS",
             "isActive": true,
-            "operatingSystemVersion": osVersion,
-            "serviceAppVersion": appVersion,
+            "operatingSystemVersion": UIDevice.current.systemVersion,
+            "serviceAppVersion": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "",
             "language": langCode
         ]
         AlamofireSessionManager.sharedInstance
@@ -205,6 +203,18 @@ final class ServiceAppNotificationManager {
 
     // MARK: - Android 1.4.50 Premium Blue In-App Notification Banner + Local Notification Delivery
 
+    /// Removes the product name from notification text supplied by either the app or the push backend.
+    private func notificationTextWithoutBrand(_ value: String) -> String {
+        let withoutBrand = value.replacingOccurrences(
+            of: #"(?i)\bServiceApp\b"#,
+            with: "",
+            options: .regularExpression
+        )
+        return withoutBrand
+            .replacingOccurrences(of: #"^[\s•·—–:|\-]+|[\s•·—–:|\-]+$"#, with: "", options: .regularExpression)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     private weak var activeBannerView: UIView?
     private var bannerDismissWorkItem: DispatchWorkItem?
 
@@ -222,8 +232,8 @@ final class ServiceAppNotificationManager {
         if payload["type"] == nil { payload["type"] = type }
 
         let content = UNMutableNotificationContent()
-        content.title = title.isEmpty ? "ServiceApp" : title
-        content.body = body
+        content.title = notificationTextWithoutBrand(title)
+        content.body = notificationTextWithoutBrand(body)
         content.sound = .default
         content.categoryIdentifier = category.rawValue
         content.userInfo = payload
@@ -261,8 +271,8 @@ final class ServiceAppNotificationManager {
             self.activeBannerView?.removeFromSuperview()
 
             let banner = ServiceAppPremiumBlueBannerView(
-                title: title.isEmpty ? "ServiceApp" : title,
-                body: body,
+                title: self.notificationTextWithoutBrand(title),
+                body: self.notificationTextWithoutBrand(body),
                 type: type,
                 onTap: { [weak self] in
                     self?.dismissActiveBanner()
@@ -480,7 +490,7 @@ final class ServiceAppNotificationManager {
             let serviceName = stringValue(userInfo, keys: ["serviceName", "service", "ServiceName"])
             content.title = explicitTitle.isEmpty ? ServiceAppI18n.tr("notif_saved_search_title") : explicitTitle
             content.body = explicitBody.isEmpty
-                ? String(format: ServiceAppI18n.tr("notif_saved_search_body"), serviceName.isEmpty ? "ServiceApp" : serviceName)
+                ? String(format: ServiceAppI18n.tr("notif_saved_search_body"), serviceName.isEmpty ? "service" : serviceName)
                 : explicitBody
             content.categoryIdentifier = Category.savedSearch.rawValue
 
@@ -516,11 +526,13 @@ final class ServiceAppNotificationManager {
 
         default:
             guard !explicitTitle.isEmpty || !explicitBody.isEmpty else { return }
-            content.title = explicitTitle.isEmpty ? "ServiceApp" : explicitTitle
+            content.title = explicitTitle
             content.body = explicitBody
             content.categoryIdentifier = Category.orders.rawValue
         }
 
+        content.title = notificationTextWithoutBrand(content.title)
+        content.body = notificationTextWithoutBrand(content.body)
         let req = UNNotificationRequest(identifier: identifier, content: content, trigger: nil)
         UNUserNotificationCenter.current().add(req, withCompletionHandler: nil)
         if UIApplication.shared.applicationState == .active {
@@ -539,7 +551,7 @@ final class ServiceAppNotificationManager {
         if oneHourBefore > now {
             let content = UNMutableNotificationContent()
             content.title = ServiceAppI18n.tr("notif_calendar_reminder_title")
-            content.body = "\(title) — \(notes.isEmpty ? NSLocalizedString("Wizyta za 1 godzinę", comment: "") : notes)"
+            content.body = notificationTextWithoutBrand("\(title) — \(notes.isEmpty ? NSLocalizedString("Wizyta za 1 godzinę", comment: "") : notes)")
             content.sound = .default
             content.categoryIdentifier = Category.calendar.rawValue
             content.userInfo = ["type": "ServiceCalendarReminder", "orderId": baseId]
@@ -553,7 +565,7 @@ final class ServiceAppNotificationManager {
         if startDate > now {
             let content = UNMutableNotificationContent()
             content.title = ServiceAppI18n.tr("notif_calendar_reminder_title")
-            content.body = title.isEmpty ? "ServiceApp" : title
+            content.body = notificationTextWithoutBrand(title)
             content.sound = .default
             content.categoryIdentifier = Category.calendar.rawValue
             content.userInfo = ["type": "ServiceCalendarReminder", "orderId": baseId]
@@ -633,7 +645,7 @@ final class ServiceAppNotificationManager {
         case "savedsearchavailable", "saved_search_available":
             tabs.selectTab(.request)
             let serviceName = stringValue(userInfo, keys: ["serviceName", "service"])
-            let msg = String(format: ServiceAppI18n.tr("notif_saved_search_body"), serviceName.isEmpty ? "ServiceApp" : serviceName)
+            let msg = String(format: ServiceAppI18n.tr("notif_saved_search_body"), serviceName.isEmpty ? "service" : serviceName)
             let alert = UIAlertController(title: ServiceAppI18n.tr("notif_saved_search_title"), message: msg, preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: NSLocalizedString("Zamów usługę", comment: ""), style: .default))
             alert.addAction(UIAlertAction(title: NSLocalizedString("Później", comment: ""), style: .cancel))
@@ -710,7 +722,7 @@ final class NotificationPrePromptViewController: UIViewController {
         ])
 
         let titleLabel = UILabel()
-        titleLabel.text = "ServiceApp"
+        titleLabel.text = ""
         titleLabel.font = ServiceTheme.boldFont(20)
         titleLabel.textColor = .white
         titleLabel.textAlignment = .center
@@ -818,7 +830,7 @@ final class ServiceAppPremiumBlueBannerView: UIView {
         ])
 
         let appMetaLbl = UILabel()
-        appMetaLbl.text = "ServiceApp  •  \(ServiceAppI18n.tr("notif_now_label"))"
+        appMetaLbl.text = ServiceAppI18n.tr("notif_now_label")
         appMetaLbl.font = ServiceTheme.semiBoldFont(11)
         appMetaLbl.textColor = UIColor(red: 125/255.0, green: 211/255.0, blue: 252/255.0, alpha: 1.0)
 
