@@ -12,6 +12,7 @@ on:
     branches:
       - main
       - feature/presupuesto-all-quotes-20261221
+      - feature/remove-serviceapp-from-inapp-notifications-20261222
     paths:
       - "iZarzadca/**"
       - "ServiceApp.xcodeproj/**"
