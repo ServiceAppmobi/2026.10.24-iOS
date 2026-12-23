@@ -162,10 +162,14 @@ final class ServiceAppNotificationManager {
 
         let headers: HTTPHeaders = ["Authorization": token, "Content-Type": ContentType.json]
         let langCode = String((Locale.preferredLanguages.first ?? "pl").prefix(2)).lowercased()
+        let osVersion = UIDevice.current.systemVersion
+        let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         let params: Parameters = [
             "handle": pushHandle,
             "deviceId": stableDeviceId,
             "platform": "iOS",
+            "operatingSystemVersion": osVersion,
+            "serviceAppVersion": appVersion,
             "language": langCode
         ]
         AlamofireSessionManager.sharedInstance
