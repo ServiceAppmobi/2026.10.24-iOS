@@ -268,8 +268,8 @@ final class ServiceAppNotificationManager {
             self.activeBannerView?.removeFromSuperview()
 
             let banner = ServiceAppPremiumBlueBannerView(
-                title: notificationTextWithoutBrand(title),
-                body: notificationTextWithoutBrand(body),
+                title: self.notificationTextWithoutBrand(title),
+                body: self.notificationTextWithoutBrand(body),
                 type: type,
                 onTap: { [weak self] in
                     self?.dismissActiveBanner()
