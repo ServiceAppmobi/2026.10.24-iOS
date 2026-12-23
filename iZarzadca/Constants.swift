@@ -9,7 +9,7 @@
 import Foundation
 
 struct IZURL {
-        static let baseWebServiceUrl = "https://api.serviceapp.mobi"
+        static let baseWebServiceUrl = "https://api-mobile-eu.propertiesplatform.com"
         static let tokenEndpoint = Foundation.URL(string: baseWebServiceUrl + "/api/Account/Token") 
         static let appleLoginEndpoint = Foundation.URL(string: baseWebServiceUrl + "/api/Account/AppleLogin")
         static let isTokenValidEndpoint = Foundation.URL(string: baseWebServiceUrl + "/api/Authentication/IsTokenValid")
