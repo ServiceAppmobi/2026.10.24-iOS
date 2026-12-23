@@ -6,6 +6,7 @@ on:
       - "iZarzadca/**"
       - "iZarzadca.xcodeproj/**"
       - "ServiceApp.xcworkspace/**"
+      - "ci_scripts/**"
       - "Podfile"
       - "Podfile.lock"
       - ".github/workflows/ios-build.yml"
