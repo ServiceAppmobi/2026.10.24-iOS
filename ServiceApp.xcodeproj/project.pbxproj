@@ -377,6 +377,8 @@
 		FD293577188FEB88575A626E /* Pods_iZarzadca.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 85E61BD6503CB88BFFB6642A /* Pods_iZarzadca.framework */; };
 		C0A1B2C3D4E5F60718293A4C /* ServiceAppNotificationInboxService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A1B2C3D4E5F60718293A4B /* ServiceAppNotificationInboxService.swift */; };
 		C0A1B2C3D4E5F60718293A4D /* ServiceAppNotificationInboxService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0A1B2C3D4E5F60718293A4B /* ServiceAppNotificationInboxService.swift */; };
+		D0A1B2C3D4E5F60718293A4C /* NotificationInboxViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0A1B2C3D4E5F60718293A4B /* NotificationInboxViewController.swift */; };
+		D0A1B2C3D4E5F60718293A4D /* NotificationInboxViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0A1B2C3D4E5F60718293A4B /* NotificationInboxViewController.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -618,6 +620,7 @@
 		F01450100000000000000003 /* Poppins-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Poppins-SemiBold.ttf"; sourceTree = "<group>"; };
 		F01450100000000000000004 /* Poppins-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Poppins-Bold.ttf"; sourceTree = "<group>"; };
 		C0A1B2C3D4E5F60718293A4B /* ServiceAppNotificationInboxService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ServiceAppNotificationInboxService.swift; sourceTree = "<group>"; };
+		D0A1B2C3D4E5F60718293A4B /* NotificationInboxViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationInboxViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -779,6 +782,7 @@
 				EFF94C381DF61DED002DBC8C /* Opinion */,
 				EF8F01D71DE25569006E7CA5 /* NotificationContact.swift */,
 				C0A1B2C3D4E5F60718293A4B /* ServiceAppNotificationInboxService.swift */,
+				D0A1B2C3D4E5F60718293A4B /* NotificationInboxViewController.swift */,
 				EF155BBC1DCE1A5A00BC1FAE /* ServiceRequest */,
 				EF24ED911D7B4A4500CFCD27 /* Order */,
 				A549EEBA1D1D95EB002B8126 /* User.swift */,
@@ -1464,6 +1468,7 @@
 				3650B3F520B7F97E00530A6A /* AcceptedServiceRequestTableViewCell.swift in Sources */,
 				3650B3F620B7F97E00530A6A /* NotificationContact.swift in Sources */,
 				C0A1B2C3D4E5F60718293A4C /* ServiceAppNotificationInboxService.swift in Sources */,
+				D0A1B2C3D4E5F60718293A4C /* NotificationInboxViewController.swift in Sources */,
 				3650B3F720B7F97E00530A6A /* EditCustomerProfileViewController.swift in Sources */,
 				3650B3F820B7F97E00530A6A /* ServiceProviderOpinionsTableViewCell.swift in Sources */,
 				3650B3F920B7F97E00530A6A /* ViewControllerTabs.swift in Sources */,
@@ -1618,6 +1623,7 @@
 				A50416841D4A5C480097F507 /* AcceptedServiceRequestTableViewCell.swift in Sources */,
 				EF8F01D81DE25569006E7CA5 /* NotificationContact.swift in Sources */,
 				C0A1B2C3D4E5F60718293A4D /* ServiceAppNotificationInboxService.swift in Sources */,
+				D0A1B2C3D4E5F60718293A4D /* NotificationInboxViewController.swift in Sources */,
 				EF34D3221DE3946A000739A7 /* EditCustomerProfileViewController.swift in Sources */,
 				A562E7C81D2E2D1500AB884C /* ServiceProviderOpinionsTableViewCell.swift in Sources */,
 				A5BAFD0D1D2FAA5500A0A116 /* ViewControllerTabs.swift in Sources */,
