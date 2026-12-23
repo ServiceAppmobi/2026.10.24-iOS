@@ -19,6 +19,7 @@ import UIKit
 
 enum DrawerMenuItem {
     case services
+    case notifications
     case community
     case finances
     case meters
@@ -38,6 +39,7 @@ enum DrawerMenuItem {
     var title: String {
         switch self {
         case .services: return ServiceAppI18n.localizedBundleString(forKey: "Usługi", fallback: "Services")
+        case .notifications: return ServiceAppI18n.tr("notifications_title")
         case .community: return ServiceAppI18n.localizedBundleString(forKey: "Wspólnota", fallback: "Community")
         case .finances: return ServiceAppI18n.localizedBundleString(forKey: "Finanse", fallback: "Finances")
         case .meters: return DK.tr("Liczniki", "Meters")
@@ -59,6 +61,7 @@ enum DrawerMenuItem {
     var subtitle: String {
         switch self {
         case .services: return ServiceAppI18n.tr("drawer_sub_services")
+        case .notifications: return ServiceAppI18n.tr("notifications_subtitle")
         case .community: return ServiceAppI18n.tr("drawer_sub_community")
         case .finances: return ServiceAppI18n.tr("drawer_sub_finances")
         case .meters: return DK.tr("Woda · Prąd · Gaz", "Water · Electricity · Gas")
@@ -80,6 +83,7 @@ enum DrawerMenuItem {
     var iconName: String {
         switch self {
         case .services: return "wrench.and.screwdriver"
+        case .notifications: return "bell.badge"
         case .community: return "building.2"
         case .finances: return "creditcard"
         case .meters: return "gauge"
@@ -101,6 +105,7 @@ enum DrawerMenuItem {
     /// Root screen of a module that runs on sample data; nil for items handled by storyboard screens.
     func makeSampleModule() -> UIViewController? {
         switch self {
+        case .notifications: return NotificationInboxViewController()
         case .meters: return MetersViewController()
         case .pool: return BookingViewController(kind: .pool)
         case .gym: return BookingViewController(kind: .gym)
@@ -117,9 +122,9 @@ enum DrawerMenuItem {
     /// Order follows the redesign's drawer. Users who are not attached to a managed community
     /// only get Usługi, Profil, Settings and Polityka prywatności; Presupuesto is for service providers only.
     static func items(showCommunity: Bool, isServiceProvider: Bool) -> [DrawerMenuItem] {
-        let withoutCommunity: Set<DrawerMenuItem> = [.services, .profile, .appSettings, .privacyPolicy]
+        let withoutCommunity: Set<DrawerMenuItem> = [.services, .notifications, .profile, .appSettings, .privacyPolicy]
         let all: [DrawerMenuItem] = [
-            .services, .community, .finances, .meters, .info, .contact, .pool, .gym,
+            .services, .notifications, .community, .finances, .meters, .info, .contact, .pool, .gym,
             .chats, .voting, .files, .profile, .appSettings, .guests, .presupuesto, .privacyPolicy
         ]
         return all.filter { item in
@@ -696,7 +701,7 @@ class DrawerMenuTableViewController: UITableViewController {
             if let url = URL(string: "https://serviceapp.mobi/privacy") {
                 UIApplication.shared.open(url)
             }
-        case .meters, .pool, .gym, .chats, .voting, .files, .appSettings, .guests, .presupuesto:
+        case .notifications, .meters, .pool, .gym, .chats, .voting, .files, .appSettings, .guests, .presupuesto:
             openSampleModule(menuItems[indexPath.row])
         }
     }
