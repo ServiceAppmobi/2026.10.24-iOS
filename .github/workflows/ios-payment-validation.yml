@@ -4,6 +4,7 @@ on:
     paths:
       - 'iZarzadca/**'
       - 'iZarzadca.xcodeproj/**'
+      - 'ServiceApp.xcodeproj/**'
       - 'ServiceApp.xcworkspace/**'
       - 'ci_scripts/**'
       - 'Podfile'
