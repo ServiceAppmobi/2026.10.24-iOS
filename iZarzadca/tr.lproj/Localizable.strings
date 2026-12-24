@@ -918,3 +918,29 @@
 "Jutro 9:00 • Zapisano" = "Yarın 9:00 • Rezerve edildi";
 "Jutro 11:00 • Zapisano" = "Yarın 11:00 • Rezerve edildi";
 "Dziś 16:30 • Zapisano" = "Bugün 16:30 • Rezerve edildi";
+
+/* Presupuesto interface translations */
+"Presupuesto" = "Teklif";
+"Ej: electricista, piscina..." = "Örn. elektrikçi, havuz…";
+"Presupuesto + Garantía + Manual de Uso." = "Teklif + garanti + kullanım kılavuzu.";
+"Genera documentos profesionales para Sudamérica en minutos." = "Güney Amerika için profesyonel belgeleri dakikalar içinde oluşturun.";
+"Ejemplo completado" = "Örneği yükle";
+"Nombre empresa" = "Şirket adı";
+"Nombre cliente" = "Müşteri adı";
+"Dirección instalación" = "Montaj adresi";
+"Fecha instalación" = "Montaj tarihi";
+"Precio mano de obra" = "İşçilik ücreti";
+"Materiales" = "Malzemeler";
+"Descuento" = "İndirim";
+"Forma de pago" = "Ödeme yöntemi";
+"Total en vivo" = "Canlı toplam";
+"Mano de obra" = "İşçilik";
+"Servicios agregados" = "Eklenen hizmetler";
+"Vista previa en vivo" = "Canlı önizleme";
+"Servicios sugeridos — toca para agregar:" = "Önerilen hizmetler — eklemek için dokunun:";
+"Continuar al pago →" = "Ödemeye devam et →";
+"Elige tu paquete" = "Paketinizi seçin";
+"Pago cancelado. No se realizó ningún cargo." = "Ödeme iptal edildi. Kartınızdan ücret alınmadı.";
+"Pago confirmado" = "Ödeme onaylandı";
+"Enviar documento" = "Belgeyi gönder";
+"Vista previa del documento" = "Belge önizlemesi";
