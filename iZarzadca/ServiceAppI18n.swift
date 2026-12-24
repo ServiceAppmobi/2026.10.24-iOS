@@ -176,6 +176,35 @@ enum ServiceAppI18n {
             "zh-Hans": "金额", "zh-Hant": "金額", "uk": "Сума"
         ],
 
+        "quotes_title": [
+            "en": "Offers & Quotes", "pl": "Oferty i wyceny", "de": "Angebote & Kostenvoranschläge",
+            "es": "Ofertas y presupuestos", "fr": "Offres et devis", "pt": "Ofertas e orçamentos",
+            "nl": "Offertes en prijsopgaven", "it": "Offerte e preventivi", "ru": "Предложения и сметы",
+            "tr": "Teklifler ve fiyat teklifleri", "ja": "オファーと見積もり",
+            "zh-Hans": "服务报价", "zh-Hant": "服務報價", "uk": "Пропозиції та кошториси"
+        ],
+        "quotes_price_country": [
+            "en": "Price depends on country", "pl": "Cena zależna od kraju", "de": "Preis je nach Land",
+            "es": "Precio según el país", "fr": "Prix selon le pays", "pt": "Preço conforme o país",
+            "nl": "Prijs afhankelijk van land", "it": "Prezzo in base al paese", "ru": "Цена зависит от страны",
+            "tr": "Fiyat ülkeye göre değişir", "ja": "価格は国によって異なります",
+            "zh-Hans": "价格因国家而异", "zh-Hant": "價格因國家而異", "uk": "Ціна залежить від країни"
+        ],
+        "quotes_price_loading": [
+            "en": "Loading price…", "pl": "Ładowanie ceny…", "de": "Preis wird geladen…",
+            "es": "Cargando precio…", "fr": "Chargement du prix…", "pt": "Carregando preço…",
+            "nl": "Prijs laden…", "it": "Caricamento prezzo…", "ru": "Загрузка цены…",
+            "tr": "Fiyat yükleniyor…", "ja": "価格を読み込み中…",
+            "zh-Hans": "正在加载价格…", "zh-Hant": "正在載入價格…", "uk": "Завантаження ціни…"
+        ],
+        "quotes_price_shown": [
+            "en": "Amount shown by Stripe", "pl": "Kwota wyświetlana przez Stripe", "de": "Der von Stripe angezeigte Betrag",
+            "es": "Importe mostrado por Stripe", "fr": "Montant affiché par Stripe", "pt": "Valor exibido pelo Stripe",
+            "nl": "Bedrag weergegeven door Stripe", "it": "Importo mostrato da Stripe", "ru": "Сумма, показанная Stripe",
+            "tr": "Stripe tarafından gösterilen tutar", "ja": "Stripe に表示される金額",
+            "zh-Hans": "Stripe 显示的金额", "zh-Hant": "Stripe 顯示的金額", "uk": "Сума, показана Stripe"
+        ],
+
         // MARK: - Opinions / Feedback
         "opinions_count_header": [
             "en": "Feedback (%d)", "pl": "Opinie (%d)", "de": "Bewertungen (%d)", "es": "Comentarios (%d)",
