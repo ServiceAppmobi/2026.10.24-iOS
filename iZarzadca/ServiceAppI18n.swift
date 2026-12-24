@@ -183,6 +183,22 @@ enum ServiceAppI18n {
             "tr": "Teklifler ve fiyat teklifleri", "ja": "オファーと見積もり",
             "zh-Hans": "服务报价", "zh-Hant": "服務報價", "uk": "Пропозиції та кошториси"
         ],
+        "quotes_subtitle": [
+            "en": "Create professional service documents across the Americas.",
+            "pl": "Twórz profesjonalne dokumenty usługowe w całej Ameryce.",
+            "de": "Erstellen Sie professionelle Servicedokumente für ganz Amerika.",
+            "es": "Crea documentos profesionales de servicios para toda América.",
+            "fr": "Créez des documents de service professionnels dans toute l’Amérique.",
+            "pt": "Crie documentos profissionais de serviços para toda a América.",
+            "nl": "Maak professionele servicedocumenten voor heel Amerika.",
+            "it": "Crea documenti professionali per i servizi in tutte le Americhe.",
+            "ru": "Создавайте профессиональные документы об услугах для всей Америки.",
+            "tr": "Amerika genelinde profesyonel hizmet belgeleri oluşturun.",
+            "ja": "南北アメリカ全域でプロフェッショナルなサービス書類を作成できます。",
+            "zh-Hans": "为整个美洲创建专业服务文件。",
+            "zh-Hant": "為整個美洲建立專業服務文件。",
+            "uk": "Створюйте професійні документи про послуги для всієї Америки."
+        ],
         "quotes_price_country": [
             "en": "Price depends on country", "pl": "Cena zależna od kraju", "de": "Preis je nach Land",
             "es": "Precio según el país", "fr": "Prix selon le pays", "pt": "Preço conforme o país",
