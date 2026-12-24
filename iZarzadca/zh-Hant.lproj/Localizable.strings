@@ -910,3 +910,11 @@
 "WYMAGANE" = "必填";
 "DZISIAJ" = "今天";
 "Wymagana płatna subskrypcja Recepcjonistki AI" = "需要付費訂閱 AI 接待員服務";
+
+/* AI Receptionist call and booking states */
+"Tryb ręczny • Nie odebrano" = "手動模式 • 未接聽";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "未自動預約 — 請手動回電";
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "您好，感謝您的來電。請問有什麼可以為您服務？";
+"Jutro 9:00 • Zapisano" = "明天 9:00 • 已預約";
+"Jutro 11:00 • Zapisano" = "明天 11:00 • 已預約";
+"Dziś 16:30 • Zapisano" = "今天 16:30 • 已預約";
