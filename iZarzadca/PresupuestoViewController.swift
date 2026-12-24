@@ -479,7 +479,7 @@ final class PresupuestoViewController: DKScreenViewController {
             self?.form = PresupuestoForm()
             self?.selected = []
             self?.rebuild()
-            self?.toast(DK.tr("Ejemplo completado", "Example loaded"))
+            self?.toast(DK.tr("Ejemplo cargado", "Example loaded"))
         }
         typealias Field = (String, WritableKeyPath<PresupuestoForm, String>, UIKeyboardType)
         let fields: [Field] = [
