@@ -981,3 +981,9 @@
 "Total: $ %1$@ · %2$@" = "Total: $ %1$@ · %2$@";
 "Enviar por %1$@" = "Enviar por %1$@";
 "Enviado ✓" = "Enviado ✓";
+
+/* Presupuesto remaining form labels */
+"E-mail empresa/prestador" = "E-mail empresa/proveedor";
+"E-mail cliente" = "E-mail del cliente";
+"N° documento" = "N.º de documento";
+"Fecha" = "Fecha";
