@@ -898,3 +898,15 @@
 
 "Pakiet i płatność" = "Plan ve ödeme";
 "Włącz przekierowanie" = "Çağrı yönlendirmeyi etkinleştir";
+
+/* AI Receptionist interface translations */
+"Brak dni roboczych" = "İş günü yok";
+"Jutro 10:00" = "Yarın 10:00";
+"Zapisano" = "Rezerve edildi";
+"Wysłano SMS" = "SMS gönderildi";
+"Brak połączenia" = "Arama yok";
+"Przekieruj połączenia do AI" = "Aramaları yapay zekâya yönlendir";
+"Skonfiguruj krok po kroku →" = "Adım adım yapılandır →";
+"WYMAGANE" = "GEREKLİ";
+"DZISIAJ" = "BUGÜN";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "Ücretli AI resepsiyonist aboneliği gereklidir";
