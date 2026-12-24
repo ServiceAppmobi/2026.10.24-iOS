@@ -792,21 +792,6 @@ final class ReceptionistAPI {
         httpError(data: data, http: http, domain: "ReceptionistBilling")
     }
 
-    /// Returns the Stripe Checkout URL for the chosen plan, or nil when the
-    /// backend updated an existing subscription in place (plan change /
-    /// re-subscribe: `{url: null, updated: true}` — no checkout needed).
-    func checkoutURL(plan: String) async throws -> URL? {
-        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
-        struct Body: Encodable { let plan: String; let country: String }
-        struct Resp: Codable { let url: String?; let updated: Bool? }
-        let (data, http) = try await request("POST", "api/tenants/\(tenantId)/billing/checkout", body: Body(plan: plan, country: Self.deviceCountry))
-        guard http.statusCode == 200 else { throw Self.billingError(data: data, http: http) }
-        let r = try JSONDecoder().decode(Resp.self, from: data)
-        if r.updated == true { return nil }
-        guard let urlString = r.url, let url = URL(string: urlString) else { throw URLError(.badURL) }
-        return url
-    }
-
     struct NativeSubscription: Codable {
         var customerId: String
         var ephemeralKeySecret: String?
