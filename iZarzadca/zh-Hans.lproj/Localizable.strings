@@ -958,3 +958,9 @@
 "Total: $ %1$@ · %2$@" = "总计：$ %1$@ · %2$@";
 "Enviar por %1$@" = "通过 %1$@ 发送";
 "Enviado ✓" = "已发送 ✓";
+
+/* Presupuesto remaining form labels */
+"E-mail empresa/prestador" = "公司／服务提供商邮箱";
+"E-mail cliente" = "客户邮箱";
+"N° documento" = "文件编号";
+"Fecha" = "日期";
