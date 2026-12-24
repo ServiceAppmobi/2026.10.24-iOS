@@ -981,3 +981,9 @@
 "Pagar %1$@" = "支付 %1$@";
 "El pago no se completó. Revisa los datos e inténtalo de nuevo." = "付款未完成。请检查信息后重试。";
 "El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "已收到付款，但仍需确认。点击“支付”以重试确认。";
+
+/* Presupuesto preview labels */
+"País" = "国家";
+"Países: AR BR BO CL CO PE EC PY UY VE GY SR" = "国家/地区：AR BR BO CL CO PE EC PY UY VE GY SR";
+"E-mail empresa" = "公司邮箱";
+"Enviados: %1$@" = "已发送：%1$@";
