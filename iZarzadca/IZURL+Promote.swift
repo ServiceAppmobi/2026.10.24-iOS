@@ -33,7 +33,8 @@ extension IZURL {
     static let acceptanceCancelEndpoint = URL(string: baseWebServiceUrl + "/api/Provider/CancelAcceptance")
     static let acceptancePixEndpoint = URL(string: baseWebServiceUrl + "/api/PixPayment/AcceptancePix")
 
-    // MARK: - Presupuesto document payment (Stripe PaymentSheet)
+    // MARK: - Offers & Quotes document pricing and payment (Stripe PaymentSheet)
+    static let presupuestoPricesEndpoint = URL(string: baseWebServiceUrl + "/api/Presupuesto/Prices")
     static let presupuestoCreatePaymentIntentEndpoint = URL(string: baseWebServiceUrl + "/api/Presupuesto/CreatePaymentIntent")
     static let presupuestoConfirmPaymentEndpoint = URL(string: baseWebServiceUrl + "/api/Presupuesto/ConfirmPayment")
 
