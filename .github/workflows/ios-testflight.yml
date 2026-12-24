@@ -12,12 +12,15 @@ name: iOS TestFlight
 #                                      Xcode project (44KH5FVYA3)
 
 on:
+  push:
+    branches:
+      - fix/unified-serviceapp-payment-api
   workflow_dispatch:
     inputs:
       upload_to_testflight:
-        description: "Upload the IPA to TestFlight after export"
+        description: "Upload the IPA to TestFlight only when explicitly enabled"
         type: boolean
-        default: true
+        default: false
       build_number:
         description: "CFBundleVersion override (empty = 153 + run number)"
         type: string

@@ -9,7 +9,14 @@
 import Foundation
 
 struct IZURL {
-        static let baseWebServiceUrl = "https://api.serviceapp.mobi"
+        static let baseWebServiceUrl: String = {
+            let configured = Bundle.main.object(forInfoDictionaryKey: "ServiceAppAPIBaseURL") as? String
+            guard let configured, !configured.isEmpty, !configured.contains("$(") else {
+                // Debug/staging builds fail closed until a dedicated test API is configured.
+                return "https://staging-api-not-configured.invalid"
+            }
+            return configured
+        }()
         static let tokenEndpoint = Foundation.URL(string: baseWebServiceUrl + "/api/Account/Token") 
         static let appleLoginEndpoint = Foundation.URL(string: baseWebServiceUrl + "/api/Account/AppleLogin")
         static let isTokenValidEndpoint = Foundation.URL(string: baseWebServiceUrl + "/api/Authentication/IsTokenValid")

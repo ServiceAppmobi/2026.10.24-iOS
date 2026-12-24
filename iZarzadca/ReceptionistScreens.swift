@@ -4003,7 +4003,7 @@ final class ReceptionistPlansViewController: DKScreenViewController {
         // 2. Brazilian PIX Payment Button (QR Code + Copia e Cola)
         let pixTeal = UIColor(red: 0/255.0, green: 168/255.0, blue: 150/255.0, alpha: 1.0)
         let payPixButton = DKButton(
-            title: ServiceAppI18n.tr("pay_with_pix") + priceSuffix,
+            title: "PIX Automático" + priceSuffix,
             symbol: "qrcode",
             style: .soft(tint: .white, background: pixTeal),
             height: 50,
@@ -4041,8 +4041,8 @@ final class ReceptionistPlansViewController: DKScreenViewController {
         // Info
         views.append(receptionistBox(
             DK.label(isBrazilPlan
-                        ? DK.tr("Subskrypcja miesięczna kartą przez Stripe odnawia się automatycznie; możesz anulować w każdej chwili. PIX opłaca jeden miesiąc bez automatycznego odnowienia.",
-                                "Monthly card subscription via Stripe renews automatically; cancel anytime. PIX pays for one month without auto-renewal.")
+                        ? DK.tr("Subskrypcja miesięczna kartą lub przez PIX Automático odnawia się automatycznie; możesz anulować w każdej chwili.",
+                                "Monthly card or Pix Automático subscription renews automatically; cancel anytime.")
                         : DK.tr("Subskrypcja miesięczna kartą przez Stripe odnawia się automatycznie; możesz anulować w każdej chwili.",
                                 "Monthly card subscription via Stripe renews automatically; cancel anytime."),
                      size: 11, color: DK.muted, alignment: .center),

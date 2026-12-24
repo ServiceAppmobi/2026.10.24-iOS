@@ -1,0 +1,188 @@
+name: Validate unified ServiceApp payment API (iOS)
+on:
+  pull_request:
+    paths:
+      - 'iZarzadca/**'
+      - 'iZarzadca.xcodeproj/**'
+      - 'ServiceApp.xcodeproj/**'
+      - 'ServiceApp.xcworkspace/**'
+      - 'ci_scripts/**'
+      - 'Podfile'
+      - 'Podfile.lock'
+      - '.github/workflows/ios-payment-validation.yml'
+  push:
+    branches:
+      - fix/unified-serviceapp-payment-api
+      - fix/unified-serviceapp-payment-api-rebased
+    paths:
+      - 'iZarzadca/**'
+      - 'iZarzadca.xcodeproj/**'
+      - 'ServiceApp.xcworkspace/**'
+      - 'Podfile'
+      - 'Podfile.lock'
+      - '.github/workflows/ios-payment-validation.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install CocoaPods
+        run: pod install
+      - name: Build iOS app without signing or uploading
+        run: |
+          xcodebuild build \
+            -workspace ServiceApp.xcworkspace \
+            -scheme iZarzadca \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO
+  signed_ipa:
+    name: Export and verify signed App Store IPA (no upload)
+    runs-on: macos-latest
+    timeout-minutes: 180
+    env:
+      APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+      APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+      APPLE_TEAM_ID_SECRET: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check signing credentials availability
+        id: signing
+        shell: bash
+        run: |
+          missing=""
+          [ -z "$APP_STORE_CONNECT_API_KEY_ID" ] && missing="$missing APP_STORE_CONNECT_API_KEY_ID"
+          [ -z "$APP_STORE_CONNECT_ISSUER_ID" ] && missing="$missing APP_STORE_CONNECT_ISSUER_ID"
+          [ -z "$APP_STORE_CONNECT_PRIVATE_KEY" ] && missing="$missing APP_STORE_CONNECT_PRIVATE_KEY"
+          if [ -n "$missing" ]; then
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Signed IPA export skipped; missing repository secrets:$missing"
+            {
+              echo "### Signed IPA export"
+              echo "Skipped because required App Store Connect secrets are not configured: $missing"
+              echo "No credentials or key material were changed."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "TEAM_ID=${APPLE_TEAM_ID_SECRET:-44KH5FVYA3}" >> "$GITHUB_ENV"
+          fi
+      - name: Validate App Store Connect key and authenticate
+        if: steps.signing.outputs.available == 'true'
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, re, subprocess, tempfile, time, urllib.request, urllib.error, sys
+          kid=os.environ["APP_STORE_CONNECT_API_KEY_ID"].strip()
+          issuer=os.environ["APP_STORE_CONNECT_ISSUER_ID"].strip()
+          raw=os.environ["APP_STORE_CONNECT_PRIVATE_KEY"].strip()
+          if not re.fullmatch(r"[A-Z0-9]{10}", kid): raise SystemExit("Invalid App Store Connect key ID format")
+          if not re.fullmatch(r"[0-9a-fA-F-]{36}", issuer): raise SystemExit("Invalid App Store Connect issuer ID format")
+          pem=raw if "BEGIN PRIVATE KEY" in raw else base64.b64decode(re.sub(r"\s+","",raw),validate=True).decode()
+          if "BEGIN PRIVATE KEY" not in pem or "END PRIVATE KEY" not in pem: raise SystemExit("Private key is not a complete PEM key")
+          with tempfile.NamedTemporaryFile("w",suffix=".p8",delete=False) as f:
+              f.write(pem); key_path=f.name
+          os.chmod(key_path,0o600)
+          try:
+              check=subprocess.run(["openssl","pkey","-in",key_path,"-noout","-check"],capture_output=True)
+              if check.returncode: raise SystemExit("OpenSSL rejected the App Store Connect private key")
+              def enc(v): return base64.urlsafe_b64encode(v).rstrip(b"=").decode()
+              now=int(time.time())
+              header={"alg":"ES256","kid":kid,"typ":"JWT"}
+              payload={"iss":issuer,"iat":now,"exp":now+900,"aud":"appstoreconnect-v1"}
+              signing=enc(json.dumps(header,separators=(",",":")).encode())+"."+enc(json.dumps(payload,separators=(",",":")).encode())
+              sig=subprocess.run(["openssl","dgst","-sha256","-sign",key_path],input=signing.encode(),capture_output=True,check=True).stdout
+              idx=2+(sig[1]&0x7f if sig[1]&0x80 else 0)
+              parts=[]
+              for _ in range(2):
+                  n=sig[idx+1]; v=sig[idx+2:idx+2+n].lstrip(b"\x00").rjust(32,b"\x00"); parts.append(v); idx+=2+n
+              token=signing+"."+enc(b"".join(parts))
+              req=urllib.request.Request("https://api.appstoreconnect.apple.com/v1/apps?limit=1",headers={"Authorization":"Bearer "+token})
+              with urllib.request.urlopen(req,timeout=30) as resp:
+                  if resp.status != 200: raise SystemExit("App Store Connect authentication failed")
+              print("App Store Connect authentication successful; secret values were not printed")
+          finally:
+              os.unlink(key_path)
+          PY
+      - name: Prepare App Store Connect API key
+        if: steps.signing.outputs.available == 'true'
+        shell: bash
+        run: |
+          mkdir -p "$HOME/private_keys"
+          key_file="$HOME/private_keys/AuthKey_${APP_STORE_CONNECT_API_KEY_ID}.p8"
+          case "$APP_STORE_CONNECT_PRIVATE_KEY" in
+            *"BEGIN PRIVATE KEY"*) printf '%s\n' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$key_file" ;;
+            *) printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" | base64 --decode > "$key_file" ;;
+          esac
+          chmod 600 "$key_file"
+          echo "ASC_KEY_PATH=$key_file" >> "$GITHUB_ENV"
+      - name: Set build number
+        if: steps.signing.outputs.available == 'true'
+        run: |
+          build=$((153 + GITHUB_RUN_NUMBER))
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $build" iZarzadca/Info.plist
+          echo "Building signed IPA with build number $build"
+      - name: Archive with existing automatic signing
+        if: steps.signing.outputs.available == 'true'
+        run: |
+          pod install
+          xcodebuild archive \
+            -workspace ServiceApp.xcworkspace \
+            -scheme iZarzadca \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/ServiceApp.xcarchive \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$APP_STORE_CONNECT_API_KEY_ID" \
+            -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic
+      - name: Export signed App Store IPA
+        if: steps.signing.outputs.available == 'true'
+        run: |
+          cat > build/ExportOptions.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>destination</key><string>export</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath build/ServiceApp.xcarchive \
+            -exportPath build/export \
+            -exportOptionsPlist build/ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$APP_STORE_CONNECT_API_KEY_ID" \
+            -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
+      - name: Verify IPA signature and bundle identifier
+        if: steps.signing.outputs.available == 'true'
+        run: |
+          ipa=$(find build/export -maxdepth 1 -name '*.ipa' -print -quit)
+          test -n "$ipa"
+          mkdir -p build/ipa-check
+          ditto -x -k "$ipa" build/ipa-check
+          app=$(find build/ipa-check/Payload -maxdepth 1 -name '*.app' -print -quit)
+          test -n "$app"
+          codesign --verify --deep --strict "$app"
+          details=$(codesign -dv --verbose=4 "$app" 2>&1)
+          echo "$details" | grep -q 'Identifier=com.izarzadca.bepro'
+          test -s "$app/embedded.mobileprovision"
+          security cms -D -i "$app/embedded.mobileprovision" > build/profile.plist
+          echo "Signed IPA verified for com.izarzadca.bepro"
+      - name: Upload signed IPA artifact (no TestFlight upload)
+        if: steps.signing.outputs.available == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ServiceApp-signed-IPA
+          path: build/export/*.ipa
+          retention-days: 14
+          if-no-files-found: error

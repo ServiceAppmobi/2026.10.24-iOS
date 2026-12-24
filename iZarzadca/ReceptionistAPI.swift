@@ -238,17 +238,18 @@ final class ReceptionistAPI {
     private var cfg: Config?
     private init() {
         cfg = Config.load()
-        // Migrate any legacy dev/standalone URLs to the unified Elastic Beanstalk host
-        if let host = cfg?.baseURL.host,
-           (host == "localhost" || host == "127.0.0.1" || host == "192.168.1.132" || host == "api-receptionist.serviceapp.mobi") {
-            cfg?.baseURL = Self.productionBaseURL
-            cfg?.save()
+        // All Receptionist requests must use the same production API as the
+        // main ServiceApp payment flows. Migrate any persisted legacy host.
+        if var saved = cfg, saved.baseURL != Self.productionBaseURL {
+            saved.baseURL = Self.productionBaseURL
+            saved.save()
+            cfg = saved
         }
     }
 
     var isLinked: Bool { cfg != nil }
     var currentTenantId: String? { cfg?.tenantId }
-    var baseURL: URL? { cfg?.baseURL ?? Self.productionBaseURL }
+    var baseURL: URL? { Self.productionBaseURL }
     var apiKey: String? { cfg?.apiKey }
 
     /// Login token for `Authorization: Bearer …`. `Helper.saveToken` already
@@ -721,7 +722,7 @@ final class ReceptionistAPI {
     /// displays what it returns. Accepts a bare array or a
     /// `{ region, languages, plans: [...] }` wrapper.
     func listPlans() async throws -> [Plan] {
-        let base = cfg?.baseURL ?? Self.productionBaseURL
+        let base = Self.productionBaseURL
         var comps = URLComponents(url: base.appendingPathComponent("api/billing/plans"), resolvingAgainstBaseURL: false)
         comps?.queryItems = [URLQueryItem(name: "country", value: Self.deviceCountry)]
         var req = URLRequest(url: comps?.url ?? base.appendingPathComponent("api/billing/plans"))
@@ -903,6 +904,26 @@ final class ReceptionistAPI {
         return try JSONDecoder().decode(PixSession.self, from: data)
     }
 
+    /// Creates a recurring Brazilian PIX mandate through the shared ServiceApp API.
+    /// Stripe Checkout collects the bank authorization and CPF/CNPJ; activation remains webhook-driven.
+    func createPixAutomaticoCheckout(plan: String, email: String?) async throws -> URL {
+        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        struct Body: Encodable { let plan: String; let country: String; let email: String? }
+        struct Resp: Decodable { let url: String? }
+        let (data, http) = try await request(
+            "POST",
+            "api/tenants/\(tenantId)/billing/pix-automatico",
+            body: Body(plan: plan, country: "BR", email: email)
+        )
+        guard http.statusCode == 200 else { throw Self.billingError(data: data, http: http) }
+        let result = try JSONDecoder().decode(Resp.self, from: data)
+        guard let rawURL = result.url, let url = URL(string: rawURL),
+              url.scheme == "https", url.host == "checkout.stripe.com" else {
+            throw URLError(.badURL)
+        }
+        return url
+    }
+
     /// Checks whether a Card subscription or PIX PaymentIntent has been paid and activates the plan immediately.
     func verifyReceptionistPayment(paymentIntentId: String?, subscriptionId: String?, plan: String) async throws -> VerifyPaymentResult {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
@@ -963,7 +984,7 @@ final class ReceptionistAPI {
 
     private func request(_ method: String, _ path: String, queryItems: [URLQueryItem]? = nil, body: Encodable? = nil, timeout: TimeInterval = 12, allowStaleRecovery: Bool = true) async throws -> (Data, HTTPURLResponse) {
         guard let cfg else { throw NSError(domain: "ReceptionistAPI", code: 401, userInfo: [NSLocalizedDescriptionKey: "Receptionist tenant not linked"]) }
-        var url = cfg.baseURL.appendingPathComponent(path)
+        var url = Self.productionBaseURL.appendingPathComponent(path)
         if let queryItems, !queryItems.isEmpty, var comps = URLComponents(url: url, resolvingAgainstBaseURL: false) {
             comps.queryItems = queryItems
             if let built = comps.url { url = built }
