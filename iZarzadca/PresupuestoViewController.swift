@@ -652,10 +652,10 @@ final class PresupuestoViewController: DKScreenViewController {
 
     private func paymentStep() -> [UIView] {
         let chosen = package ?? .inicio
-        let companyMail = DKTextField(placeholder: "E-mail", text: payment.emailCompany, keyboard: .emailAddress)
+        let companyMail = DKTextField(placeholder: DK.tr("E-mail", "Email"), text: payment.emailCompany, keyboard: .emailAddress)
         companyMail.autocapitalizationType = .none
         companyMail.onChange = { [weak self] in self?.payment.emailCompany = $0 }
-        let clientMail = DKTextField(placeholder: "E-mail", text: payment.emailClient, keyboard: .emailAddress)
+        let clientMail = DKTextField(placeholder: DK.tr("E-mail", "Email"), text: payment.emailClient, keyboard: .emailAddress)
         clientMail.autocapitalizationType = .none
         clientMail.onChange = { [weak self] in self?.payment.emailClient = $0 }
 
@@ -711,8 +711,8 @@ final class PresupuestoViewController: DKScreenViewController {
         view.endEditing(true)
         let companyEmail = payment.emailCompany.trimmingCharacters(in: .whitespacesAndNewlines)
         let clientEmail = payment.emailClient.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !companyEmail.contains("@") { return toast("Ingresa el e-mail de la empresa") }
-        if !clientEmail.contains("@") { return toast("Ingresa el e-mail del cliente") }
+        if !companyEmail.contains("@") { return toast(DK.tr("Ingresa el e-mail de la empresa", "Enter a valid company email")) }
+        if !clientEmail.contains("@") { return toast(DK.tr("Ingresa el e-mail del cliente", "Enter a valid customer email")) }
         let chosen = package ?? .inicio
         isPaying = true
         rebuild()
