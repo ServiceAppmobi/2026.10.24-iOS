@@ -981,3 +981,9 @@
 "Pagar %1$@" = "%1$@ öde";
 "El pago no se completó. Revisa los datos e inténtalo de nuevo." = "Ödeme tamamlanmadı. Bilgilerinizi kontrol edip tekrar deneyin.";
 "El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "Ödeme alındı ancak henüz onaylanmadı. Onayı yeniden denemek için “Öde” seçeneğine dokunun.";
+
+/* Presupuesto preview labels */
+"País" = "Ülke";
+"Países: AR BR BO CL CO PE EC PY UY VE GY SR" = "Ülkeler: AR BR BO CL CO PE EC PY UY VE GY SR";
+"E-mail empresa" = "Şirket e-postası";
+"Enviados: %1$@" = "Gönderildi: %1$@";
