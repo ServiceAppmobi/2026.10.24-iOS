@@ -923,3 +923,21 @@
 "Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Pago seguro con Stripe: introduce los datos de tu tarjeta únicamente en la ventana de Stripe.";
 "Pakiet i płatność" = "Plan y pago";
 "Włącz przekierowanie" = "Activar desvío de llamadas";
+
+/* AI Receptionist: missing interface strings */
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "Buenos días, gracias por llamar. ¿En qué puedo ayudarle?";
+"Brak dni roboczych" = "No hay días laborables";
+"Jutro 10:00" = "Mañana 10:00";
+"Jutro 9:00 • Zapisano" = "Mañana 9:00 • Reservado";
+"Jutro 11:00 • Zapisano" = "Mañana 11:00 • Reservado";
+"Dziś 16:30 • Zapisano" = "Hoy 16:30 • Reservado";
+"Tryb ręczny • Nie odebrano" = "Modo manual • No contestada";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "No hay reserva automática: devuelva la llamada manualmente";
+"Zapisano" = "Reservado";
+"Wysłano SMS" = "SMS enviado";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "Se requiere una suscripción de pago a la recepcionista IA";
+"Brak połączenia" = "Sin llamada";
+"DZISIAJ" = "HOY";
+"Skonfiguruj krok po kroku →" = "Configurar paso a paso →";
+"WYMAGANE" = "OBLIGATORIO";
+"Przekieruj połączenia do AI" = "Desviar llamadas a la IA";
