@@ -958,3 +958,9 @@
 "Total: $ %1$@ · %2$@" = "Разом: $ %1$@ · %2$@";
 "Enviar por %1$@" = "Надіслати через %1$@";
 "Enviado ✓" = "Надіслано ✓";
+
+/* Presupuesto remaining form labels */
+"E-mail empresa/prestador" = "Електронна пошта компанії / виконавця";
+"E-mail cliente" = "Електронна пошта клієнта";
+"N° documento" = "№ документа";
+"Fecha" = "Дата";
