@@ -357,3 +357,17 @@
 "Pago confirmado" = "Płatność potwierdzona";
 "Enviar documento" = "Wyślij dokument";
 "Vista previa del documento" = "Podgląd dokumentu";
+
+/* Presupuesto dynamic labels */
+"1 Datos" = "1 Dane";
+"2 Paquete" = "2 Pakiet";
+"4 Enviar" = "4 Wyślij";
+"Continuar" = "Dalej";
+"Resumen" = "Podsumowanie";
+"Transacción: %1$@" = "Transakcja: %1$@";
+"Paquete %1$@ · %2$@" = "Pakiet %1$@ · %2$@";
+"Cliente %1$@ · %2$@ · %3$@" = "Klient %1$@ · %2$@ · %3$@";
+"PRESUPUESTO — %1$@" = "WYCENA — %1$@";
+"Total: $ %1$@ · %2$@" = "Suma: $ %1$@ · %2$@";
+"Enviar por %1$@" = "Wyślij przez %1$@";
+"Enviado ✓" = "Wysłano ✓";
