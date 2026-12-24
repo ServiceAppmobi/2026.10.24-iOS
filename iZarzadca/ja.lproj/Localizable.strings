@@ -899,3 +899,21 @@
 "Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Stripeによる安全な決済 — カード情報はStripeの画面でのみ入力してください。";
 "Pakiet i płatność" = "プランとお支払い";
 "Włącz przekierowanie" = "着信転送を有効にする";
+
+/* AI Receptionist: missing interface strings */
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "お電話ありがとうございます。ご用件をお伺いします。";
+"Brak dni roboczych" = "営業日がありません";
+"Jutro 10:00" = "明日 10:00";
+"Jutro 9:00 • Zapisano" = "明日 9:00 • 予約済み";
+"Jutro 11:00 • Zapisano" = "明日 11:00 • 予約済み";
+"Dziś 16:30 • Zapisano" = "本日 16:30 • 予約済み";
+"Tryb ręczny • Nie odebrano" = "手動モード • 不在着信";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "自動予約なし — 手動で折り返してください";
+"Zapisano" = "予約済み";
+"Wysłano SMS" = "SMSを送信しました";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "AI受付の有料サブスクリプションが必要です";
+"Brak połączenia" = "通話なし";
+"DZISIAJ" = "今日";
+"Skonfiguruj krok po kroku →" = "ステップごとに設定 →";
+"WYMAGANE" = "必須";
+"Przekieruj połączenia do AI" = "AIに通話を転送";
