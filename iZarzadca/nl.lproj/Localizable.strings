@@ -899,3 +899,21 @@
 "Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Veilige betaling via Stripe — voer uw kaartgegevens alleen in het Stripe-venster in.";
 "Pakiet i płatność" = "Abonnement en betaling";
 "Włącz przekierowanie" = "Doorschakelen inschakelen";
+
+/* AI Receptionist: missing interface strings */
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "Goedendag, bedankt voor uw telefoontje. Waarmee kan ik u helpen?";
+"Brak dni roboczych" = "Geen werkdagen";
+"Jutro 10:00" = "Morgen 10:00";
+"Jutro 9:00 • Zapisano" = "Morgen 9:00 • Geboekt";
+"Jutro 11:00 • Zapisano" = "Morgen 11:00 • Geboekt";
+"Dziś 16:30 • Zapisano" = "Vandaag 16:30 • Geboekt";
+"Tryb ręczny • Nie odebrano" = "Handmatige modus • Niet opgenomen";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "Geen automatische boeking — bel handmatig terug";
+"Zapisano" = "Geboekt";
+"Wysłano SMS" = "Sms verzonden";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "Een betaald AI-receptionistabonnement is vereist";
+"Brak połączenia" = "Geen gesprek";
+"DZISIAJ" = "VANDAAG";
+"Skonfiguruj krok po kroku →" = "Stap voor stap instellen →";
+"WYMAGANE" = "VEREIST";
+"Przekieruj połączenia do AI" = "Gesprekken doorschakelen naar AI";
