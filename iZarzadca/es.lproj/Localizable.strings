@@ -1004,3 +1004,9 @@
 "Pagar %1$@" = "Pagar %1$@";
 "El pago no se completó. Revisa los datos e inténtalo de nuevo." = "El pago no se completó. Revisa los datos e inténtalo de nuevo.";
 "El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación.";
+
+/* Presupuesto preview labels */
+"País" = "País";
+"Países: AR BR BO CL CO PE EC PY UY VE GY SR" = "Países: AR BR BO CL CO PE EC PY UY VE GY SR";
+"E-mail empresa" = "E-mail empresa";
+"Enviados: %1$@" = "Enviados: %1$@";
