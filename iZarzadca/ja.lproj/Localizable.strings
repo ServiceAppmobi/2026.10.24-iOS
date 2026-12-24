@@ -943,3 +943,17 @@
 "Pago confirmado" = "支払い確認済み";
 "Enviar documento" = "書類を送信";
 "Vista previa del documento" = "書類プレビュー";
+
+/* Presupuesto dynamic labels */
+"1 Datos" = "1 情報";
+"2 Paquete" = "2 パッケージ";
+"4 Enviar" = "4 送信";
+"Continuar" = "続行";
+"Resumen" = "概要";
+"Transacción: %1$@" = "取引：%1$@";
+"Paquete %1$@ · %2$@" = "パッケージ %1$@ · %2$@";
+"Cliente %1$@ · %2$@ · %3$@" = "顧客 %1$@ · %2$@ · %3$@";
+"PRESUPUESTO — %1$@" = "見積書 — %1$@";
+"Total: $ %1$@ · %2$@" = "合計：$ %1$@ · %2$@";
+"Enviar por %1$@" = "%1$@で送信";
+"Enviado ✓" = "送信済み ✓";
