@@ -958,3 +958,9 @@
 "Total: $ %1$@ · %2$@" = "Toplam: $ %1$@ · %2$@";
 "Enviar por %1$@" = "%1$@ ile gönder";
 "Enviado ✓" = "Gönderildi ✓";
+
+/* Presupuesto remaining form labels */
+"E-mail empresa/prestador" = "Şirket / hizmet sağlayıcı e-postası";
+"E-mail cliente" = "Müşteri e-postası";
+"N° documento" = "Belge no.";
+"Fecha" = "Tarih";
