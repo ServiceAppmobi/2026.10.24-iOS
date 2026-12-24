@@ -841,8 +841,10 @@ final class ReceptionistAPI {
         // subscription: backend reuses it and the latest invoice is already
         // paid, so skip PaymentSheet instead of presenting a paid intent.
         if sub.status == "active" || sub.status == "trialing" {
-            _ = try? await verifyReceptionistPayment(paymentIntentId: nil, subscriptionId: sub.subscriptionId, plan: plan)
-            return true
+            let verified = try await verifyReceptionistPayment(
+                paymentIntentId: nil, subscriptionId: sub.subscriptionId, plan: plan
+            )
+            return verified.status == "active" || verified.status == "trialing"
         }
         guard let secret = sub.paymentIntentClientSecret, !secret.isEmpty else { throw URLError(.badServerResponse) }
 
@@ -874,10 +876,11 @@ final class ReceptionistAPI {
                 }
             }
         }
-        if paid {
-            _ = try? await verifyReceptionistPayment(paymentIntentId: nil, subscriptionId: sub.subscriptionId, plan: plan)
-        }
-        return paid
+        guard paid else { return false }
+        let verified = try await verifyReceptionistPayment(
+            paymentIntentId: nil, subscriptionId: sub.subscriptionId, plan: plan
+        )
+        return verified.status == "active" || verified.status == "trialing"
     }
 
     /// Creates a Brazilian PIX QR Code + Copia e Cola payment for the chosen Receptionist plan.
