@@ -917,3 +917,29 @@
 "Skonfiguruj krok po kroku →" = "Schritt für Schritt einrichten →";
 "WYMAGANE" = "ERFORDERLICH";
 "Przekieruj połączenia do AI" = "Anrufe an die KI weiterleiten";
+
+/* Presupuesto interface translations */
+"Presupuesto" = "Angebot";
+"Ej: electricista, piscina..." = "Z. B. Elektriker, Pool…";
+"Presupuesto + Garantía + Manual de Uso." = "Angebot + Garantie + Bedienungsanleitung.";
+"Genera documentos profesionales para Sudamérica en minutos." = "Erstellen Sie in wenigen Minuten professionelle Dokumente für Südamerika.";
+"Ejemplo completado" = "Beispiel laden";
+"Nombre empresa" = "Firmenname";
+"Nombre cliente" = "Kundenname";
+"Dirección instalación" = "Installationsadresse";
+"Fecha instalación" = "Installationsdatum";
+"Precio mano de obra" = "Arbeitskosten";
+"Materiales" = "Materialien";
+"Descuento" = "Rabatt";
+"Forma de pago" = "Zahlungsart";
+"Total en vivo" = "Live-Gesamtbetrag";
+"Mano de obra" = "Arbeitsleistung";
+"Servicios agregados" = "Hinzugefügte Leistungen";
+"Vista previa en vivo" = "Live-Vorschau";
+"Servicios sugeridos — toca para agregar:" = "Vorgeschlagene Leistungen — zum Hinzufügen antippen:";
+"Continuar al pago →" = "Weiter zur Zahlung →";
+"Elige tu paquete" = "Paket auswählen";
+"Pago cancelado. No se realizó ningún cargo." = "Zahlung abgebrochen. Es wurde nichts berechnet.";
+"Pago confirmado" = "Zahlung bestätigt";
+"Enviar documento" = "Dokument senden";
+"Vista previa del documento" = "Dokumentvorschau";
