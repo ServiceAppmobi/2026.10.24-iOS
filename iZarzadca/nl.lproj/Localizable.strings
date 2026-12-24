@@ -895,3 +895,5 @@
 
 "Usuń konto" = "Account verwijderen";
 "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "Weet je zeker dat je je account wilt verwijderen? Dit kan niet ongedaan worden gemaakt.";
+
+"Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Veilige betaling via Stripe — voer uw kaartgegevens alleen in het Stripe-venster in.";
