@@ -934,3 +934,11 @@
 "WYMAGANE" = "OBRIGATÓRIO";
 "DZISIAJ" = "HOJE";
 "Wymagana płatna subskrypcja Recepcjonistki AI" = "É necessária uma subscrição paga da rececionista IA";
+
+/* AI Receptionist call and booking states */
+"Tryb ręczny • Nie odebrano" = "Modo manual • Não atendida";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "Sem reserva automática — ligue de volta manualmente";
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "Bom dia, obrigado por ligar. Em que posso ajudar?";
+"Jutro 9:00 • Zapisano" = "Amanhã 9:00 • Reservado";
+"Jutro 11:00 • Zapisano" = "Amanhã 11:00 • Reservado";
+"Dziś 16:30 • Zapisano" = "Hoje 16:30 • Reservado";
