@@ -918,3 +918,29 @@
 "Jutro 9:00 • Zapisano" = "Завтра 9:00 • Заброньовано";
 "Jutro 11:00 • Zapisano" = "Завтра 11:00 • Заброньовано";
 "Dziś 16:30 • Zapisano" = "Сьогодні 16:30 • Заброньовано";
+
+/* Presupuesto interface translations */
+"Presupuesto" = "Кошторис";
+"Ej: electricista, piscina..." = "Напр.: електрик, басейн…";
+"Presupuesto + Garantía + Manual de Uso." = "Кошторис + гарантія + посібник користувача.";
+"Genera documentos profesionales para Sudamérica en minutos." = "Створюйте професійні документи для Південної Америки за лічені хвилини.";
+"Ejemplo completado" = "Завантажити приклад";
+"Nombre empresa" = "Назва компанії";
+"Nombre cliente" = "Ім’я клієнта";
+"Dirección instalación" = "Адреса встановлення";
+"Fecha instalación" = "Дата встановлення";
+"Precio mano de obra" = "Вартість робіт";
+"Materiales" = "Матеріали";
+"Descuento" = "Знижка";
+"Forma de pago" = "Спосіб оплати";
+"Total en vivo" = "Поточна сума";
+"Mano de obra" = "Робота";
+"Servicios agregados" = "Додані послуги";
+"Vista previa en vivo" = "Попередній перегляд";
+"Servicios sugeridos — toca para agregar:" = "Запропоновані послуги — натисніть, щоб додати:";
+"Continuar al pago →" = "Перейти до оплати →";
+"Elige tu paquete" = "Виберіть пакет";
+"Pago cancelado. No se realizó ningún cargo." = "Платіж скасовано. Кошти не списано.";
+"Pago confirmado" = "Платіж підтверджено";
+"Enviar documento" = "Надіслати документ";
+"Vista previa del documento" = "Попередній перегляд документа";
