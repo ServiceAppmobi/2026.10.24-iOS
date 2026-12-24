@@ -963,3 +963,20 @@
 "E-mail cliente" = "E-mail cliente";
 "N° documento" = "N. documento";
 "Fecha" = "Data";
+
+/* Presupuesto package and payment states */
+"1 · Completa los datos" = "1 · Inserisci i dati";
+"2 · Busca tu oficio" = "2 · Cerca la tua professione";
+"3 · Datos del documento" = "3 · Dati del documento";
+"1 documento" = "1 documento";
+"1 presupuesto + garantía + manual" = "1 preventivo + garanzia + manuale";
+"Los 18 oficios" = "Le 18 professioni";
+"Paquete Completo, 3 documentos" = "Pacchetto completo, 3 documenti";
+"COMPLETO" = "COMPLETO";
+"INICIO" = "INIZIO";
+"documentos" = "documenti";
+"documento" = "documento";
+"Procesando pago..." = "Pagamento in corso…";
+"Pagar %1$@" = "Paga %1$@";
+"El pago no se completó. Revisa los datos e inténtalo de nuevo." = "Il pagamento non è stato completato. Controlla i dati e riprova.";
+"El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "Il pagamento è stato ricevuto, ma deve ancora essere confermato. Tocca «Paga» per riprovare la conferma.";
