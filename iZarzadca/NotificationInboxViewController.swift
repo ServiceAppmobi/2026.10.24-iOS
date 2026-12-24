@@ -1,5 +1,7 @@
 import UIKit
 
+// CRM-managed notifications inbox.
+
 final class NotificationInboxViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
 
     private let tableView = UITableView(frame: .zero, style: .plain)
