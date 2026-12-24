@@ -989,3 +989,9 @@
 "Enviados: %1$@" = "已发送：%1$@";
 
 "Ejemplo cargado" = "示例已加载";
+
+/* Presupuesto validation and delivery statuses */
+"Agregados: %1$@" = "已添加：%1$@";
+"Enviado por %1$@" = "通过 %1$@ 发送";
+"Ingresa el e-mail de la empresa" = "请输入公司邮箱";
+"Ingresa el e-mail del cliente" = "请输入客户邮箱";
