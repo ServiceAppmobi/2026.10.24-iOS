@@ -943,3 +943,17 @@
 "Pago confirmado" = "Paiement confirmé";
 "Enviar documento" = "Envoyer le document";
 "Vista previa del documento" = "Aperçu du document";
+
+/* Presupuesto dynamic labels */
+"1 Datos" = "1 Informations";
+"2 Paquete" = "2 Forfait";
+"4 Enviar" = "4 Envoyer";
+"Continuar" = "Continuer";
+"Resumen" = "Résumé";
+"Transacción: %1$@" = "Transaction : %1$@";
+"Paquete %1$@ · %2$@" = "Forfait %1$@ · %2$@";
+"Cliente %1$@ · %2$@ · %3$@" = "Client %1$@ · %2$@ · %3$@";
+"PRESUPUESTO — %1$@" = "DEVIS — %1$@";
+"Total: $ %1$@ · %2$@" = "Total : $ %1$@ · %2$@";
+"Enviar por %1$@" = "Envoyer par %1$@";
+"Enviado ✓" = "Envoyé ✓";
