@@ -921,3 +921,5 @@
 "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "¿Seguro que quieres eliminar tu cuenta? Esto no se puede deshacer.";
 
 "Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Pago seguro con Stripe: introduce los datos de tu tarjeta únicamente en la ventana de Stripe.";
+"Pakiet i płatność" = "Plan y pago";
+"Włącz przekierowanie" = "Activar desvío de llamadas";
