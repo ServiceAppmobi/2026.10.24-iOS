@@ -963,3 +963,20 @@
 "E-mail cliente" = "顧客のメール";
 "N° documento" = "書類番号";
 "Fecha" = "日付";
+
+/* Presupuesto package and payment states */
+"1 · Completa los datos" = "1 · 情報を入力";
+"2 · Busca tu oficio" = "2 · 職種を検索";
+"3 · Datos del documento" = "3 · 書類情報";
+"1 documento" = "書類1件";
+"1 presupuesto + garantía + manual" = "見積書1件＋保証＋説明書";
+"Los 18 oficios" = "18種類の職種";
+"Paquete Completo, 3 documentos" = "完全パッケージ・書類3件";
+"COMPLETO" = "完全";
+"INICIO" = "開始";
+"documentos" = "書類";
+"documento" = "書類";
+"Procesando pago..." = "支払い処理中…";
+"Pagar %1$@" = "%1$@を支払う";
+"El pago no se completó. Revisa los datos e inténtalo de nuevo." = "支払いが完了しませんでした。入力内容を確認して再試行してください。";
+"El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "支払いは受領されましたが、確認が必要です。「支払う」をタップして確認を再試行してください。";
