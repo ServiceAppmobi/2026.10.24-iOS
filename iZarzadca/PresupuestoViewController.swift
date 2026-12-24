@@ -59,9 +59,10 @@ private enum PresupuestoPackage {
     /// Value sent to the backend; the backend prices the plan server-side.
     var apiValue: String { self == .inicio ? "inicio" : "completo" }
     var documentCount: Int { self == .inicio ? 1 : 3 }
-    var price: Double { self == .inicio ? 2.99 : 9.99 }
-    var listPrice: String { self == .inicio ? "2,99 USD" : "9,99 USD" }
-    var chargePrice: String { String(format: "%.2f USD", price) }
+    /// The backend calculates the country-specific amount; Stripe PaymentSheet
+    /// is the authoritative display of the final charge.
+    var listPrice: String { DK.tr("Cena zależna od kraju", "Price based on country") }
+    var chargePrice: String { DK.tr("Kwota wyświetlana przez Stripe", "Amount shown by Stripe") }
 }
 
 private enum PresupuestoChannel: CaseIterable {
@@ -95,6 +96,32 @@ private enum PresupuestoData {
         PresupuestoCountry(code: "VE", name: "Venezuela", law: "Ley Orgánica de Precios Justos y Defensa al Consumidor", desc: "El documento incluye precio claro, garantía del servicio y derecho a reclamar."),
         PresupuestoCountry(code: "GY", name: "Guyana", law: "Consumer Affairs Act — Guyana", desc: "El documento incluye información clara, garantía del servicio y derecho a reclamar."),
         PresupuestoCountry(code: "SR", name: "Suriname", law: "Wet Consumentenbescherming — Suriname", desc: "El documento incluye información clara, garantía del servicio y derecho a reclamar."),
+        // North America
+        PresupuestoCountry(code: "CA", name: "Canadá", law: "Normativa federal y provincial de protección al consumidor", desc: "Incluye campos para alcance, precio total, impuestos, condiciones, garantías y aceptación. Verifica los requisitos provinciales aplicables."),
+        PresupuestoCountry(code: "US", name: "Estados Unidos", law: "Federal Trade Commission Act y normativa estatal aplicable", desc: "Incluye campos para alcance, precio total, impuestos, condiciones, garantías y aceptación. Verifica los requisitos estatales y locales aplicables."),
+        PresupuestoCountry(code: "MX", name: "México", law: "Ley Federal de Protección al Consumidor", desc: "Incluye alcance del servicio, precio, condiciones, vigencia y garantías conforme a la normativa aplicable."),
+        // Central America
+        PresupuestoCountry(code: "BZ", name: "Belice", law: "Consumer Protection Act", desc: "Incluye información clara sobre el servicio, precio, condiciones y garantías; verifica los requisitos locales."),
+        PresupuestoCountry(code: "CR", name: "Costa Rica", law: "Ley N.º 7472 — Promoción de la Competencia y Defensa Efectiva del Consumidor", desc: "Incluye descripción, precio total, condiciones y garantías conforme a la normativa aplicable."),
+        PresupuestoCountry(code: "SV", name: "El Salvador", law: "Ley de Protección al Consumidor", desc: "Incluye descripción, precio, condiciones, plazo y garantías conforme a la normativa aplicable."),
+        PresupuestoCountry(code: "GT", name: "Guatemala", law: "Ley de Protección al Consumidor y Usuario", desc: "Incluye descripción, precio, condiciones y garantías conforme a la normativa aplicable."),
+        PresupuestoCountry(code: "HN", name: "Honduras", law: "Ley de Protección al Consumidor", desc: "Incluye descripción, precio, condiciones y garantías conforme a la normativa aplicable."),
+        PresupuestoCountry(code: "NI", name: "Nicaragua", law: "Ley N.º 842 — Protección de los Derechos de las Personas Consumidoras y Usuarias", desc: "Incluye descripción, precio, condiciones y garantías conforme a la normativa aplicable."),
+        PresupuestoCountry(code: "PA", name: "Panamá", law: "Ley N.º 45 de 2007 — Protección al Consumidor y Defensa de la Competencia", desc: "Incluye descripción, precio, condiciones y garantías conforme a la normativa aplicable."),
+        // Caribbean
+        PresupuestoCountry(code: "AG", name: "Antigua y Barbuda", law: "Consumer Protection Act", desc: "Incluye descripción, precio, condiciones y garantías; verifica la normativa local aplicable."),
+        PresupuestoCountry(code: "BS", name: "Bahamas", law: "Consumer Protection Act", desc: "Incluye descripción, precio, condiciones y garantías; verifica la normativa local aplicable."),
+        PresupuestoCountry(code: "BB", name: "Barbados", law: "Consumer Protection Act", desc: "Incluye descripción, precio, condiciones y garantías; verifica la normativa local aplicable."),
+        PresupuestoCountry(code: "CU", name: "Cuba", law: "Normativa cubana de protección al consumidor", desc: "Incluye descripción, precio, condiciones y garantías; verifica la normativa local aplicable."),
+        PresupuestoCountry(code: "DM", name: "Dominica", law: "Consumer Protection Act", desc: "Incluye descripción, precio, condiciones y garantías; verifica la normativa local aplicable."),
+        PresupuestoCountry(code: "DO", name: "República Dominicana", law: "Ley N.º 358-05 — Protección de los Derechos del Consumidor o Usuario", desc: "Incluye descripción, precio, condiciones y garantías conforme a la normativa aplicable."),
+        PresupuestoCountry(code: "GD", name: "Granada", law: "Consumer Protection Act", desc: "Incluye descripción, precio, condiciones y garantías; verifica la normativa local aplicable."),
+        PresupuestoCountry(code: "HT", name: "Haití", law: "Normativa haitiana de protección al consumidor", desc: "Incluye descripción, precio, condiciones y garantías; verifica la normativa local aplicable."),
+        PresupuestoCountry(code: "JM", name: "Jamaica", law: "Consumer Protection Act", desc: "Incluye descripción, precio, condiciones y garantías conforme a la normativa aplicable."),
+        PresupuestoCountry(code: "KN", name: "San Cristóbal y Nieves", law: "Consumer Protection Act", desc: "Incluye descripción, precio, condiciones y garantías; verifica la normativa local aplicable."),
+        PresupuestoCountry(code: "LC", name: "Santa Lucía", law: "Consumer Protection Act", desc: "Incluye descripción, precio, condiciones y garantías; verifica la normativa local aplicable."),
+        PresupuestoCountry(code: "VC", name: "San Vicente y las Granadinas", law: "Consumer Protection Act", desc: "Incluye descripción, precio, condiciones y garantías; verifica la normativa local aplicable."),
+        PresupuestoCountry(code: "TT", name: "Trinidad y Tobago", law: "Consumer Protection and Safety Act", desc: "Incluye descripción, precio, condiciones y garantías conforme a la normativa aplicable."),
         PresupuestoCountry(code: "", name: "Otro", law: "Normativa local de defensa del consumidor", desc: "El documento se adapta a la normativa local de defensa del consumidor vigente en tu país.")
     ]
 
@@ -341,7 +368,7 @@ final class PresupuestoViewController: DKScreenViewController {
 
     init() {
         super.init(nibName: nil, bundle: nil)
-        title = "Presupuesto"
+        title = DK.tr("Oferty i wyceny", "Offers & Quotes")
     }
 
     required init?(coder: NSCoder) {
