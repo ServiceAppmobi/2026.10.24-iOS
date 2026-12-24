@@ -964,3 +964,20 @@
 "E-mail cliente" = "客戶電子郵件";
 "N° documento" = "文件編號";
 "Fecha" = "日期";
+
+/* Presupuesto package and payment states */
+"1 · Completa los datos" = "1 · 填寫資料";
+"2 · Busca tu oficio" = "2 · 搜尋職業";
+"3 · Datos del documento" = "3 · 文件資料";
+"1 documento" = "1 份文件";
+"1 presupuesto + garantía + manual" = "1 份報價單＋保固＋手冊";
+"Los 18 oficios" = "18 種職業";
+"Paquete Completo, 3 documentos" = "完整方案，3 份文件";
+"COMPLETO" = "完整";
+"INICIO" = "入門";
+"documentos" = "份文件";
+"documento" = "份文件";
+"Procesando pago..." = "正在處理付款…";
+"Pagar %1$@" = "支付 %1$@";
+"El pago no se completó. Revisa los datos e inténtalo de nuevo." = "付款未完成。請檢查資料後再試。";
+"El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "已收到付款，但仍需確認。點選「支付」以重試確認。";
