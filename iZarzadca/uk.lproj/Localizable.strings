@@ -989,3 +989,9 @@
 "Enviados: %1$@" = "Надіслано: %1$@";
 
 "Ejemplo cargado" = "Приклад завантажено";
+
+/* Presupuesto validation and delivery statuses */
+"Agregados: %1$@" = "Додано: %1$@";
+"Enviado por %1$@" = "Надіслано через %1$@";
+"Ingresa el e-mail de la empresa" = "Введіть електронну пошту компанії";
+"Ingresa el e-mail del cliente" = "Введіть електронну пошту клієнта";
