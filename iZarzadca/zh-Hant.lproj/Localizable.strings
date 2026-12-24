@@ -989,3 +989,9 @@
 "Enviados: %1$@" = "已傳送：%1$@";
 
 "Ejemplo cargado" = "範例已載入";
+
+/* Presupuesto validation and delivery statuses */
+"Agregados: %1$@" = "已新增：%1$@";
+"Enviado por %1$@" = "透過 %1$@ 傳送";
+"Ingresa el e-mail de la empresa" = "請輸入公司電子郵件";
+"Ingresa el e-mail del cliente" = "請輸入客戶電子郵件";
