@@ -899,3 +899,21 @@
 "Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Pagamento sicuro con Stripe: inserisci i dati della carta solo nella finestra Stripe.";
 "Pakiet i płatność" = "Piano e pagamento";
 "Włącz przekierowanie" = "Attiva inoltro chiamate";
+
+/* AI Receptionist: missing interface strings */
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "Buongiorno, grazie per aver chiamato. Come posso aiutarla?";
+"Brak dni roboczych" = "Nessun giorno lavorativo";
+"Jutro 10:00" = "Domani 10:00";
+"Jutro 9:00 • Zapisano" = "Domani 9:00 • Prenotato";
+"Jutro 11:00 • Zapisano" = "Domani 11:00 • Prenotato";
+"Dziś 16:30 • Zapisano" = "Oggi 16:30 • Prenotato";
+"Tryb ręczny • Nie odebrano" = "Modalità manuale • Senza risposta";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "Nessuna prenotazione automatica — richiamare manualmente";
+"Zapisano" = "Prenotato";
+"Wysłano SMS" = "SMS inviato";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "È necessario un abbonamento a pagamento per la receptionist IA";
+"Brak połączenia" = "Nessuna chiamata";
+"DZISIAJ" = "OGGI";
+"Skonfiguruj krok po kroku →" = "Configura passo dopo passo →";
+"WYMAGANE" = "OBBLIGATORIO";
+"Przekieruj połączenia do AI" = "Inoltra le chiamate all’IA";
