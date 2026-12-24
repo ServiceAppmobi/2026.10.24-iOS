@@ -898,3 +898,15 @@
 
 "Pakiet i płatność" = "方案與付款";
 "Włącz przekierowanie" = "啟用來電轉接";
+
+/* AI Receptionist interface translations */
+"Brak dni roboczych" = "沒有工作日";
+"Jutro 10:00" = "明天 10:00";
+"Zapisano" = "已預約";
+"Wysłano SMS" = "簡訊已傳送";
+"Brak połączenia" = "沒有通話";
+"Przekieruj połączenia do AI" = "將來電轉接給 AI";
+"Skonfiguruj krok po kroku →" = "逐步設定 →";
+"WYMAGANE" = "必填";
+"DZISIAJ" = "今天";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "需要付費訂閱 AI 接待員服務";
