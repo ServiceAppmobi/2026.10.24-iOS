@@ -958,3 +958,9 @@
 "Total: $ %1$@ · %2$@" = "總計：$ %1$@ · %2$@";
 "Enviar por %1$@" = "透過 %1$@ 傳送";
 "Enviado ✓" = "已傳送 ✓";
+
+/* Presupuesto remaining form labels */
+"E-mail empresa/prestador" = "公司／服務提供者電子郵件";
+"E-mail cliente" = "客戶電子郵件";
+"N° documento" = "文件編號";
+"Fecha" = "日期";
