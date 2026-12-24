@@ -302,3 +302,12 @@
 
 "Usuń konto" = "Usuń konto";
 "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć.";
+
+"karta" = "karta";
+"gotówka" = "gotówka";
+"przelew" = "przelew";
+"3 Płatność" = "3 Płatność";
+"Nowy dokument" = "Nowy dokument";
+"Podaj nazwę firmy i klienta" = "Podaj nazwę firmy i klienta";
+"Wstecz" = "Wstecz";
+"Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe.";
