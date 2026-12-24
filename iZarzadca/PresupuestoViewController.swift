@@ -397,7 +397,7 @@ final class PresupuestoViewController: DKScreenViewController {
     // MARK: Header with step indicator
 
     private func headerCard() -> UIView {
-        let labels = ["1 Datos", "2 Paquete", DK.tr("3 Płatność", "3 Payment"), "4 Enviar"]
+        let labels = [DK.tr("1 Datos", "1 Details"), DK.tr("2 Paquete", "2 Package"), DK.tr("3 Płatność", "3 Payment"), DK.tr("4 Enviar", "4 Send")]
         let steps = DK.hstack([], spacing: 4, alignment: .top, distribution: .fillEqually)
         for (index, text) in labels.enumerated() {
             let number = index + 1
@@ -413,7 +413,7 @@ final class PresupuestoViewController: DKScreenViewController {
         let stack = DK.vstack([
             DK.label(DK.tr("Presupuesto + Garantía + Manual de Uso.", "Quote + Warranty + User Guide."), size: 18, weight: .bold, color: .white),
             DK.label(DK.tr("Genera documentos profesionales para Sudamérica en minutos.", "Create professional documents for South America in minutes."), size: 12, color: UIColor.white.withAlphaComponent(0.9)),
-            DK.label("Presupuesto · \(DK.tr("Nowy dokument", "New document")) · Paso \(step) / 4", size: 11, weight: .bold, color: UIColor.white.withAlphaComponent(0.85)),
+            DK.label(DK.trf("Presupuesto · %1$@ · Paso %2$@ / 4", "Quote · %1$@ · Step %2$@ / 4", DK.tr("Nowy dokument", "New document"), "\(step)"), size: 11, weight: .bold, color: UIColor.white.withAlphaComponent(0.85)),
             steps
         ], spacing: 8)
         let hero = DKGradientView(cornerRadius: 24, colors: [PresupuestoData.deepBlue, DK.blue])
@@ -436,13 +436,13 @@ final class PresupuestoViewController: DKScreenViewController {
     }
 
     private func totalLabel(size: CGFloat, color: UIColor) -> UILabel {
-        let label = DK.label("TOTAL $ \(Self.money(total))", size: size, weight: .bold, color: color, lines: 1)
+        let label = DK.label("\(DK.tr("TOTAL", "TOTAL")) $ \(Self.money(total))", size: size, weight: .bold, color: color, lines: 1)
         totalLabels.append(label)
         return label
     }
 
     private func refreshTotals() {
-        totalLabels.forEach { $0.text = "TOTAL $ \(Self.money(total))" }
+        totalLabels.forEach { $0.text = "\(DK.tr("TOTAL", "TOTAL")) $ \(Self.money(total))" }
         let values = [Self.number(form.labor), Self.number(form.materials), servicesSum, -Self.number(form.discount)]
         for (label, value) in zip(breakdownLabels, values) {
             label.text = (value < 0 ? "−$" : "$") + Self.money(abs(value))
@@ -484,8 +484,8 @@ final class PresupuestoViewController: DKScreenViewController {
         typealias Field = (String, WritableKeyPath<PresupuestoForm, String>, UIKeyboardType)
         let fields: [Field] = [
             (DK.tr("Nombre empresa", "Company name"), \.company, .default), (DK.tr("CUIT/RUT", "Tax ID"), \.taxId, .default), ("WhatsApp", \.whatsapp, .phonePad),
-            ("E-mail empresa/prestador", \.emailCompany, .emailAddress), (DK.tr("Nombre cliente", "Customer name"), \.client, .default),
-            ("E-mail cliente", \.emailClient, .emailAddress), ("N° documento", \.docNumber, .default),
+            (DK.tr("E-mail empresa/prestador", "Company / provider email"), \.emailCompany, .emailAddress), (DK.tr("Nombre cliente", "Customer name"), \.client, .default),
+            (DK.tr("E-mail cliente", "Customer email"), \.emailClient, .emailAddress), (DK.tr("N° documento", "Document no."), \.docNumber, .default),
             (DK.tr("Dirección instalación", "Installation address"), \.address, .default), (DK.tr("Fecha", "Date"), \.date, .numbersAndPunctuation),
             (DK.tr("Fecha instalación", "Installation date"), \.installDate, .numbersAndPunctuation), (DK.tr("Precio mano de obra", "Labour cost"), \.labor, .decimalPad),
             (DK.tr("Materiales", "Materials"), \.materials, .decimalPad), (DK.tr("Descuento", "Discount"), \.discount, .decimalPad)
@@ -610,7 +610,7 @@ final class PresupuestoViewController: DKScreenViewController {
         }
         let back = DKButton(title: DK.tr("Wstecz", "Back"), style: .outline)
         back.onTap = { [weak self] in self?.go(to: 1) }
-        let next = DKButton(title: "Continuar")
+        let next = DKButton(title: DK.tr("Continuar", "Continue"))
         next.isEnabled = (package != nil)
         next.onTap = { [weak self] in
             guard let self = self else { return }
@@ -659,7 +659,7 @@ final class PresupuestoViewController: DKScreenViewController {
         clientMail.autocapitalizationType = .none
         clientMail.onChange = { [weak self] in self?.payment.emailClient = $0 }
 
-        let summary = "Resumen: \(chosen == .completo ? "COMPLETO — 3 documentos" : "INICIO — 1 documento") · \(chosen.chargePrice)"
+        let summary = "\(DK.tr("Resumen", "Summary")): \(chosen == .completo ? "COMPLETO — 3 documentos" : "INICIO — 1 documento") · \(chosen.chargePrice)"
         let paymentCard = DKCard([
             DK.label(DK.tr("4 - Pagar para generar y enviar por e-mail", "4 - Pay to generate and email"), size: 16, weight: .bold),
             DK.label(DK.tr("Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente.", "After payment is confirmed, the full document is released and emailed automatically."), size: 12, color: DK.muted),
@@ -889,8 +889,8 @@ final class PresupuestoViewController: DKScreenViewController {
         let paid = DKCard([
             DK.hstack([DK.spacer(), DKIconTile(symbol: "checkmark", tint: PresupuestoData.emerald, background: DK.greenSoft, size: 52), DK.spacer()]),
             DK.label(DK.tr("Pago confirmado", "Payment confirmed"), size: 18, weight: .bold, alignment: .center),
-            DK.label("Transacción: \(transaction)", size: 12, color: DK.muted, alignment: .center),
-            DK.label("Paquete \(chosen.name) · \(chosen.chargePrice)", size: 12, weight: .bold, color: DK.text, alignment: .center)
+            DK.label(DK.trf("Transacción: %1$@", "Transaction: %1$@", transaction), size: 12, color: DK.muted, alignment: .center),
+            DK.label(DK.trf("Paquete %1$@ · %2$@", "Package %1$@ · %2$@", chosen.name, chosen.chargePrice), size: 12, weight: .bold, color: DK.text, alignment: .center)
         ], spacing: 6)
 
         var sendViews: [UIView] = [
@@ -899,7 +899,7 @@ final class PresupuestoViewController: DKScreenViewController {
         ]
         for channel in PresupuestoChannel.allCases {
             let sent = sentChannels.contains(channel)
-            let button = DKButton(title: "Enviar por \(channel.name)" + (sent ? " · Enviado ✓" : ""),
+            let button = DKButton(title: DK.trf("Enviar por %1$@", "Send via %1$@", channel.name) + (sent ? " · " + DK.tr("Enviado ✓", "Sent ✓") : ""),
                                   symbol: channel == .email ? "envelope" : "message",
                                   style: sent ? .soft(tint: DK.green, background: DK.greenSoft) : .soft(tint: DK.blue, background: DK.blueSoft))
             button.onTap = { [weak self, weak button] in
@@ -910,9 +910,9 @@ final class PresupuestoViewController: DKScreenViewController {
         }
         sendViews.append(box([
             DK.caption(DK.tr("Vista previa del documento", "Document preview")),
-            DK.label("PRESUPUESTO — \(form.company)", size: 14, weight: .bold),
-            DK.label("Cliente \(form.client) · \(trade) · \(country.name)", size: 12, color: DK.muted),
-            DK.label("Total: $ \(Self.money(total)) · \(country.law)", size: 12, color: DK.text)
+            DK.label(DK.trf("PRESUPUESTO — %1$@", "QUOTE — %1$@", form.company), size: 14, weight: .bold),
+            DK.label(DK.trf("Cliente %1$@ · %2$@ · %3$@", "Customer %1$@ · %2$@ · %3$@", form.client, trade, country.name), size: 12, color: DK.muted),
+            DK.label(DK.trf("Total: $ %1$@ · %2$@", "Total: $ %1$@ · %2$@", Self.money(total), country.law), size: 12, color: DK.text)
         ], background: DK.soft))
 
         let restart = DKButton(title: DK.tr("Nowy dokument", "New document"), symbol: "plus", style: .outline)
