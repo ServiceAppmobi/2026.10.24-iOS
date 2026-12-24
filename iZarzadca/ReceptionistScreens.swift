@@ -4174,44 +4174,30 @@ final class ReceptionistPlansViewController: DKScreenViewController {
         Task { [weak self] in
             guard let self else { return }
             do {
-                let ok = try await ReceptionistAPI.shared.subscribeNative(
+                let paid = try await ReceptionistAPI.shared.subscribeNative(
                     plan: planId,
                     email: email.isEmpty ? nil : email,
                     from: self
                 )
                 await MainActor.run {
                     LoadingView.hide()
-                    if ok {
+                    if paid {
                         self.handleSubscriptionActivated()
                     } else {
-                        self.toast(DK.tr("Płatność anulowana", "Payment cancelled"))
+                        self.toast(DK.tr("Płatność anulowana lub oczekuje na potwierdzenie",
+                                         "Payment cancelled or awaiting confirmation"))
                     }
                 }
             } catch {
-                // Fallback to Stripe hosted Checkout URL if native sheet could not initialize.
-                // checkoutURL returns nil when an existing subscription was updated
-                // in place (plan change); a thrown error means Checkout failed.
-                do {
-                    let webURL = try await ReceptionistAPI.shared.checkoutURL(plan: planId)
-                    await MainActor.run {
-                        LoadingView.hide()
-                        if let webURL {
-                            UIApplication.shared.open(webURL)
-                        } else {
-                            self.handleSubscriptionActivated()
-                        }
-                    }
-                } catch {
-                    // Show the backend's own billing error (HTTP code + message)
-                    // when available, so Stripe/config failures are diagnosable.
-                    let nsError = error as NSError
-                    let detail = nsError.domain == "ReceptionistBilling"
-                        ? nsError.localizedDescription : nil
-                    await MainActor.run {
-                        LoadingView.hide()
-                        self.toast(detail ?? DK.tr("Nie udało się połączyć z bramką płatności — upewnij się, że serwer działa",
-                                         "Could not connect to Stripe billing server"))
-                    }
+                let nsError = error as NSError
+                let detail = nsError.domain == "ReceptionistBilling"
+                    ? nsError.localizedDescription : nil
+                await MainActor.run {
+                    LoadingView.hide()
+                    self.toast(detail ?? DK.tr(
+                        "Nie udało się uruchomić bezpiecznej płatności w aplikacji. Spróbuj ponownie.",
+                        "Could not start secure in-app payment. Please try again."
+                    ))
                 }
             }
         }
