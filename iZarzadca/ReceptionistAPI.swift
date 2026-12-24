@@ -233,14 +233,14 @@ final class ReceptionistAPI {
     }
 
     /// Hosted inside the existing ServiceApp Elastic Beanstalk backend (shared with iOS & Android).
-    private static let productionBaseURL = URL(string: IZURL.baseWebServiceUrl)!
+    private static let productionBaseURL = URL(string: "https://api-mobile-eu.propertiesplatform.com")!
 
     private var cfg: Config?
     private init() {
         cfg = Config.load()
         // Migrate any legacy dev/standalone URLs to the unified Elastic Beanstalk host
         if let host = cfg?.baseURL.host,
-           (host == "localhost" || host == "127.0.0.1" || host == "192.168.1.132" || host == "api-receptionist.serviceapp.mobi") {
+           (host == "localhost" || host == "127.0.0.1" || host == "192.168.1.132" || host == "api-receptionist.serviceapp.mobi" || host == "api.serviceapp.mobi") {
             cfg?.baseURL = Self.productionBaseURL
             cfg?.save()
         }
