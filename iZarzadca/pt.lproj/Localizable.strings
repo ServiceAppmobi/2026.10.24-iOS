@@ -1013,3 +1013,9 @@
 "Enviados: %1$@" = "Enviados: %1$@";
 
 "Ejemplo cargado" = "Exemplo carregado";
+
+/* Presupuesto validation and delivery statuses */
+"Agregados: %1$@" = "Adicionados: %1$@";
+"Enviado por %1$@" = "Enviado por %1$@";
+"Ingresa el e-mail de la empresa" = "Introduza o e-mail da empresa";
+"Ingresa el e-mail del cliente" = "Introduza o e-mail do cliente";
