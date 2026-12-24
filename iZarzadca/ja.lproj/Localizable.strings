@@ -897,3 +897,5 @@
 "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "アカウントを削除してもよろしいですか？この操作は元に戻せません。";
 
 "Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Stripeによる安全な決済 — カード情報はStripeの画面でのみ入力してください。";
+"Pakiet i płatność" = "プランとお支払い";
+"Włącz przekierowanie" = "着信転送を有効にする";
