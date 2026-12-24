@@ -463,11 +463,11 @@ final class PresupuestoViewController: DKScreenViewController {
         }
         renderTrades()
         let countryCard = DKCard([
-            DK.label("1 · Completa los datos", size: 16, weight: .bold),
+            DK.label(DK.tr("1 · Completa los datos", "1 · Enter the details"), size: 16, weight: .bold),
             DK.caption("País"),
             PresupuestoFlowView(chips),
             box([DK.label(country.law, size: 12, weight: .bold, color: PresupuestoData.deepBlue), DK.label(country.desc, size: 12, color: DK.text)], background: DK.blueSoft),
-            DK.label("2 · Busca tu oficio", size: 16, weight: .bold),
+            DK.label(DK.tr("2 · Busca tu oficio", "2 · Find your trade"), size: 16, weight: .bold),
             tradeSearch,
             tradeList,
             tradeLabel
@@ -490,7 +490,7 @@ final class PresupuestoViewController: DKScreenViewController {
             (DK.tr("Fecha instalación", "Installation date"), \.installDate, .numbersAndPunctuation), (DK.tr("Precio mano de obra", "Labour cost"), \.labor, .decimalPad),
             (DK.tr("Materiales", "Materials"), \.materials, .decimalPad), (DK.tr("Descuento", "Discount"), \.discount, .decimalPad)
         ]
-        var formViews: [UIView] = [DK.label("3 · Datos del documento", size: 16, weight: .bold), example]
+        var formViews: [UIView] = [DK.label(DK.tr("3 · Datos del documento", "3 · Document details"), size: 16, weight: .bold), example]
         for (caption, keyPath, keyboard) in fields {
             let field = DKTextField(placeholder: caption, text: form[keyPath: keyPath], keyboard: keyboard)
             field.autocapitalizationType = (keyboard == .emailAddress) ? .none : .sentences
@@ -620,9 +620,9 @@ final class PresupuestoViewController: DKScreenViewController {
         }
         return [
             DK.label(DK.tr("Elige tu paquete", "Choose your package"), size: 18, weight: .bold),
-            packageCard(.inicio, subtitle: "1 documento", bullets: ["1 presupuesto + garantía + manual", "Los 18 oficios"]),
-            packageCard(.completo, subtitle: "Paquete Completo, 3 documentos",
-                        bullets: ["Paquete Completo, 3 documentos", "Los 18 oficios", "Ejemplos completados", "Guardar documentos",
+            packageCard(.inicio, subtitle: DK.tr("1 documento", "1 document"), bullets: [DK.tr("1 presupuesto + garantía + manual", "1 quote + warranty + guide"), DK.tr("Los 18 oficios", "18 trades")]),
+            packageCard(.completo, subtitle: DK.tr("Paquete Completo, 3 documentos", "Complete package, 3 documents"),
+                        bullets: [DK.tr("Paquete Completo, 3 documentos", "Complete package, 3 documents"), DK.tr("Los 18 oficios", "18 trades"), DK.tr("Ejemplos completados", "Completed examples"), DK.tr("Guardar documentos", "Save documents"),
                                   "Países: AR BR BO CL CO PE EC PY UY VE GY SR"]),
             DK.hstack([back, next], spacing: 8, distribution: .fillEqually)
         ]
@@ -659,7 +659,7 @@ final class PresupuestoViewController: DKScreenViewController {
         clientMail.autocapitalizationType = .none
         clientMail.onChange = { [weak self] in self?.payment.emailClient = $0 }
 
-        let summary = "\(DK.tr("Resumen", "Summary")): \(chosen == .completo ? "COMPLETO — 3 documentos" : "INICIO — 1 documento") · \(chosen.chargePrice)"
+        let summary = "\(DK.tr("Resumen", "Summary")): \(chosen == .completo ? DK.tr("COMPLETO", "COMPLETE") + " — 3 " + DK.tr("documentos", "documents") : DK.tr("INICIO", "START") + " — 1 " + DK.tr("documento", "document")) · \(chosen.chargePrice)"
         let paymentCard = DKCard([
             DK.label(DK.tr("4 - Pagar para generar y enviar por e-mail", "4 - Pay to generate and email"), size: 16, weight: .bold),
             DK.label(DK.tr("Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente.", "After payment is confirmed, the full document is released and emailed automatically."), size: 12, color: DK.muted),
@@ -675,7 +675,7 @@ final class PresupuestoViewController: DKScreenViewController {
         let back = DKButton(title: DK.tr("Wstecz", "Back"), style: .outline)
         back.isEnabled = !isPaying
         back.onTap = { [weak self] in self?.go(to: 2) }
-        let pay = DKButton(title: isPaying ? "Procesando pago..." : "Pagar \(chosen.chargePrice)", symbol: isPaying ? nil : "lock")
+        let pay = DKButton(title: isPaying ? DK.tr("Procesando pago...", "Processing payment…") : DK.trf("Pagar %1$@", "Pay %1$@", chosen.chargePrice), symbol: isPaying ? nil : "lock")
         pay.isEnabled = !isPaying
         pay.onTap = { [weak self] in self?.pay() }
         return [paymentCard, DK.hstack([back, pay], spacing: 8, distribution: .fillEqually)]
@@ -824,7 +824,7 @@ final class PresupuestoViewController: DKScreenViewController {
                 self.rebuild()
                 self.toast(DK.tr("Pago cancelado. No se realizó ningún cargo.", "Payment cancelled. You were not charged."))
             case .failed:
-                self.finishPayingWithError("El pago no se completó. Revisa los datos e inténtalo de nuevo.")
+                self.finishPayingWithError(DK.tr("El pago no se completó. Revisa los datos e inténtalo de nuevo.", "Payment was not completed. Check your details and try again."))
             }
         }
     }
@@ -832,7 +832,7 @@ final class PresupuestoViewController: DKScreenViewController {
     private func confirmPayment(paymentIntentId: String, chosen: PresupuestoPackage) {
         guard let token = Helper.getToken(),
               let url = IZURL.presupuestoConfirmPaymentEndpoint else {
-            finishPayingWithError("El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación.")
+            finishPayingWithError(DK.tr("El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación.", "Payment was received but still needs confirmation. Tap Pay to retry confirmation."))
             return
         }
         var params = documentParams(chosen: chosen)
@@ -846,7 +846,7 @@ final class PresupuestoViewController: DKScreenViewController {
                 let statusCode = response.response?.statusCode ?? 0
                 if statusCode == 401 {
                     Helper.removeTokenInfo()
-                    self.finishPayingWithError("El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación.")
+                    self.finishPayingWithError(DK.tr("El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación.", "Payment was received but still needs confirmation. Tap Pay to retry confirmation."))
                     return
                 }
                 let json = response.result.value.map { JSON($0) } ?? JSON.null
