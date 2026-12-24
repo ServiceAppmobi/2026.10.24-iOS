@@ -917,3 +917,29 @@
 "Skonfiguruj krok po kroku →" = "ステップごとに設定 →";
 "WYMAGANE" = "必須";
 "Przekieruj połączenia do AI" = "AIに通話を転送";
+
+/* Presupuesto interface translations */
+"Presupuesto" = "見積書";
+"Ej: electricista, piscina..." = "例：電気工事士、プール…";
+"Presupuesto + Garantía + Manual de Uso." = "見積書＋保証＋取扱説明書。";
+"Genera documentos profesionales para Sudamérica en minutos." = "南米向けの専門書類を数分で作成できます。";
+"Ejemplo completado" = "入力例を読み込む";
+"Nombre empresa" = "会社名";
+"Nombre cliente" = "顧客名";
+"Dirección instalación" = "設置先住所";
+"Fecha instalación" = "設置日";
+"Precio mano de obra" = "作業費";
+"Materiales" = "材料費";
+"Descuento" = "割引";
+"Forma de pago" = "支払方法";
+"Total en vivo" = "現在の合計";
+"Mano de obra" = "作業費";
+"Servicios agregados" = "追加サービス";
+"Vista previa en vivo" = "ライブプレビュー";
+"Servicios sugeridos — toca para agregar:" = "おすすめのサービス — タップして追加：";
+"Continuar al pago →" = "支払いに進む →";
+"Elige tu paquete" = "パッケージを選択";
+"Pago cancelado. No se realizó ningún cargo." = "支払いはキャンセルされました。請求は発生していません。";
+"Pago confirmado" = "支払い確認済み";
+"Enviar documento" = "書類を送信";
+"Vista previa del documento" = "書類プレビュー";
