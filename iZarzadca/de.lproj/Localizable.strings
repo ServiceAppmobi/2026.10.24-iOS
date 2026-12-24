@@ -980,3 +980,9 @@
 "Pagar %1$@" = "Bezahlen %1$@";
 "El pago no se completó. Revisa los datos e inténtalo de nuevo." = "Die Zahlung wurde nicht abgeschlossen. Prüfen Sie Ihre Angaben und versuchen Sie es erneut.";
 "El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "Die Zahlung ist eingegangen, muss aber noch bestätigt werden. Tippen Sie auf „Bezahlen“, um die Bestätigung erneut zu versuchen.";
+
+/* Presupuesto preview labels */
+"País" = "Land";
+"Países: AR BR BO CL CO PE EC PY UY VE GY SR" = "Länder: AR BR BO CL CO PE EC PY UY VE GY SR";
+"E-mail empresa" = "Unternehmens-E-Mail";
+"Enviados: %1$@" = "Gesendet: %1$@";
