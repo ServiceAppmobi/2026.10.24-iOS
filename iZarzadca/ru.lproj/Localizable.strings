@@ -944,3 +944,17 @@
 "Pago confirmado" = "Платёж подтверждён";
 "Enviar documento" = "Отправить документ";
 "Vista previa del documento" = "Предпросмотр документа";
+
+/* Presupuesto dynamic labels */
+"1 Datos" = "1 Данные";
+"2 Paquete" = "2 Пакет";
+"4 Enviar" = "4 Отправить";
+"Continuar" = "Продолжить";
+"Resumen" = "Сводка";
+"Transacción: %1$@" = "Транзакция: %1$@";
+"Paquete %1$@ · %2$@" = "Пакет %1$@ · %2$@";
+"Cliente %1$@ · %2$@ · %3$@" = "Клиент %1$@ · %2$@ · %3$@";
+"PRESUPUESTO — %1$@" = "СМЕТА — %1$@";
+"Total: $ %1$@ · %2$@" = "Итого: $ %1$@ · %2$@";
+"Enviar por %1$@" = "Отправить через %1$@";
+"Enviado ✓" = "Отправлено ✓";
