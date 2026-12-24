@@ -441,9 +441,9 @@ final class PresupuestoViewController: DKScreenViewController {
             steps.addArrangedSubview(DK.vstack([dot, DK.label(text, size: 10, weight: .bold, color: .white, lines: 1, alignment: .center)], spacing: 4, alignment: .center))
         }
         let stack = DK.vstack([
-            DK.label("Presupuesto + Garantía + Manual de Uso.", size: 18, weight: .bold, color: .white),
-            DK.label("Genera documentos profesionales para Sudamérica en minutos.", size: 12, color: UIColor.white.withAlphaComponent(0.9)),
-            DK.label("Presupuesto · \(DK.tr("Nowy dokument", "New document")) · Paso \(step) / 4", size: 11, weight: .bold, color: UIColor.white.withAlphaComponent(0.85)),
+            DK.label(ServiceAppI18n.tr("quotes_title"), size: 18, weight: .bold, color: .white),
+            DK.label(ServiceAppI18n.tr("quotes_subtitle"), size: 12, color: UIColor.white.withAlphaComponent(0.9)),
+            DK.label("\(ServiceAppI18n.tr("quotes_title")) · \(DK.tr("Nowy dokument", "New document")) · \(step) / 4", size: 11, weight: .bold, color: UIColor.white.withAlphaComponent(0.85)),
             steps
         ], spacing: 8)
         let hero = DKGradientView(cornerRadius: 24, colors: [PresupuestoData.deepBlue, DK.blue])
