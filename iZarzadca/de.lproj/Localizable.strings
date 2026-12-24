@@ -899,3 +899,21 @@
 "Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Sichere Stripe-Zahlung — geben Sie Ihre Kartendaten nur im Stripe-Fenster ein.";
 "Pakiet i płatność" = "Paket und Zahlung";
 "Włącz przekierowanie" = "Anrufweiterleitung aktivieren";
+
+/* AI Receptionist: missing interface strings */
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "Guten Tag, danke für Ihren Anruf. Wie kann ich Ihnen helfen?";
+"Brak dni roboczych" = "Keine Arbeitstage";
+"Jutro 10:00" = "Morgen 10:00";
+"Jutro 9:00 • Zapisano" = "Morgen 9:00 • Gebucht";
+"Jutro 11:00 • Zapisano" = "Morgen 11:00 • Gebucht";
+"Dziś 16:30 • Zapisano" = "Heute 16:30 • Gebucht";
+"Tryb ręczny • Nie odebrano" = "Manueller Modus • Nicht angenommen";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "Keine automatische Buchung — bitte manuell zurückrufen";
+"Zapisano" = "Gebucht";
+"Wysłano SMS" = "SMS gesendet";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "Ein kostenpflichtiges KI-Rezeption-Abonnement ist erforderlich";
+"Brak połączenia" = "Kein Anruf";
+"DZISIAJ" = "HEUTE";
+"Skonfiguruj krok po kroku →" = "Schritt für Schritt einrichten →";
+"WYMAGANE" = "ERFORDERLICH";
+"Przekieruj połączenia do AI" = "Anrufe an die KI weiterleiten";
