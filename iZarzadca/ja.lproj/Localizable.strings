@@ -980,3 +980,9 @@
 "Pagar %1$@" = "%1$@を支払う";
 "El pago no se completó. Revisa los datos e inténtalo de nuevo." = "支払いが完了しませんでした。入力内容を確認して再試行してください。";
 "El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "支払いは受領されましたが、確認が必要です。「支払う」をタップして確認を再試行してください。";
+
+/* Presupuesto preview labels */
+"País" = "国";
+"Países: AR BR BO CL CO PE EC PY UY VE GY SR" = "対象国：AR BR BO CL CO PE EC PY UY VE GY SR";
+"E-mail empresa" = "会社のメール";
+"Enviados: %1$@" = "送信済み：%1$@";
