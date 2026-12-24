@@ -944,3 +944,17 @@
 "Pago confirmado" = "Платіж підтверджено";
 "Enviar documento" = "Надіслати документ";
 "Vista previa del documento" = "Попередній перегляд документа";
+
+/* Presupuesto dynamic labels */
+"1 Datos" = "1 Дані";
+"2 Paquete" = "2 Пакет";
+"4 Enviar" = "4 Надіслати";
+"Continuar" = "Продовжити";
+"Resumen" = "Підсумок";
+"Transacción: %1$@" = "Транзакція: %1$@";
+"Paquete %1$@ · %2$@" = "Пакет %1$@ · %2$@";
+"Cliente %1$@ · %2$@ · %3$@" = "Клієнт %1$@ · %2$@ · %3$@";
+"PRESUPUESTO — %1$@" = "КОШТОРИС — %1$@";
+"Total: $ %1$@ · %2$@" = "Разом: $ %1$@ · %2$@";
+"Enviar por %1$@" = "Надіслати через %1$@";
+"Enviado ✓" = "Надіслано ✓";
