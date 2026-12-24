@@ -332,7 +332,7 @@ final class PresupuestoViewController: DKScreenViewController {
     private var sentChannels: [PresupuestoChannel] = []
 
     // Views refreshed in place while typing, so text fields keep focus
-    private let tradeSearch = DKSearchField(placeholder: "Ej: electricista, piscina...")
+    private let tradeSearch = DKSearchField(placeholder: DK.tr("Ej: electricista, piscina...", "E.g. electrician, pool…"))
     private let tradeList = UIStackView()
     private let tradeLabel = UILabel()
     private let servicesList = DK.vstack([], spacing: 6)
@@ -341,7 +341,7 @@ final class PresupuestoViewController: DKScreenViewController {
 
     init() {
         super.init(nibName: nil, bundle: nil)
-        title = "Presupuesto"
+        title = DK.tr("Presupuesto", "Quote")
     }
 
     required init?(coder: NSCoder) {
@@ -411,8 +411,8 @@ final class PresupuestoViewController: DKScreenViewController {
             steps.addArrangedSubview(DK.vstack([dot, DK.label(text, size: 10, weight: .bold, color: .white, lines: 1, alignment: .center)], spacing: 4, alignment: .center))
         }
         let stack = DK.vstack([
-            DK.label("Presupuesto + Garantía + Manual de Uso.", size: 18, weight: .bold, color: .white),
-            DK.label("Genera documentos profesionales para Sudamérica en minutos.", size: 12, color: UIColor.white.withAlphaComponent(0.9)),
+            DK.label(DK.tr("Presupuesto + Garantía + Manual de Uso.", "Quote + Warranty + User Guide."), size: 18, weight: .bold, color: .white),
+            DK.label(DK.tr("Genera documentos profesionales para Sudamérica en minutos.", "Create professional documents for South America in minutes."), size: 12, color: UIColor.white.withAlphaComponent(0.9)),
             DK.label("Presupuesto · \(DK.tr("Nowy dokument", "New document")) · Paso \(step) / 4", size: 11, weight: .bold, color: UIColor.white.withAlphaComponent(0.85)),
             steps
         ], spacing: 8)
@@ -474,21 +474,21 @@ final class PresupuestoViewController: DKScreenViewController {
         ], spacing: 10)
 
         // Document fields
-        let example = DKButton(title: "Ejemplo completado", symbol: "wand.and.stars", style: .soft(tint: DK.blue, background: DK.blueSoft), height: 40, fontSize: 12)
+        let example = DKButton(title: DK.tr("Ejemplo completado", "Load example"), symbol: "wand.and.stars", style: .soft(tint: DK.blue, background: DK.blueSoft), height: 40, fontSize: 12)
         example.onTap = { [weak self] in
             self?.form = PresupuestoForm()
             self?.selected = []
             self?.rebuild()
-            self?.toast("Ejemplo completado")
+            self?.toast(DK.tr("Ejemplo completado", "Example loaded"))
         }
         typealias Field = (String, WritableKeyPath<PresupuestoForm, String>, UIKeyboardType)
         let fields: [Field] = [
-            ("Nombre empresa", \.company, .default), ("CUIT/RUT", \.taxId, .default), ("WhatsApp", \.whatsapp, .phonePad),
-            ("E-mail empresa/prestador", \.emailCompany, .emailAddress), ("Nombre cliente", \.client, .default),
+            (DK.tr("Nombre empresa", "Company name"), \.company, .default), (DK.tr("CUIT/RUT", "Tax ID"), \.taxId, .default), ("WhatsApp", \.whatsapp, .phonePad),
+            ("E-mail empresa/prestador", \.emailCompany, .emailAddress), (DK.tr("Nombre cliente", "Customer name"), \.client, .default),
             ("E-mail cliente", \.emailClient, .emailAddress), ("N° documento", \.docNumber, .default),
-            ("Dirección instalación", \.address, .default), ("Fecha", \.date, .numbersAndPunctuation),
-            ("Fecha instalación", \.installDate, .numbersAndPunctuation), ("Precio mano de obra", \.labor, .decimalPad),
-            ("Materiales", \.materials, .decimalPad), ("Descuento", \.discount, .decimalPad)
+            (DK.tr("Dirección instalación", "Installation address"), \.address, .default), (DK.tr("Fecha", "Date"), \.date, .numbersAndPunctuation),
+            (DK.tr("Fecha instalación", "Installation date"), \.installDate, .numbersAndPunctuation), (DK.tr("Precio mano de obra", "Labour cost"), \.labor, .decimalPad),
+            (DK.tr("Materiales", "Materials"), \.materials, .decimalPad), (DK.tr("Descuento", "Discount"), \.discount, .decimalPad)
         ]
         var formViews: [UIView] = [DK.label("3 · Datos del documento", size: 16, weight: .bold), example]
         for (caption, keyPath, keyboard) in fields {
@@ -503,10 +503,10 @@ final class PresupuestoViewController: DKScreenViewController {
         let methods = PresupuestoData.paymentMethods
         let methodTabs = DKPillTabs(titles: methods.map { $0.value }, selectedIndex: methods.firstIndex { $0.value == form.paymentMethod } ?? 0)
         methodTabs.onChange = { [weak self] index in self?.form.paymentMethod = methods[index].value }
-        formViews.append(DK.field("Forma de pago", methodTabs))
+        formViews.append(DK.field(DK.tr("Forma de pago", "Payment method"), methodTabs))
 
-        var breakdown: [UIView] = [DK.caption("Total en vivo")]
-        for caption in ["Mano de obra", "Materiales", "Servicios agregados", "Descuento"] {
+        var breakdown: [UIView] = [DK.caption(DK.tr("Total en vivo", "Live total"))]
+        for caption in [DK.tr("Mano de obra", "Labour"), DK.tr("Materiales", "Materials"), DK.tr("Servicios agregados", "Added services"), DK.tr("Descuento", "Discount")] {
             let value = DK.label("", size: 12, weight: .bold, lines: 1, alignment: .right)
             breakdownLabels.append(value)
             breakdown.append(DK.hstack([DK.label(caption, size: 12, color: DK.muted), DK.spacer(), value]))
@@ -517,16 +517,16 @@ final class PresupuestoViewController: DKScreenViewController {
         // Live preview with suggested services
         renderServices()
         let preview = DKCard([
-            DK.caption("Vista previa en vivo"),
+            DK.caption(DK.tr("Vista previa en vivo", "Live preview")),
             DK.label("PRESUPUESTO — \(form.company.isEmpty ? "Test" : form.company)", size: 15, weight: .bold),
             DK.label("Cliente \(form.client.isEmpty ? "Mariana Lopez" : form.client) · \(trade) · \(country.name)", size: 12, color: DK.muted),
             DK.label(country.law, size: 11, color: DK.faint),
-            DK.label("Servicios sugeridos — toca para agregar:", size: 12, weight: .bold, color: DK.text),
+            DK.label(DK.tr("Servicios sugeridos — toca para agregar:", "Suggested services — tap to add:"), size: 12, weight: .bold, color: DK.text),
             servicesList,
             totalLabel(size: 16, color: DK.ink)
         ], spacing: 8)
 
-        let next = DKButton(title: "Continuar al pago →", height: 54)
+        let next = DKButton(title: DK.tr("Continuar al pago →", "Continue to payment →"), height: 54)
         next.onTap = { [weak self] in
             guard let self = self else { return }
             if self.form.company.trimmingCharacters(in: .whitespaces).isEmpty || self.form.client.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -619,7 +619,7 @@ final class PresupuestoViewController: DKScreenViewController {
             self.go(to: 3)
         }
         return [
-            DK.label("Elige tu paquete", size: 18, weight: .bold),
+            DK.label(DK.tr("Elige tu paquete", "Choose your package"), size: 18, weight: .bold),
             packageCard(.inicio, subtitle: "1 documento", bullets: ["1 presupuesto + garantía + manual", "Los 18 oficios"]),
             packageCard(.completo, subtitle: "Paquete Completo, 3 documentos",
                         bullets: ["Paquete Completo, 3 documentos", "Los 18 oficios", "Ejemplos completados", "Guardar documentos",
@@ -661,8 +661,8 @@ final class PresupuestoViewController: DKScreenViewController {
 
         let summary = "Resumen: \(chosen == .completo ? "COMPLETO — 3 documentos" : "INICIO — 1 documento") · \(chosen.chargePrice)"
         let paymentCard = DKCard([
-            DK.label("4 - Pagar para generar y enviar por e-mail", size: 16, weight: .bold),
-            DK.label("Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente.", size: 12, color: DK.muted),
+            DK.label(DK.tr("4 - Pagar para generar y enviar por e-mail", "4 - Pay to generate and email"), size: 16, weight: .bold),
+            DK.label(DK.tr("Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente.", "After payment is confirmed, the full document is released and emailed automatically."), size: 12, color: DK.muted),
             box([DK.hstack([DK.icon("creditcard", size: 14, color: DK.blue), DK.label(summary, size: 12, weight: .bold, color: DK.text)])], background: DK.blueSoft),
             DK.field("E-mail empresa", companyMail),
             DK.field("E-mail cliente", clientMail),
@@ -822,7 +822,7 @@ final class PresupuestoViewController: DKScreenViewController {
             case .canceled:
                 self.isPaying = false
                 self.rebuild()
-                self.toast("Pago cancelado. No se realizó ningún cargo.")
+                self.toast(DK.tr("Pago cancelado. No se realizó ningún cargo.", "Payment cancelled. You were not charged."))
             case .failed:
                 self.finishPayingWithError("El pago no se completó. Revisa los datos e inténtalo de nuevo.")
             }
@@ -864,7 +864,7 @@ final class PresupuestoViewController: DKScreenViewController {
                     ?? json["paymentIntentId"].string
                     ?? paymentIntentId
                 self.go(to: 4)
-                self.toast("Pago confirmado")
+                self.toast(DK.tr("Pago confirmado", "Payment confirmed"))
             }
     }
 
@@ -888,13 +888,13 @@ final class PresupuestoViewController: DKScreenViewController {
         let chosen = package ?? .inicio
         let paid = DKCard([
             DK.hstack([DK.spacer(), DKIconTile(symbol: "checkmark", tint: PresupuestoData.emerald, background: DK.greenSoft, size: 52), DK.spacer()]),
-            DK.label("Pago confirmado", size: 18, weight: .bold, alignment: .center),
+            DK.label(DK.tr("Pago confirmado", "Payment confirmed"), size: 18, weight: .bold, alignment: .center),
             DK.label("Transacción: \(transaction)", size: 12, color: DK.muted, alignment: .center),
             DK.label("Paquete \(chosen.name) · \(chosen.chargePrice)", size: 12, weight: .bold, color: DK.text, alignment: .center)
         ], spacing: 6)
 
         var sendViews: [UIView] = [
-            DK.label("Enviar documento", size: 16, weight: .bold),
+            DK.label(DK.tr("Enviar documento", "Send document"), size: 16, weight: .bold),
             DK.label("Enviados: \(sentChannels.count)" + (sentChannels.isEmpty ? "" : " · \(sentChannels.map { $0.name }.joined(separator: ", "))"), size: 12, color: DK.muted)
         ]
         for channel in PresupuestoChannel.allCases {
@@ -909,7 +909,7 @@ final class PresupuestoViewController: DKScreenViewController {
             sendViews.append(button)
         }
         sendViews.append(box([
-            DK.caption("Vista previa del documento"),
+            DK.caption(DK.tr("Vista previa del documento", "Document preview")),
             DK.label("PRESUPUESTO — \(form.company)", size: 14, weight: .bold),
             DK.label("Cliente \(form.client) · \(trade) · \(country.name)", size: 12, color: DK.muted),
             DK.label("Total: $ \(Self.money(total)) · \(country.law)", size: 12, color: DK.text)
