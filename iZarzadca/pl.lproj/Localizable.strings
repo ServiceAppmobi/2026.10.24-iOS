@@ -402,3 +402,9 @@
 "Enviados: %1$@" = "Wysłano: %1$@";
 
 "Ejemplo cargado" = "Przykład wczytany";
+
+/* Presupuesto validation and delivery statuses */
+"Agregados: %1$@" = "Dodano: %1$@";
+"Enviado por %1$@" = "Wysłano przez %1$@";
+"Ingresa el e-mail de la empresa" = "Wpisz e-mail firmy";
+"Ingresa el e-mail del cliente" = "Wpisz e-mail klienta";
