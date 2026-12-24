@@ -944,3 +944,17 @@
 "Pago confirmado" = "Ödeme onaylandı";
 "Enviar documento" = "Belgeyi gönder";
 "Vista previa del documento" = "Belge önizlemesi";
+
+/* Presupuesto dynamic labels */
+"1 Datos" = "1 Bilgiler";
+"2 Paquete" = "2 Paket";
+"4 Enviar" = "4 Gönder";
+"Continuar" = "Devam et";
+"Resumen" = "Özet";
+"Transacción: %1$@" = "İşlem: %1$@";
+"Paquete %1$@ · %2$@" = "Paket %1$@ · %2$@";
+"Cliente %1$@ · %2$@ · %3$@" = "Müşteri %1$@ · %2$@ · %3$@";
+"PRESUPUESTO — %1$@" = "TEKLİF — %1$@";
+"Total: $ %1$@ · %2$@" = "Toplam: $ %1$@ · %2$@";
+"Enviar por %1$@" = "%1$@ ile gönder";
+"Enviado ✓" = "Gönderildi ✓";
