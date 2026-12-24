@@ -944,3 +944,17 @@
 "Pago confirmado" = "付款已确认";
 "Enviar documento" = "发送文件";
 "Vista previa del documento" = "文件预览";
+
+/* Presupuesto dynamic labels */
+"1 Datos" = "1 信息";
+"2 Paquete" = "2 套餐";
+"4 Enviar" = "4 发送";
+"Continuar" = "继续";
+"Resumen" = "摘要";
+"Transacción: %1$@" = "交易：%1$@";
+"Paquete %1$@ · %2$@" = "套餐 %1$@ · %2$@";
+"Cliente %1$@ · %2$@ · %3$@" = "客户 %1$@ · %2$@ · %3$@";
+"PRESUPUESTO — %1$@" = "报价单 — %1$@";
+"Total: $ %1$@ · %2$@" = "总计：$ %1$@ · %2$@";
+"Enviar por %1$@" = "通过 %1$@ 发送";
+"Enviado ✓" = "已发送 ✓";
