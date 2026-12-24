@@ -957,3 +957,9 @@
 "Total: $ %1$@ · %2$@" = "合計：$ %1$@ · %2$@";
 "Enviar por %1$@" = "%1$@で送信";
 "Enviado ✓" = "送信済み ✓";
+
+/* Presupuesto remaining form labels */
+"E-mail empresa/prestador" = "会社／事業者のメール";
+"E-mail cliente" = "顧客のメール";
+"N° documento" = "書類番号";
+"Fecha" = "日付";
