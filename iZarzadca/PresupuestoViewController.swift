@@ -357,6 +357,9 @@ final class PresupuestoViewController: DKScreenViewController {
     private var pendingPaymentIntentId = ""
     private var transaction = ""
     private var sentChannels: [PresupuestoChannel] = []
+    private var packagePrices: [String: String] = [:]
+    private var pricesCountryCode = ""
+    private var isLoadingPrices = false
 
     // Views refreshed in place while typing, so text fields keep focus
     private let tradeSearch = DKSearchField(placeholder: "Ej: electricista, piscina...")
@@ -616,19 +619,71 @@ final class PresupuestoViewController: DKScreenViewController {
 
     // MARK: Step 2 — package
 
+    private func packagePriceLabel(_ option: PresupuestoPackage) -> String {
+        packagePrices[option.apiValue] ?? (isLoadingPrices
+            ? DK.tr("Ładowanie ceny…", "Loading price…")
+            : option.listPrice)
+    }
+
+    private func formatPackagePrice(amountMinor: Double, currency: String) -> String {
+        let divisor = currency.uppercased() == "CLP" ? 1.0 : 100.0
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.maximumFractionDigits = currency.uppercased() == "CLP" ? 0 : 2
+        formatter.minimumFractionDigits = 0
+        let amount = NSNumber(value: amountMinor / divisor)
+        return "\(formatter.string(from: amount) ?? String(amountMinor / divisor)) \(currency.uppercased())"
+    }
+
+    private func loadPresupuestoPrices() {
+        guard !isLoadingPrices, pricesCountryCode != country.code,
+              let token = Helper.getToken(),
+              let url = IZURL.presupuestoPricesEndpoint else { return }
+        isLoadingPrices = true
+        let requestedCountry = country.code
+        let headers = ["Authorization": token, "Content-Type": ContentType.json]
+        AlamofireSessionManager.sharedInstance
+            .request(url, method: .post,
+                     parameters: ["countryCode": requestedCountry],
+                     encoding: JSONEncoding.default, headers: headers)
+            .responseJSON { [weak self] response in
+                guard let self = self else { return }
+                self.isLoadingPrices = false
+                if let data = response.data,
+                   response.error == nil,
+                   let json = try? JSON(data: data) {
+                    var values: [String: String] = [:]
+                    for plan in ["inicio", "completo"] {
+                        let amount = json[plan]["amountMinor"].double
+                        let currency = json[plan]["currency"].string ?? ""
+                        if let amount = amount, !currency.isEmpty {
+                            values[plan] = self.formatPackagePrice(amountMinor: amount, currency: currency)
+                        }
+                    }
+                    if values.count == 2 {
+                        self.packagePrices = values
+                        self.pricesCountryCode = requestedCountry
+                    }
+                }
+                if self.step == 2 { self.rebuild() }
+            }
+    }
+
     private func packageStep() -> [UIView] {
+        loadPresupuestoPrices()
         func packageCard(_ option: PresupuestoPackage, subtitle: String, bullets: [String]) -> UIView {
             let isSelected = (package == option)
+            let priceLabel = packagePriceLabel(option)
             var header: [UIView] = [DK.vstack([
                 DK.label(option.name, size: 13, weight: .bold, color: isSelected ? DK.blue : DK.muted),
-                DK.label(option.listPrice, size: 22, weight: .bold)
+                DK.label(priceLabel, size: 22, weight: .bold)
             ], spacing: 2), DK.spacer()]
             if isSelected { header.append(DKIconTile(symbol: "checkmark", size: 30, gradient: true)) }
             var views: [UIView] = [DK.hstack(header, alignment: .top), DK.label(subtitle, size: 12, weight: .bold, color: DK.text)]
             views.append(contentsOf: bullets.map { DK.label("• \($0)", size: 12, color: DK.muted) })
             let tap = PresupuestoTapView(DK.vstack(views, spacing: 6), insets: UIEdgeInsets(top: 16, left: 16, bottom: 16, right: 16),
                                          background: isSelected ? DK.blueSoft : .white, cornerRadius: 22,
-                                         border: isSelected ? DK.blue : DK.line, label: "\(option.name) \(option.listPrice)")
+                                         border: isSelected ? DK.blue : DK.line, label: "\(option.name) \(priceLabel)")
             tap.onTap = { [weak self] in
                 self?.package = option
                 self?.rebuild()
@@ -646,11 +701,11 @@ final class PresupuestoViewController: DKScreenViewController {
             self.go(to: 3)
         }
         return [
-            DK.label("Elige tu paquete", size: 18, weight: .bold),
+            DK.label(DK.tr("Wybierz pakiet", "Choose your package"), size: 18, weight: .bold),
             packageCard(.inicio, subtitle: "1 documento", bullets: ["1 presupuesto + garantía + manual", "Los 18 oficios"]),
             packageCard(.completo, subtitle: "Paquete Completo, 3 documentos",
                         bullets: ["Paquete Completo, 3 documentos", "Los 18 oficios", "Ejemplos completados", "Guardar documentos",
-                                  "Países: AR BR BO CL CO PE EC PY UY VE GY SR"]),
+                                  "Disponible en países de América"]),
             DK.hstack([back, next], spacing: 8, distribution: .fillEqually)
         ]
     }
@@ -686,7 +741,7 @@ final class PresupuestoViewController: DKScreenViewController {
         clientMail.autocapitalizationType = .none
         clientMail.onChange = { [weak self] in self?.payment.emailClient = $0 }
 
-        let summary = "Resumen: \(chosen == .completo ? "COMPLETO — 3 documentos" : "INICIO — 1 documento") · \(chosen.chargePrice)"
+        let summary = "Resumen: \(chosen == .completo ? "COMPLETO — 3 documentos" : "INICIO — 1 documento") · \(packagePriceLabel(chosen))"
         let paymentCard = DKCard([
             DK.label("4 - Pagar para generar y enviar por e-mail", size: 16, weight: .bold),
             DK.label("Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente.", size: 12, color: DK.muted),
@@ -702,7 +757,7 @@ final class PresupuestoViewController: DKScreenViewController {
         let back = DKButton(title: DK.tr("Wstecz", "Back"), style: .outline)
         back.isEnabled = !isPaying
         back.onTap = { [weak self] in self?.go(to: 2) }
-        let pay = DKButton(title: isPaying ? "Procesando pago..." : "Pagar \(chosen.chargePrice)", symbol: isPaying ? nil : "lock")
+        let pay = DKButton(title: isPaying ? "Procesando pago..." : "Pagar", symbol: isPaying ? nil : "lock")
         pay.isEnabled = !isPaying
         pay.onTap = { [weak self] in self?.pay() }
         return [paymentCard, DK.hstack([back, pay], spacing: 8, distribution: .fillEqually)]
@@ -917,7 +972,7 @@ final class PresupuestoViewController: DKScreenViewController {
             DK.hstack([DK.spacer(), DKIconTile(symbol: "checkmark", tint: PresupuestoData.emerald, background: DK.greenSoft, size: 52), DK.spacer()]),
             DK.label("Pago confirmado", size: 18, weight: .bold, alignment: .center),
             DK.label("Transacción: \(transaction)", size: 12, color: DK.muted, alignment: .center),
-            DK.label("Paquete \(chosen.name) · \(chosen.chargePrice)", size: 12, weight: .bold, color: DK.text, alignment: .center)
+            DK.label("Paquete \(chosen.name) · \(packagePriceLabel(chosen))", size: 12, weight: .bold, color: DK.text, alignment: .center)
         ], spacing: 6)
 
         var sendViews: [UIView] = [
