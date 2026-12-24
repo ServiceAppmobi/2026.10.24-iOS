@@ -918,3 +918,29 @@
 "Jutro 9:00 • Zapisano" = "Завтра 9:00 • Забронировано";
 "Jutro 11:00 • Zapisano" = "Завтра 11:00 • Забронировано";
 "Dziś 16:30 • Zapisano" = "Сегодня 16:30 • Забронировано";
+
+/* Presupuesto interface translations */
+"Presupuesto" = "Смета";
+"Ej: electricista, piscina..." = "Напр.: электрик, бассейн…";
+"Presupuesto + Garantía + Manual de Uso." = "Смета + гарантия + руководство пользователя.";
+"Genera documentos profesionales para Sudamérica en minutos." = "Создавайте профессиональные документы для Южной Америки за минуты.";
+"Ejemplo completado" = "Загрузить пример";
+"Nombre empresa" = "Название компании";
+"Nombre cliente" = "Имя клиента";
+"Dirección instalación" = "Адрес установки";
+"Fecha instalación" = "Дата установки";
+"Precio mano de obra" = "Стоимость работ";
+"Materiales" = "Материалы";
+"Descuento" = "Скидка";
+"Forma de pago" = "Способ оплаты";
+"Total en vivo" = "Текущий итог";
+"Mano de obra" = "Работа";
+"Servicios agregados" = "Добавленные услуги";
+"Vista previa en vivo" = "Предварительный просмотр";
+"Servicios sugeridos — toca para agregar:" = "Предлагаемые услуги — нажмите, чтобы добавить:";
+"Continuar al pago →" = "Перейти к оплате →";
+"Elige tu paquete" = "Выберите пакет";
+"Pago cancelado. No se realizó ningún cargo." = "Платёж отменён. Средства не списаны.";
+"Pago confirmado" = "Платёж подтверждён";
+"Enviar documento" = "Отправить документ";
+"Vista previa del documento" = "Предпросмотр документа";
