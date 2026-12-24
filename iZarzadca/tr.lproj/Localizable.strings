@@ -910,3 +910,11 @@
 "WYMAGANE" = "GEREKLİ";
 "DZISIAJ" = "BUGÜN";
 "Wymagana płatna subskrypcja Recepcjonistki AI" = "Ücretli AI resepsiyonist aboneliği gereklidir";
+
+/* AI Receptionist call and booking states */
+"Tryb ręczny • Nie odebrano" = "Manuel mod • Cevapsız";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "Otomatik rezervasyon yok — manuel olarak geri arayın";
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "Merhaba, aradığınız için teşekkürler. Size nasıl yardımcı olabilirim?";
+"Jutro 9:00 • Zapisano" = "Yarın 9:00 • Rezerve edildi";
+"Jutro 11:00 • Zapisano" = "Yarın 11:00 • Rezerve edildi";
+"Dziś 16:30 • Zapisano" = "Bugün 16:30 • Rezerve edildi";
