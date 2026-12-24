@@ -989,3 +989,9 @@
 "Enviados: %1$@" = "Gönderildi: %1$@";
 
 "Ejemplo cargado" = "Örnek yüklendi";
+
+/* Presupuesto validation and delivery statuses */
+"Agregados: %1$@" = "Eklendi: %1$@";
+"Enviado por %1$@" = "%1$@ ile gönderildi";
+"Ingresa el e-mail de la empresa" = "Şirket e-postasını girin";
+"Ingresa el e-mail del cliente" = "Müşteri e-postasını girin";
