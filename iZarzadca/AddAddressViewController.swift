@@ -69,7 +69,7 @@ class AddAddressViewController: UIViewController, UITextViewDelegate {
         } else {
             if let countryId = self.countries[country] {
                 
-                let address = Address(street: streetName, number: flatNumber, city: cityName, postalCode: postalCode, countryId: countryId)
+                let address = Address(street: streetName, number: flatNumber, city: cityName, postalCode: postalCode, country: country, countryId: countryId)
                 
                 if let delegate = self.delegate {
                     delegate.controller(self, didAddAddress: address)
