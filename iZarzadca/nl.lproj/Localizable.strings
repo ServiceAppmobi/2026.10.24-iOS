@@ -980,3 +980,9 @@
 "Pagar %1$@" = "Betaal %1$@";
 "El pago no se completó. Revisa los datos e inténtalo de nuevo." = "De betaling is niet voltooid. Controleer uw gegevens en probeer het opnieuw.";
 "El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "De betaling is ontvangen, maar moet nog worden bevestigd. Tik op ‘Betalen’ om de bevestiging opnieuw te proberen.";
+
+/* Presupuesto preview labels */
+"País" = "Land";
+"Países: AR BR BO CL CO PE EC PY UY VE GY SR" = "Landen: AR BR BO CL CO PE EC PY UY VE GY SR";
+"E-mail empresa" = "Bedrijfs-e-mail";
+"Enviados: %1$@" = "Verzonden: %1$@";
