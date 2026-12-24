@@ -918,3 +918,29 @@
 "Jutro 9:00 • Zapisano" = "明天 9:00 • 已預約";
 "Jutro 11:00 • Zapisano" = "明天 11:00 • 已預約";
 "Dziś 16:30 • Zapisano" = "今天 16:30 • 已預約";
+
+/* Presupuesto interface translations */
+"Presupuesto" = "報價單";
+"Ej: electricista, piscina..." = "例如：電工、泳池…";
+"Presupuesto + Garantía + Manual de Uso." = "報價單＋保固＋使用手冊。";
+"Genera documentos profesionales para Sudamérica en minutos." = "幾分鐘內即可為南美洲產生專業文件。";
+"Ejemplo completado" = "載入範例";
+"Nombre empresa" = "公司名稱";
+"Nombre cliente" = "客戶姓名";
+"Dirección instalación" = "安裝地址";
+"Fecha instalación" = "安裝日期";
+"Precio mano de obra" = "人工費用";
+"Materiales" = "材料";
+"Descuento" = "折扣";
+"Forma de pago" = "付款方式";
+"Total en vivo" = "即時總額";
+"Mano de obra" = "人工";
+"Servicios agregados" = "已新增服務";
+"Vista previa en vivo" = "即時預覽";
+"Servicios sugeridos — toca para agregar:" = "推薦服務 — 點選以新增：";
+"Continuar al pago →" = "繼續付款 →";
+"Elige tu paquete" = "選擇方案";
+"Pago cancelado. No se realizó ningún cargo." = "付款已取消，未扣款。";
+"Pago confirmado" = "付款已確認";
+"Enviar documento" = "傳送文件";
+"Vista previa del documento" = "文件預覽";
