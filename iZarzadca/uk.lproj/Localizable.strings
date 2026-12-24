@@ -981,3 +981,9 @@
 "Pagar %1$@" = "Сплатити %1$@";
 "El pago no se completó. Revisa los datos e inténtalo de nuevo." = "Платіж не завершено. Перевірте дані й повторіть спробу.";
 "El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "Платіж отримано, але його потрібно підтвердити. Натисніть «Сплатити», щоб повторити підтвердження.";
+
+/* Presupuesto preview labels */
+"País" = "Країна";
+"Países: AR BR BO CL CO PE EC PY UY VE GY SR" = "Країни: AR BR BO CL CO PE EC PY UY VE GY SR";
+"E-mail empresa" = "Електронна пошта компанії";
+"Enviados: %1$@" = "Надіслано: %1$@";
