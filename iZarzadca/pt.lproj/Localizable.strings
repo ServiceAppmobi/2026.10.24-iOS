@@ -922,3 +922,15 @@
 
 "Pakiet i płatność" = "Plano e pagamento";
 "Włącz przekierowanie" = "Ativar reencaminhamento";
+
+/* AI Receptionist interface translations */
+"Brak dni roboczych" = "Sem dias úteis";
+"Jutro 10:00" = "Amanhã 10:00";
+"Zapisano" = "Reservado";
+"Wysłano SMS" = "SMS enviado";
+"Brak połączenia" = "Sem chamada";
+"Przekieruj połączenia do AI" = "Reencaminhar chamadas para a IA";
+"Skonfiguruj krok po kroku →" = "Configurar passo a passo →";
+"WYMAGANE" = "OBRIGATÓRIO";
+"DZISIAJ" = "HOJE";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "É necessária uma subscrição paga da rececionista IA";
