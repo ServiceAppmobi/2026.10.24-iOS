@@ -988,3 +988,9 @@
 "Enviados: %1$@" = "Inviati: %1$@";
 
 "Ejemplo cargado" = "Esempio caricato";
+
+/* Presupuesto validation and delivery statuses */
+"Agregados: %1$@" = "Aggiunti: %1$@";
+"Enviado por %1$@" = "Inviato tramite %1$@";
+"Ingresa el e-mail de la empresa" = "Inserisci l’e-mail aziendale";
+"Ingresa el e-mail del cliente" = "Inserisci l’e-mail del cliente";
