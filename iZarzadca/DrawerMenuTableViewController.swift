@@ -51,7 +51,7 @@ enum DrawerMenuItem {
         case .profile: return ServiceAppI18n.localizedBundleString(forKey: "Profil", fallback: "Profile")
         case .appSettings: return ServiceAppI18n.tr("app_settings_title")
         case .guests: return DK.tr("Goście QR + Paczki", "Guests QR + Parcels")
-        case .presupuesto: return "Presupuesto"
+        case .presupuesto: return ServiceAppI18n.localizedBundleString(forKey: "Wycena · Gwarancja · Instrukcja", fallback: "Offers & Quotes")
         case .privacyPolicy: return ServiceAppI18n.localizedBundleString(forKey: "Polityka prywatności", fallback: "Privacy Policy")
         }
     }
