@@ -898,3 +898,15 @@
 
 "Pakiet i płatność" = "Тариф и оплата";
 "Włącz przekierowanie" = "Включить переадресацию";
+
+/* AI Receptionist interface translations */
+"Brak dni roboczych" = "Нет рабочих дней";
+"Jutro 10:00" = "Завтра 10:00";
+"Zapisano" = "Забронировано";
+"Wysłano SMS" = "SMS отправлено";
+"Brak połączenia" = "Нет звонка";
+"Przekieruj połączenia do AI" = "Переадресовать звонки ИИ";
+"Skonfiguruj krok po kroku →" = "Настроить пошагово →";
+"WYMAGANE" = "ОБЯЗАТЕЛЬНО";
+"DZISIAJ" = "СЕГОДНЯ";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "Требуется платная подписка на ИИ-администратора";
