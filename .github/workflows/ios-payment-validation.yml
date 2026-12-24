@@ -81,7 +81,7 @@ jobs:
           raw=os.environ["APP_STORE_CONNECT_PRIVATE_KEY"].strip()
           if not re.fullmatch(r"[A-Z0-9]{10}", kid): raise SystemExit("Invalid App Store Connect key ID format")
           if not re.fullmatch(r"[0-9a-fA-F-]{36}", issuer): raise SystemExit("Invalid App Store Connect issuer ID format")
-          pem=raw if "BEGIN PRIVATE KEY" in raw else base64.b64decode(re.sub(r"\\s+","",raw),validate=True).decode()
+          pem=raw if "BEGIN PRIVATE KEY" in raw else base64.b64decode(re.sub(r"\s+","",raw),validate=True).decode()
           if "BEGIN PRIVATE KEY" not in pem or "END PRIVATE KEY" not in pem: raise SystemExit("Private key is not a complete PEM key")
           with tempfile.NamedTemporaryFile("w",suffix=".p8",delete=False) as f:
               f.write(pem); key_path=f.name
@@ -98,7 +98,7 @@ jobs:
               idx=2+(sig[1]&0x7f if sig[1]&0x80 else 0)
               parts=[]
               for _ in range(2):
-                  n=sig[idx+1]; v=sig[idx+2:idx+2+n].lstrip(b"\\x00").rjust(32,b"\\x00"); parts.append(v); idx+=2+n
+                  n=sig[idx+1]; v=sig[idx+2:idx+2+n].lstrip(b"\x00").rjust(32,b"\x00"); parts.append(v); idx+=2+n
               token=signing+"."+enc(b"".join(parts))
               req=urllib.request.Request("https://api.appstoreconnect.apple.com/v1/apps?limit=1",headers={"Authorization":"Bearer "+token})
               with urllib.request.urlopen(req,timeout=30) as resp:
@@ -114,7 +114,7 @@ jobs:
           mkdir -p "$HOME/private_keys"
           key_file="$HOME/private_keys/AuthKey_${APP_STORE_CONNECT_API_KEY_ID}.p8"
           case "$APP_STORE_CONNECT_PRIVATE_KEY" in
-            *"BEGIN PRIVATE KEY"*) printf '%s\\n' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$key_file" ;;
+            *"BEGIN PRIVATE KEY"*) printf '%s\n' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$key_file" ;;
             *) printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" | base64 --decode > "$key_file" ;;
           esac
           chmod 600 "$key_file"
@@ -129,17 +129,17 @@ jobs:
         if: steps.signing.outputs.available == 'true'
         run: |
           pod install
-          xcodebuild archive \\
-            -workspace ServiceApp.xcworkspace \\
-            -scheme iZarzadca \\
-            -configuration Release \\
-            -destination 'generic/platform=iOS' \\
-            -archivePath build/ServiceApp.xcarchive \\
-            -allowProvisioningUpdates \\
-            -authenticationKeyPath "$ASC_KEY_PATH" \\
-            -authenticationKeyID "$APP_STORE_CONNECT_API_KEY_ID" \\
-            -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID" \\
-            DEVELOPMENT_TEAM="$TEAM_ID" \\
+          xcodebuild archive \
+            -workspace ServiceApp.xcworkspace \
+            -scheme iZarzadca \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/ServiceApp.xcarchive \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$APP_STORE_CONNECT_API_KEY_ID" \
+            -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
             CODE_SIGN_STYLE=Automatic
       - name: Export signed App Store IPA
         if: steps.signing.outputs.available == 'true'
@@ -155,13 +155,13 @@ jobs:
             <key>manageAppVersionAndBuildNumber</key><false/>
           </dict></plist>
           EOF
-          xcodebuild -exportArchive \\
-            -archivePath build/ServiceApp.xcarchive \\
-            -exportPath build/export \\
-            -exportOptionsPlist build/ExportOptions.plist \\
-            -allowProvisioningUpdates \\
-            -authenticationKeyPath "$ASC_KEY_PATH" \\
-            -authenticationKeyID "$APP_STORE_CONNECT_API_KEY_ID" \\
+          xcodebuild -exportArchive \
+            -archivePath build/ServiceApp.xcarchive \
+            -exportPath build/export \
+            -exportOptionsPlist build/ExportOptions.plist \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$APP_STORE_CONNECT_API_KEY_ID" \
             -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID"
       - name: Verify IPA signature and bundle identifier
         if: steps.signing.outputs.available == 'true'
