@@ -964,3 +964,20 @@
 "E-mail cliente" = "Електронна пошта клієнта";
 "N° documento" = "№ документа";
 "Fecha" = "Дата";
+
+/* Presupuesto package and payment states */
+"1 · Completa los datos" = "1 · Заповніть дані";
+"2 · Busca tu oficio" = "2 · Знайдіть професію";
+"3 · Datos del documento" = "3 · Дані документа";
+"1 documento" = "1 документ";
+"1 presupuesto + garantía + manual" = "1 кошторис + гарантія + посібник";
+"Los 18 oficios" = "18 професій";
+"Paquete Completo, 3 documentos" = "Повний пакет, 3 документи";
+"COMPLETO" = "ПОВНИЙ";
+"INICIO" = "ПОЧАТОК";
+"documentos" = "документи";
+"documento" = "документ";
+"Procesando pago..." = "Обробка платежу…";
+"Pagar %1$@" = "Сплатити %1$@";
+"El pago no se completó. Revisa los datos e inténtalo de nuevo." = "Платіж не завершено. Перевірте дані й повторіть спробу.";
+"El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "Платіж отримано, але його потрібно підтвердити. Натисніть «Сплатити», щоб повторити підтвердження.";
