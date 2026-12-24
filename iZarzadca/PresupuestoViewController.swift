@@ -358,7 +358,7 @@ final class PresupuestoViewController: DKScreenViewController {
     private var transaction = ""
     private var sentChannels: [PresupuestoChannel] = []
     private var packagePrices: [String: String] = [:]
-    private var pricesCountryCode = ""
+    private var pricesCountryCode: String? = nil
     private var isLoadingPrices = false
 
     // Views refreshed in place while typing, so text fields keep focus
@@ -487,6 +487,7 @@ final class PresupuestoViewController: DKScreenViewController {
             let chip = PresupuestoChip(title: item.name, selected: index == countryIndex)
             chip.onTap = { [weak self] in
                 self?.countryIndex = index
+                self?.packagePrices = [:]
                 self?.rebuild()
             }
             return chip
