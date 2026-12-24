@@ -943,3 +943,17 @@
 "Pago confirmado" = "Pagamento confermato";
 "Enviar documento" = "Invia documento";
 "Vista previa del documento" = "Anteprima del documento";
+
+/* Presupuesto dynamic labels */
+"1 Datos" = "1 Dati";
+"2 Paquete" = "2 Pacchetto";
+"4 Enviar" = "4 Invia";
+"Continuar" = "Continua";
+"Resumen" = "Riepilogo";
+"Transacción: %1$@" = "Transazione: %1$@";
+"Paquete %1$@ · %2$@" = "Pacchetto %1$@ · %2$@";
+"Cliente %1$@ · %2$@ · %3$@" = "Cliente %1$@ · %2$@ · %3$@";
+"PRESUPUESTO — %1$@" = "PREVENTIVO — %1$@";
+"Total: $ %1$@ · %2$@" = "Totale: $ %1$@ · %2$@";
+"Enviar por %1$@" = "Invia tramite %1$@";
+"Enviado ✓" = "Inviato ✓";
