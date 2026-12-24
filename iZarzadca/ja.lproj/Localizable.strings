@@ -988,3 +988,9 @@
 "Enviados: %1$@" = "送信済み：%1$@";
 
 "Ejemplo cargado" = "入力例を読み込みました";
+
+/* Presupuesto validation and delivery statuses */
+"Agregados: %1$@" = "追加済み：%1$@";
+"Enviado por %1$@" = "%1$@で送信";
+"Ingresa el e-mail de la empresa" = "会社のメールアドレスを入力してください";
+"Ingresa el e-mail del cliente" = "顧客のメールアドレスを入力してください";
