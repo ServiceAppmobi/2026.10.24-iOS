@@ -895,3 +895,5 @@
 
 "Usuń konto" = "Supprimer le compte";
 "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "Voulez-vous vraiment supprimer votre compte ? Cette action est irréversible.";
+
+"Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Paiement sécurisé par Stripe — saisissez les données de votre carte uniquement dans la fenêtre Stripe.";
