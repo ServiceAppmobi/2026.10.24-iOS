@@ -583,7 +583,7 @@ final class PresupuestoViewController: DKScreenViewController {
             servicesList.addArrangedSubview(tap)
         }
         if !selected.isEmpty {
-            servicesList.addArrangedSubview(DK.label("Agregados: \(selected.map { $0.name }.joined(separator: ", "))", size: 11, color: DK.muted))
+            servicesList.addArrangedSubview(DK.label(DK.trf("Agregados: %1$@", "Added: %1$@", selected.map { $0.name }.joined(separator: ", ")), size: 11, color: DK.muted))
         }
     }
 
@@ -939,7 +939,7 @@ final class PresupuestoViewController: DKScreenViewController {
             guard let self = self, completed else { return }
             if !self.sentChannels.contains(channel) { self.sentChannels.append(channel) }
             self.rebuild()
-            self.toast("Enviado por \(channel.name)")
+            self.toast(DK.trf("Enviado por %1$@", "Sent via %1$@", channel.name))
         }
         present(activity, animated: true)
     }
