@@ -943,3 +943,17 @@
 "Pago confirmado" = "Betaling bevestigd";
 "Enviar documento" = "Document verzenden";
 "Vista previa del documento" = "Documentvoorbeeld";
+
+/* Presupuesto dynamic labels */
+"1 Datos" = "1 Gegevens";
+"2 Paquete" = "2 Pakket";
+"4 Enviar" = "4 Verzenden";
+"Continuar" = "Doorgaan";
+"Resumen" = "Samenvatting";
+"Transacción: %1$@" = "Transactie: %1$@";
+"Paquete %1$@ · %2$@" = "Pakket %1$@ · %2$@";
+"Cliente %1$@ · %2$@ · %3$@" = "Klant %1$@ · %2$@ · %3$@";
+"PRESUPUESTO — %1$@" = "OFFERTE — %1$@";
+"Total: $ %1$@ · %2$@" = "Totaal: $ %1$@ · %2$@";
+"Enviar por %1$@" = "Verzenden via %1$@";
+"Enviado ✓" = "Verzonden ✓";
