@@ -313,3 +313,21 @@
 "Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe.";
 "Pakiet i płatność" = "Pakiet i płatność";
 "Włącz przekierowanie" = "Włącz przekierowanie";
+
+/* AI Receptionist: missing interface strings */
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "Dzień dobry, dziękuję za telefon. W czym mogę pomóc?";
+"Brak dni roboczych" = "Brak dni roboczych";
+"Jutro 10:00" = "Jutro 10:00";
+"Jutro 9:00 • Zapisano" = "Jutro 9:00 • Zapisano";
+"Jutro 11:00 • Zapisano" = "Jutro 11:00 • Zapisano";
+"Dziś 16:30 • Zapisano" = "Dziś 16:30 • Zapisano";
+"Tryb ręczny • Nie odebrano" = "Tryb ręczny • Nie odebrano";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "Brak automatycznej rezerwacji — oddzwoń ręcznie";
+"Zapisano" = "Zapisano";
+"Wysłano SMS" = "Wysłano SMS";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "Wymagana płatna subskrypcja Recepcjonistki AI";
+"Brak połączenia" = "Brak połączenia";
+"DZISIAJ" = "DZISIAJ";
+"Skonfiguruj krok po kroku →" = "Skonfiguruj krok po kroku →";
+"WYMAGANE" = "WYMAGANE";
+"Przekieruj połączenia do AI" = "Przekieruj połączenia do AI";
