@@ -464,7 +464,7 @@ final class PresupuestoViewController: DKScreenViewController {
         renderTrades()
         let countryCard = DKCard([
             DK.label(DK.tr("1 · Completa los datos", "1 · Enter the details"), size: 16, weight: .bold),
-            DK.caption("País"),
+            DK.caption(DK.tr("País", "Country")),
             PresupuestoFlowView(chips),
             box([DK.label(country.law, size: 12, weight: .bold, color: PresupuestoData.deepBlue), DK.label(country.desc, size: 12, color: DK.text)], background: DK.blueSoft),
             DK.label(DK.tr("2 · Busca tu oficio", "2 · Find your trade"), size: 16, weight: .bold),
@@ -518,8 +518,8 @@ final class PresupuestoViewController: DKScreenViewController {
         renderServices()
         let preview = DKCard([
             DK.caption(DK.tr("Vista previa en vivo", "Live preview")),
-            DK.label("PRESUPUESTO — \(form.company.isEmpty ? "Test" : form.company)", size: 15, weight: .bold),
-            DK.label("Cliente \(form.client.isEmpty ? "Mariana Lopez" : form.client) · \(trade) · \(country.name)", size: 12, color: DK.muted),
+            DK.label(DK.trf("PRESUPUESTO — %1$@", "QUOTE — %1$@", form.company.isEmpty ? "Test" : form.company), size: 15, weight: .bold),
+            DK.label(DK.trf("Cliente %1$@ · %2$@ · %3$@", "Customer %1$@ · %2$@ · %3$@", form.client.isEmpty ? "Mariana Lopez" : form.client, trade, country.name), size: 12, color: DK.muted),
             DK.label(country.law, size: 11, color: DK.faint),
             DK.label(DK.tr("Servicios sugeridos — toca para agregar:", "Suggested services — tap to add:"), size: 12, weight: .bold, color: DK.text),
             servicesList,
@@ -623,7 +623,7 @@ final class PresupuestoViewController: DKScreenViewController {
             packageCard(.inicio, subtitle: DK.tr("1 documento", "1 document"), bullets: [DK.tr("1 presupuesto + garantía + manual", "1 quote + warranty + guide"), DK.tr("Los 18 oficios", "18 trades")]),
             packageCard(.completo, subtitle: DK.tr("Paquete Completo, 3 documentos", "Complete package, 3 documents"),
                         bullets: [DK.tr("Paquete Completo, 3 documentos", "Complete package, 3 documents"), DK.tr("Los 18 oficios", "18 trades"), DK.tr("Ejemplos completados", "Completed examples"), DK.tr("Guardar documentos", "Save documents"),
-                                  "Países: AR BR BO CL CO PE EC PY UY VE GY SR"]),
+                                  DK.tr("Países: AR BR BO CL CO PE EC PY UY VE GY SR", "Countries: AR BR BO CL CO PE EC PY UY VE GY SR")]),
             DK.hstack([back, next], spacing: 8, distribution: .fillEqually)
         ]
     }
@@ -664,8 +664,8 @@ final class PresupuestoViewController: DKScreenViewController {
             DK.label(DK.tr("4 - Pagar para generar y enviar por e-mail", "4 - Pay to generate and email"), size: 16, weight: .bold),
             DK.label(DK.tr("Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente.", "After payment is confirmed, the full document is released and emailed automatically."), size: 12, color: DK.muted),
             box([DK.hstack([DK.icon("creditcard", size: 14, color: DK.blue), DK.label(summary, size: 12, weight: .bold, color: DK.text)])], background: DK.blueSoft),
-            DK.field("E-mail empresa", companyMail),
-            DK.field("E-mail cliente", clientMail),
+            DK.field(DK.tr("E-mail empresa", "Company email"), companyMail),
+            DK.field(DK.tr("E-mail cliente", "Customer email"), clientMail),
             DK.hstack([DK.icon("lock", size: 11, color: DK.faint),
                        DK.label(DK.tr("Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe.",
                                       "Secure payment by Stripe — card details are entered only in Stripe's payment window."),
@@ -895,7 +895,7 @@ final class PresupuestoViewController: DKScreenViewController {
 
         var sendViews: [UIView] = [
             DK.label(DK.tr("Enviar documento", "Send document"), size: 16, weight: .bold),
-            DK.label("Enviados: \(sentChannels.count)" + (sentChannels.isEmpty ? "" : " · \(sentChannels.map { $0.name }.joined(separator: ", "))"), size: 12, color: DK.muted)
+            DK.label(DK.trf("Enviados: %1$@", "Sent: %1$@", "\(sentChannels.count)") + (sentChannels.isEmpty ? "" : " · \(sentChannels.map { $0.name }.joined(separator: ", "))"), size: 12, color: DK.muted)
         ]
         for channel in PresupuestoChannel.allCases {
             let sent = sentChannels.contains(channel)
@@ -931,7 +931,7 @@ final class PresupuestoViewController: DKScreenViewController {
     }
 
     private func share(_ channel: PresupuestoChannel, from source: UIView) {
-        let item = PresupuestoShareItem(item: message(for: channel), subject: "Presupuesto + Garantía + Manual de Uso", typeIdentifier: "public.plain-text")
+        let item = PresupuestoShareItem(item: message(for: channel), subject: DK.tr("Presupuesto + Garantía + Manual de Uso.", "Quote + Warranty + User Guide."), typeIdentifier: "public.plain-text")
         let activity = UIActivityViewController(activityItems: [item], applicationActivities: nil)
         activity.popoverPresentationController?.sourceView = source
         activity.popoverPresentationController?.sourceRect = source.bounds
