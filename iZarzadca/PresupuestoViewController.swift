@@ -61,8 +61,8 @@ private enum PresupuestoPackage {
     var documentCount: Int { self == .inicio ? 1 : 3 }
     /// The backend calculates the country-specific amount; Stripe PaymentSheet
     /// is the authoritative display of the final charge.
-    var listPrice: String { DK.tr("Cena zależna od kraju", "Price based on country") }
-    var chargePrice: String { DK.tr("Kwota wyświetlana przez Stripe", "Amount shown by Stripe") }
+    var listPrice: String { ServiceAppI18n.tr("quotes_price_country") }
+    var chargePrice: String { ServiceAppI18n.tr("quotes_price_shown") }
 }
 
 private enum PresupuestoChannel: CaseIterable {
@@ -371,7 +371,7 @@ final class PresupuestoViewController: DKScreenViewController {
 
     init() {
         super.init(nibName: nil, bundle: nil)
-        title = DK.tr("Oferty i wyceny", "Offers & Quotes")
+        title = ServiceAppI18n.tr("quotes_title")
     }
 
     required init?(coder: NSCoder) {
@@ -622,7 +622,7 @@ final class PresupuestoViewController: DKScreenViewController {
 
     private func packagePriceLabel(_ option: PresupuestoPackage) -> String {
         packagePrices[option.apiValue] ?? (isLoadingPrices
-            ? DK.tr("Ładowanie ceny…", "Loading price…")
+            ? ServiceAppI18n.tr("quotes_price_loading")
             : option.listPrice)
     }
 
