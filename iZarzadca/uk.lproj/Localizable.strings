@@ -910,3 +910,11 @@
 "WYMAGANE" = "ОБОВ’ЯЗКОВО";
 "DZISIAJ" = "СЬОГОДНІ";
 "Wymagana płatna subskrypcja Recepcjonistki AI" = "Потрібна платна підписка на ШІ-адміністратора";
+
+/* AI Receptionist call and booking states */
+"Tryb ręczny • Nie odebrano" = "Ручний режим • Не відповіли";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "Автоматичного бронювання немає — передзвоніть вручну";
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "Добрий день, дякую за дзвінок. Чим можу допомогти?";
+"Jutro 9:00 • Zapisano" = "Завтра 9:00 • Заброньовано";
+"Jutro 11:00 • Zapisano" = "Завтра 11:00 • Заброньовано";
+"Dziś 16:30 • Zapisano" = "Сьогодні 16:30 • Заброньовано";
