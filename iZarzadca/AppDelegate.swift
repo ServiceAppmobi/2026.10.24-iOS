@@ -822,13 +822,6 @@ final class ServiceAppPremiumBlueBannerView: UIView {
         accentBar.translatesAutoresizingMaskIntoConstraints = false
         clipWrap.addSubview(accentBar)
 
-        let logoBadge = ServiceAppLogoBadgeView()
-        logoBadge.translatesAutoresizingMaskIntoConstraints = false
-        NSLayoutConstraint.activate([
-            logoBadge.widthAnchor.constraint(equalToConstant: 40),
-            logoBadge.heightAnchor.constraint(equalToConstant: 40)
-        ])
-
         let appMetaLbl = UILabel()
         appMetaLbl.text = ServiceAppI18n.tr("notif_now_label")
         appMetaLbl.font = ServiceTheme.semiBoldFont(11)
@@ -861,10 +854,10 @@ final class ServiceAppPremiumBlueBannerView: UIView {
             closeBtn.heightAnchor.constraint(equalToConstant: 26)
         ])
 
-        let row = UIStackView(arrangedSubviews: [logoBadge, textCol, closeBtn])
+        let row = UIStackView(arrangedSubviews: [textCol, closeBtn])
         row.axis = .horizontal
         row.alignment = .top
-        row.spacing = 12
+        row.spacing = 8
         row.translatesAutoresizingMaskIntoConstraints = false
         clipWrap.addSubview(row)
 
