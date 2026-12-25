@@ -427,3 +427,9 @@
 "Guardar documentos" = "Zapisz dokumenty";
 "4 - Pagar para generar y enviar por e-mail" = "4 – Zapłać, aby wygenerować i wysłać e-mailem";
 "Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "Po potwierdzeniu płatności pełny dokument zostanie udostępniony i automatycznie wysłany e-mailem.";
+"Przekieruj rozmowy do Recepcjonistki AI" = "Przekieruj połączenia do Recepcjonistki AI";
+"Wyłącz przekierowanie" = "Wyłącz przekierowanie";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "Przekierowanie jest skonfigurowane. Połączenia przychodzące będzie odbierać Recepcjonistka AI.";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "Nie wykryto jeszcze przekierowanego połączenia. Zadzwoń na numer firmy z innego telefonu i spróbuj ponownie.";
+"Brak numeru recepcjonistki" = "Brak numeru Recepcjonistki";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Numer telefonu firmy nie jest używany jako numer docelowy.";
