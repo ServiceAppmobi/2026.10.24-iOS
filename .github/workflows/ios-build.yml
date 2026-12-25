@@ -5,6 +5,7 @@ on:
     paths:
       - "iZarzadca/**"
       - "ServiceApp.xcodeproj/**"
+      - "iZarzadca.xcworkspace/**"
       - "Podfile"
       - "Podfile.lock"
       - ".github/workflows/ios-build.yml"
@@ -20,6 +21,7 @@ on:
     paths:
       - "iZarzadca/**"
       - "ServiceApp.xcodeproj/**"
+      - "iZarzadca.xcworkspace/**"
       - "Podfile"
       - "Podfile.lock"
       - ".github/workflows/ios-build.yml"
@@ -48,9 +50,9 @@ jobs:
         run: pod install
       - name: Build iOS simulator target
         run: |
-          xcodebuild build \
-            -workspace ServiceApp.xcworkspace \
-            -scheme iZarzadca \
-            -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' \
+          xcodebuild build \\
+            -workspace iZarzadca.xcworkspace \\
+            -scheme iZarzadca \\
+            -configuration Debug \\
+            -destination 'generic/platform=iOS Simulator' \\
             CODE_SIGNING_ALLOWED=NO
