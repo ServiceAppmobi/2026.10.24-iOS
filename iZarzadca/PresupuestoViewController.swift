@@ -1120,32 +1120,33 @@ final class PresupuestoViewController: DKScreenViewController {
             let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
             let safeNumber = form.docNumber.replacingOccurrences(of: "[^A-Za-z0-9_-]", with: "_", options: .regularExpression)
             let url = directory.appendingPathComponent("quote_\(safeNumber)_\(stamp).pdf")
+            let quotePage = [
+                "Empresa: \(form.company)",
+                "Identificación fiscal: \(form.taxId)",
+                "Cliente: \(form.client)",
+                "E-mail cliente: \(form.emailClient)",
+                "WhatsApp: \(form.whatsapp)",
+                "Dirección: \(form.address)",
+                "Oficio: \(trade)",
+                "País: \(country.name)",
+                "Documento: \(form.docNumber)",
+                "Fecha: \(form.date)",
+                "Fecha de instalación: \(form.installDate)",
+                "",
+                "DETALLE DEL SERVICIO"
+            ] + selected.map { "\($0.name) — $\(Self.money($0.price))" } + [
+                "",
+                "Mano de obra: $\(Self.money(Self.number(form.labor)))",
+                "Materiales: $\(Self.money(Self.number(form.materials)))",
+                "Descuento: $\(Self.money(Self.number(form.discount)))",
+                "TOTAL: $\(Self.money(total))",
+                "Forma de pago: \(form.paymentMethod)",
+                "",
+                "Normativa indicada para el país:",
+                country.law
+            ]
             let pages: [(String, [String])] = [
-                ("PRESUPUESTO", [
-                    "Empresa: \(form.company)",
-                    "Identificación fiscal: \(form.taxId)",
-                    "Cliente: \(form.client)",
-                    "E-mail cliente: \(form.emailClient)",
-                    "WhatsApp: \(form.whatsapp)",
-                    "Dirección: \(form.address)",
-                    "Oficio: \(trade)",
-                    "País: \(country.name)",
-                    "Documento: \(form.docNumber)",
-                    "Fecha: \(form.date)",
-                    "Fecha de instalación: \(form.installDate)",
-                    "",
-                    "DETALLE DEL SERVICIO",
-                    *selected.map { "\($0.name) — $\(Self.money($0.price))" },
-                    "",
-                    "Mano de obra: $\(Self.money(Self.number(form.labor)))",
-                    "Materiales: $\(Self.money(Self.number(form.materials)))",
-                    "Descuento: $\(Self.money(Self.number(form.discount)))",
-                    "TOTAL: $\(Self.money(total))",
-                    "Forma de pago: \(form.paymentMethod)",
-                    "",
-                    "Normativa indicada para el país:",
-                    country.law
-                ]),
+                ("PRESUPUESTO", quotePage),
                 ("GARANTÍA DEL SERVICIO", [
                     "Proveedor: \(form.company)",
                     "Cliente: \(form.client)",
@@ -1274,16 +1275,23 @@ final class PresupuestoViewController: DKScreenViewController {
     }
 
     private func share(_ channel: PresupuestoChannel, from source: UIView) {
-        let item = PresupuestoShareItem(item: message(for: channel), subject: DK.tr("Presupuesto + Garantía + Manual de Uso.", "Quote + Warranty + User Guide."), typeIdentifier: "public.plain-text")
-        let activity = UIActivityViewController(activityItems: [item], applicationActivities: nil)
+        let subject = DK.tr("Presupuesto + Garantía + Manual de Uso.", "Quote + Warranty + User Guide.")
+        let pdf = channel == .sms ? nil : ensureLocalPDF()
+        let textItem = PresupuestoShareItem(item: message(for: channel), subject: subject, typeIdentifier: "public.plain-text")
+        var activityItems: [Any] = [textItem]
+        if let pdf = pdf {
+            activityItems.insert(PresupuestoShareItem(item: pdf, subject: subject, typeIdentifier: "com.adobe.pdf"), at: 0)
+        }
+        let activity = UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
         activity.popoverPresentationController?.sourceView = source
         activity.popoverPresentationController?.sourceRect = source.bounds
         activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
             guard let self = self, completed else { return }
-            if !self.sentChannels.contains(channel) { self.sentChannels.append(channel) }
-            self.rebuild()
-            self.toast(DK.trf("Enviado por %1$@", "Sent via %1$@", channel.name))
+            self.toast(DK.tr("Acción de compartir completada. Confirma la entrega en la otra aplicación.",
+                             "Share action completed. Confirm delivery in the receiving app."))
         }
         present(activity, animated: true)
     }
 }
+
+extension PresupuestoViewController: UIDocumentInteractionControllerDelegate {}
