@@ -1064,3 +1064,4 @@
 "Potwierdzenie operatora" = "Confirmación del operador";
 "Recepcjonistka aktywna" = "Recepcionista IA activa";
 "Brak numeru telefonu" = "No hay número de teléfono";
+"order_progress_step" = "Paso %d de 5";
