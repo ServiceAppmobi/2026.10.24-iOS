@@ -1007,3 +1007,10 @@
 "Anulować subskrypcję?" = "Abonelik iptal edilsin mi?";
 "Limit minut wyczerpany" = "Dakika sınırına ulaşıldı";
 "Wybierz pakiet:" = "Bir paket seçin:";
+"TOTAL" = "TOPLAM";
+"CUIT/RUT" = "Vergi numarası";
+"Ejemplos completados" = "Doldurulmuş örnekler";
+"Guardar documentos" = "Belgeleri kaydet";
+"4 - Pagar para generar y enviar por e-mail" = "4 - Oluşturmak ve e-postayla göndermek için ödeme yapın";
+"Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "Ödeme onaylandığında belgenin tamamı kullanıma açılır ve otomatik olarak e-postayla gönderilir.";
+"Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Stripe ile güvenli ödeme: kart bilgileri yalnızca Stripe ödeme penceresinde girilir.";
