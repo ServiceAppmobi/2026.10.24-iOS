@@ -718,7 +718,10 @@ final class PresupuestoViewController: DKScreenViewController {
         clientMail.autocapitalizationType = .none
         clientMail.onChange = { [weak self] in self?.payment.emailClient = $0 }
 
-        let summary = "(DK.tr("Resumen", "Summary")): (chosen == .completo ? DK.tr("COMPLETO", "COMPLETE") + " — 3 " + DK.tr("documentos", "documents") : DK.tr("INICIO", "START") + " — 1 " + DK.tr("documento", "document")) · (priceText)"
+        let packageText = chosen == .completo
+            ? DK.tr("COMPLETO", "COMPLETE") + " — 3 " + DK.tr("documentos", "documents")
+            : DK.tr("INICIO", "START") + " — 1 " + DK.tr("documento", "document")
+        let summary = DK.tr("Resumen", "Summary") + ": " + packageText + " · " + priceText
         let paymentCard = DKCard([
             DK.label(DK.tr("4 - Pagar para generar y enviar por e-mail", "4 - Pay to generate and email"), size: 16, weight: .bold),
             DK.label(DK.tr("Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente.", "After payment is confirmed, the full document is released and emailed automatically."), size: 12, color: DK.muted),
