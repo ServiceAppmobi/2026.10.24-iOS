@@ -1030,3 +1030,15 @@
 "Powiadomienia wyłączone" = "Meldingen uitgeschakeld";
 "Subskrypcja aktywna ✅" = "Abonnement actief ✅";
 "Anuluj subskrypcję" = "Abonnement opzeggen";
+
+/* AI Receptionist: call forwarding and recording */
+"Numer Recepcjonistki AI (cel przekierowania)" = "Nummer van de AI-receptionist (doorschakelbestemming)";
+"Kiedy przekierować" = "Wanneer doorschakelen";
+"Gdy nie odbieram" = "Als ik niet opneem";
+"Od razu wszystkie" = "Alle oproepen direct";
+"Sprawdź połączenie testowe" = "Testgesprek controleren";
+"Potwierdzenie operatora" = "Bevestiging van provider";
+"Recepcjonistka aktywna" = "AI-receptionist actief";
+"Brak numeru telefonu" = "Geen telefoonnummer";
+"Nagranie rozmowy" = "Gespreksopname";
+"Odtwórz ponownie" = "Opnieuw afspelen";
