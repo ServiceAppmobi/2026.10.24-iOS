@@ -1018,3 +1018,15 @@
 "Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "転送された通話がまだ検出されていません。別の電話から会社の番号に発信して、もう一度お試しください。";
 "Brak numeru recepcjonistki" = "受付番号を利用できません";
 "Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "サーバーからAI受付番号を取得できませんでした。接続を確認して再試行してください。会社の電話番号を転送先として使用することはありません。";
+
+/* AI Receptionist: settings, calendar, notifications and subscription */
+"Przekierowanie połączeń" = "着信転送";
+"Wybierz pakiet" = "プランを選択";
+"Cena" = "価格";
+"Naturalny głos (Gemini 4 Live)" = "自然な音声（Gemini 4 Live）";
+"Odsłuchaj naturalny głos Gemini" = "Geminiの自然な音声を試聴";
+"Włącz dostęp do Kalendarza w Ustawieniach iPhone'a, aby synchronizować wizyty z Outlook / iCloud." = "iPhoneの設定でカレンダーへのアクセスを許可し、Outlook / iCloudと予定を同期してください。";
+"Powiadomienia włączone ✅" = "通知が有効になりました ✅";
+"Powiadomienia wyłączone" = "通知が無効になりました";
+"Subskrypcja aktywna ✅" = "サブスクリプションが有効です ✅";
+"Anuluj subskrypcję" = "サブスクリプションを解約";
