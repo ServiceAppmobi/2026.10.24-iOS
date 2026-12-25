@@ -418,10 +418,14 @@ final class PresupuestoViewController: DKScreenViewController {
     }
 
     private func go(to newStep: Int) {
+        if newStep == 1 && pendingPaymentIntentId.isEmpty {
+            if let prepared = preparedPayment { cancelPaymentIntent(prepared.paymentIntentId) }
+            preparedPayment = nil
+        }
         step = newStep
         rebuild()
         scrollView.setContentOffset(.zero, animated: false)
-        if newStep == 3 { preparePaymentIntentForDisplay() }
+        if newStep == 3 && pendingPaymentIntentId.isEmpty { preparePaymentIntentForDisplay() }
     }
 
     override func buildContent() -> [UIView] {
@@ -798,7 +802,7 @@ final class PresupuestoViewController: DKScreenViewController {
     /// Creates a non-charging, server-priced PaymentIntent before the customer
     /// pays, so the exact country/package amount is visible on the payment step.
     private func preparePaymentIntentForDisplay() {
-        guard step == 3, let chosen = package else { return }
+        guard step == 3, pendingPaymentIntentId.isEmpty, let chosen = package else { return }
         let companyEmail = payment.emailCompany.trimmingCharacters(in: .whitespacesAndNewlines)
         let clientEmail = payment.emailClient.trimmingCharacters(in: .whitespacesAndNewlines)
         guard companyEmail.contains("@"), clientEmail.contains("@") else { return }
