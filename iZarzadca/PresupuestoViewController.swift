@@ -460,7 +460,7 @@ final class PresupuestoViewController: DKScreenViewController {
     private func priceText(for option: PresupuestoPackage) -> String {
         guard let price = packagePrices[option.apiValue] else {
             return pricesLoading ? DK.tr("Calculando precio…", "Loading price…")
-                : ServiceAppI18n.tr("quotes_price_shown")
+                : DK.tr("Precio no disponible — toca el país para reintentar.", "Price unavailable — tap the country to retry.")
         }
         let divisor = price.currency == "CLP" ? 1.0 : 100.0
         let formatter = NumberFormatter()
