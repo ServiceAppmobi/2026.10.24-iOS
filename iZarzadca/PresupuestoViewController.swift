@@ -635,8 +635,11 @@ final class PresupuestoViewController: DKScreenViewController {
                 self.go(to: 2)
             }
         }
+        let archiveButton = DKButton(title: DK.tr("Wszystkie zapisane Presupuestos", "All saved quotes"),
+                                      symbol: "folder", style: .outline)
+        archiveButton.onTap = { [weak self] in self?.loadCloudArchive() }
         refreshTotals()
-        return [countryCard, DKCard(formViews, spacing: 10), preview, next]
+        return [archiveButton, countryCard, DKCard(formViews, spacing: 10), preview, next]
     }
 
     private func renderTrades() {
