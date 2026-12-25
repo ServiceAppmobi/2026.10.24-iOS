@@ -1007,3 +1007,10 @@
 "Anulować subskrypcję?" = "要取消订阅吗？";
 "Limit minut wyczerpany" = "通话分钟数已用完";
 "Wybierz pakiet:" = "选择套餐：";
+"TOTAL" = "总计";
+"CUIT/RUT" = "税号";
+"Ejemplos completados" = "已填写示例";
+"Guardar documentos" = "保存文件";
+"4 - Pagar para generar y enviar por e-mail" = "4 - 付款后生成并通过电子邮件发送";
+"Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "付款确认后，系统将开放完整文件并自动通过电子邮件发送。";
+"Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Stripe 安全付款：银行卡信息仅在 Stripe 付款窗口中输入。";
