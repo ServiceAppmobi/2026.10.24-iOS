@@ -732,7 +732,7 @@ final class PresupuestoViewController: DKScreenViewController {
         }
         return [
             DK.label(DK.tr("Elige tu paquete", "Choose your package"), size: 18, weight: .bold),
-            packageCard(.inicio, subtitle: DK.tr("1 documento", "1 document"), bullets: [DK.tr("1 presupuesto + garantía + manual", "1 quote + warranty + guide"), DK.tr("Los 18 oficios", "18 trades")]),
+            packageCard(.inicio, subtitle: DK.tr("1 documento", "1 document"), bullets: [DK.tr("1 presupuesto", "1 quote"), DK.tr("Los 18 oficios", "18 trades")]),
             packageCard(.completo, subtitle: DK.tr("Paquete Completo, 3 documentos", "Complete package, 3 documents"),
                         bullets: [DK.tr("Paquete Completo, 3 documentos", "Complete package, 3 documents"), DK.tr("Los 18 oficios", "18 trades"), DK.tr("Ejemplos completados", "Completed examples"), DK.tr("Guardar documentos", "Save documents"),
                                   DK.tr("35 países de América", "35 countries across the Americas")]),
