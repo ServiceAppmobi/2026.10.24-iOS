@@ -84,7 +84,7 @@ class OrderServiceStep1ViewController: UIViewController  {
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        navigationItem.title = NSLocalizedString("Zamówienie zlecenia", comment: "Tytul okienka do zamówienia zlecenia. Krok 1")
+        navigationItem.title = ""
         ServiceTheme.applyAndroidToolbarStyle(to: navigationController)
         view.backgroundColor = ServiceTheme.androidInputBg
     }
@@ -127,6 +127,7 @@ class OrderServiceStep1ViewController: UIViewController  {
         NotificationCenter.default.addObserver(self, selector: #selector(LoadServiceGroups), name: UIApplication.willEnterForegroundNotification, object: nil)
 
         buildAndroidStep1UI()
+        OrderServiceProgressHeader.install(on: self, step: 1)
         Helper.AssignRevealMenuButton(self, menuButton: rightMenuButton, buttonBlueColor: true)
 
         if let token = Helper.getToken() {
