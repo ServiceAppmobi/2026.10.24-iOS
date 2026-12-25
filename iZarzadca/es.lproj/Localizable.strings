@@ -1030,3 +1030,9 @@
 "Anulować subskrypcję?" = "¿Cancelar la suscripción?";
 "Limit minut wyczerpany" = "Límite de minutos alcanzado";
 "Wybierz pakiet:" = "Elige un plan:";
+"TOTAL" = "TOTAL";
+"CUIT/RUT" = "CUIT/RUT";
+"Ejemplos completados" = "Ejemplos completados";
+"Guardar documentos" = "Guardar documentos";
+"4 - Pagar para generar y enviar por e-mail" = "4 - Paga para generar y enviar por correo electrónico";
+"Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "Al confirmar el pago, el documento completo se habilita y se envía automáticamente por correo electrónico.";
