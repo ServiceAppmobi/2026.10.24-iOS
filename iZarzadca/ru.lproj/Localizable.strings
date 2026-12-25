@@ -1007,3 +1007,10 @@
 "Anulować subskrypcję?" = "Отменить подписку?";
 "Limit minut wyczerpany" = "Лимит минут исчерпан";
 "Wybierz pakiet:" = "Выберите тариф:";
+"TOTAL" = "ИТОГО";
+"CUIT/RUT" = "Налоговый номер";
+"Ejemplos completados" = "Заполненные примеры";
+"Guardar documentos" = "Сохранить документы";
+"4 - Pagar para generar y enviar por e-mail" = "4 — Оплатите, чтобы создать и отправить по электронной почте";
+"Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "После подтверждения оплаты полный документ будет доступен и автоматически отправлен по электронной почте.";
+"Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Безопасная оплата через Stripe: данные карты вводятся только в платежном окне Stripe.";
