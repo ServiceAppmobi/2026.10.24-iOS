@@ -1014,3 +1014,9 @@
 "4 - Pagar para generar y enviar por e-mail" = "4 - Oluşturmak ve e-postayla göndermek için ödeme yapın";
 "Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "Ödeme onaylandığında belgenin tamamı kullanıma açılır ve otomatik olarak e-postayla gönderilir.";
 "Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Stripe ile güvenli ödeme: kart bilgileri yalnızca Stripe ödeme penceresinde girilir.";
+"Przekieruj rozmowy do Recepcjonistki AI" = "Aramaları yapay zekâ resepsiyonistine yönlendir";
+"Wyłącz przekierowanie" = "Yönlendirmeyi kapat";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "Arama yönlendirme ayarlandı. Gelen aramaları yapay zekâ resepsiyonisti yanıtlayacak.";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "Henüz yönlendirilmiş arama algılanmadı. Başka bir telefondan işletme numaranızı arayıp tekrar deneyin.";
+"Brak numeru recepcjonistki" = "Resepsiyonist numarası kullanılamıyor";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "Sunucu yapay zekâ resepsiyonistinin numarasını döndürmedi. Bağlantıyı kontrol edip tekrar deneyin. İşletme telefonunuz hedef numara olarak kullanılmaz.";
