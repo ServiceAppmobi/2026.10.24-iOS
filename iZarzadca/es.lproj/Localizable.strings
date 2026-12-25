@@ -1042,3 +1042,15 @@
 "Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "Todavía no se ha detectado ninguna llamada desviada. Llama a tu número de empresa desde otro teléfono e inténtalo de nuevo.";
 "Brak numeru recepcjonistki" = "Número de la recepcionista no disponible";
 "Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "El servidor no proporcionó el número de la recepcionista IA. Comprueba la conexión e inténtalo de nuevo. No se utiliza el número de tu empresa como destino.";
+
+/* AI Receptionist: settings, calendar, notifications and subscription */
+"Przekierowanie połączeń" = "Desvío de llamadas";
+"Wybierz pakiet" = "Elegir paquete";
+"Cena" = "Precio";
+"Naturalny głos (Gemini 4 Live)" = "Voz natural (Gemini 4 Live)";
+"Odsłuchaj naturalny głos Gemini" = "Escuchar la voz natural de Gemini";
+"Włącz dostęp do Kalendarza w Ustawieniach iPhone'a, aby synchronizować wizyty z Outlook / iCloud." = "Activa el acceso al calendario en los Ajustes del iPhone para sincronizar las citas con Outlook / iCloud.";
+"Powiadomienia włączone ✅" = "Notificaciones activadas ✅";
+"Powiadomienia wyłączone" = "Notificaciones desactivadas";
+"Subskrypcja aktywna ✅" = "Suscripción activa ✅";
+"Anuluj subskrypcję" = "Cancelar suscripción";
