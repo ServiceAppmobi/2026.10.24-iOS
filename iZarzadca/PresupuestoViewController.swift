@@ -780,7 +780,7 @@ final class PresupuestoViewController: DKScreenViewController {
         let back = DKButton(title: DK.tr("Wstecz", "Back"), style: .outline)
         back.isEnabled = !isPaying
         back.onTap = { [weak self] in self?.go(to: 2) }
-        let pay = DKButton(title: isPaying ? DK.tr("Procesando pago...", "Processing payment…") : DK.trf("Pagar %1$@", "Pay %1$@", chosen.chargePrice), symbol: isPaying ? nil : "lock")
+        let pay = DKButton(title: isPaying ? DK.tr("Procesando pago...", "Processing payment…") : DK.trf("Pagar %1$@", "Pay %1$@", priceText(for: chosen)), symbol: isPaying ? nil : "lock")
         pay.isEnabled = !isPaying && packagePrices[chosen.apiValue] != nil
         pay.onTap = { [weak self] in self?.pay() }
         return [paymentCard, DK.hstack([back, pay], spacing: 8, distribution: .fillEqually)]
