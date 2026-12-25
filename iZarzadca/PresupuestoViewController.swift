@@ -428,7 +428,9 @@ final class PresupuestoViewController: DKScreenViewController {
             .responseJSON { [weak self] response in
                 guard let self = self else { return }
                 self.pricesLoading = false
-                if response.result.isSuccess, let raw = response.result.value {
+                if response.result.isSuccess,
+                   (200...299).contains(response.response?.statusCode ?? 0),
+                   let raw = response.result.value {
                     let json = JSON(raw)
                     func read(_ key: String) -> PresupuestoPriceInfo? {
                         let item = json[key]
@@ -436,10 +438,16 @@ final class PresupuestoViewController: DKScreenViewController {
                               let currency = item["currency"].string, !currency.isEmpty else { return nil }
                         return PresupuestoPriceInfo(amountMinor: amount, currency: currency.uppercased())
                     }
-                    if self.country.code == requestedCode {
-                        self.packagePrices = ["inicio": read("inicio"), "completo": read("completo")].compactMapValues { $0 }
+                    let inicio = read("inicio")
+                    let completo = read("completo")
+                    if self.country.code == requestedCode, let inicio = inicio, let completo = completo {
+                        self.packagePrices = ["inicio": inicio, "completo": completo]
                         self.pricesCountryCode = requestedCode
+                    } else if self.country.code == requestedCode {
+                        self.toast(json["message"].string ?? DK.tr("Nie udało się pobrać cen. Dotknij ponownie kraju, aby spróbować jeszcze raz.", "Could not load prices. Tap the country again to retry."))
                     }
+                } else if self.country.code == requestedCode {
+                    self.toast(DK.tr("Nie udało się pobrać cen. Dotknij ponownie kraju, aby spróbować jeszcze raz.", "Could not load prices. Tap the country again to retry."))
                 }
                 if self.country.code != requestedCode {
                     self.loadPrices()
