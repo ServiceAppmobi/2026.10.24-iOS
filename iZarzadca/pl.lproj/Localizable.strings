@@ -433,3 +433,15 @@
 "Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "Nie wykryto jeszcze przekierowanego połączenia. Zadzwoń na numer firmy z innego telefonu i spróbuj ponownie.";
 "Brak numeru recepcjonistki" = "Brak numeru Recepcjonistki";
 "Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Numer telefonu firmy nie jest używany jako numer docelowy.";
+
+/* AI Receptionist: settings, calendar, notifications and subscription */
+"Przekierowanie połączeń" = "Przekierowanie połączeń";
+"Wybierz pakiet" = "Wybierz pakiet";
+"Cena" = "Cena";
+"Naturalny głos (Gemini 4 Live)" = "Naturalny głos (Gemini 4 Live)";
+"Odsłuchaj naturalny głos Gemini" = "Odsłuchaj naturalny głos Gemini";
+"Włącz dostęp do Kalendarza w Ustawieniach iPhone'a, aby synchronizować wizyty z Outlook / iCloud." = "Włącz dostęp do Kalendarza w Ustawieniach iPhone'a, aby synchronizować wizyty z Outlook / iCloud.";
+"Powiadomienia włączone ✅" = "Powiadomienia włączone ✅";
+"Powiadomienia wyłączone" = "Powiadomienia wyłączone";
+"Subskrypcja aktywna ✅" = "Subskrypcja aktywna ✅";
+"Anuluj subskrypcję" = "Anuluj subskrypcję";
