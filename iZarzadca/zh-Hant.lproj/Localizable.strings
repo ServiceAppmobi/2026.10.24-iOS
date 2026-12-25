@@ -1014,3 +1014,9 @@
 "4 - Pagar para generar y enviar por e-mail" = "4 - 付款後產生並以電子郵件寄送";
 "Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "付款確認後，系統會開放完整文件並自動以電子郵件寄送。";
 "Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Stripe 安全付款：信用卡資料僅在 Stripe 付款視窗中輸入。";
+"Przekieruj rozmowy do Recepcjonistki AI" = "將來電轉接至 AI 接待員";
+"Wyłącz przekierowanie" = "關閉通話轉接";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "通話轉接已設定。AI 接待員將接聽來電。";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "尚未偵測到轉接來電。請使用另一支手機撥打您的公司號碼，然後重試。";
+"Brak numeru recepcjonistki" = "接待員號碼無法使用";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "伺服器未傳回 AI 接待員號碼。請檢查連線並重試。我們不會將您的公司電話號碼作為轉接目標。";
