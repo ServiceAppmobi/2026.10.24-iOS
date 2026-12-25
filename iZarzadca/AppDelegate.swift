@@ -457,6 +457,14 @@ final class ServiceAppNotificationManager {
         var identifier = "sa_push_\(Int(Date().timeIntervalSince1970))_\(UUID().uuidString.prefix(6))"
 
         switch lower {
+        case "crm_campaign", "serviceapp_notification", "notification":
+            // Data-only pushes must become a local notification; open the inbox
+            // only when the user taps it (handled by handleNotificationTap).
+            content.title = explicitTitle.isEmpty ? "ServiceApp" : explicitTitle
+            content.body = explicitBody
+            content.categoryIdentifier = Category.orders.rawValue
+            identifier = "crm_notification_\(stringValue(userInfo, keys: ["notificationId", "id"]).isEmpty ? UUID().uuidString : stringValue(userInfo, keys: ["notificationId", "id"]))"
+
         case "geofence_arrival", "arrival":
             let orderId = stringValue(userInfo, keys: ["orderId", "serviceRequestId", "id"])
             let stage = stringValue(userInfo, keys: ["stage", "radiusMeters", "distanceMeters"])
