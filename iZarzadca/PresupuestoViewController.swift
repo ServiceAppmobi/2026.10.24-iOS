@@ -1155,10 +1155,11 @@ final class PresupuestoViewController: DKScreenViewController {
 
     private func message(for channel: PresupuestoChannel) -> String {
         let client = form.client.isEmpty ? "Mariana Lopez" : form.client
+        let documentNames = package == .completo ? "Presupuesto + Garantía + Manual de Uso" : "Presupuesto"
         if channel == .email {
-            return "Hola \(client),\n\nTe envío tu Presupuesto + Garantía + Manual de Uso.\n\nEmpresa: \(form.company)\nOficio: \(trade)\nPaís: \(country.name)\nN° documento: \(form.docNumber)\nDirección: \(form.address)\nFecha de instalación: \(form.installDate)\nTotal: $\(Self.money(total))\n\n\(country.law)\n\nAdjunto: Presupuesto + Garantía + Manual de Uso (PDF).\n\nGracias,\n\(form.company)"
+            return "Hola \(client),\n\nTe envío tu \(documentNames).\n\nEmpresa: \(form.company)\nOficio: \(trade)\nPaís: \(country.name)\nN° documento: \(form.docNumber)\nDirección: \(form.address)\nFecha de instalación: \(form.installDate)\nTotal: $\(Self.money(total))\n\n\(country.law)\n\nAdjunto: \(documentNames) (PDF).\n\nGracias,\n\(form.company)"
         }
-        return "Hola \(client), te envío tu Presupuesto + Garantía + Manual de Uso. Total $\(Self.money(total)). Empresa: \(form.company) · \(trade) · \(country.name). N° \(form.docNumber). \(country.law). ¡Gracias!"
+        return "Hola \(client), te envío tu \(documentNames). Total $\(Self.money(total)). Empresa: \(form.company) · \(trade) · \(country.name). N° \(form.docNumber). \(country.law). ¡Gracias!"
     }
 
     private func sendStep() -> [UIView] {
