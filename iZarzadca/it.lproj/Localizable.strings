@@ -1018,3 +1018,15 @@
 "Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "Non è stata ancora rilevata una chiamata inoltrata. Chiama il numero aziendale da un altro telefono e riprova.";
 "Brak numeru recepcjonistki" = "Numero della receptionist non disponibile";
 "Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "Il server non ha restituito il numero della receptionist IA. Controlla la connessione e riprova. Il numero aziendale non viene usato come destinazione.";
+
+/* AI Receptionist: settings, calendar, notifications and subscription */
+"Przekierowanie połączeń" = "Inoltro chiamate";
+"Wybierz pakiet" = "Scegli un piano";
+"Cena" = "Prezzo";
+"Naturalny głos (Gemini 4 Live)" = "Voce naturale (Gemini 4 Live)";
+"Odsłuchaj naturalny głos Gemini" = "Ascolta la voce naturale di Gemini";
+"Włącz dostęp do Kalendarza w Ustawieniach iPhone'a, aby synchronizować wizyty z Outlook / iCloud." = "Abilita l’accesso al Calendario nelle Impostazioni di iPhone per sincronizzare gli appuntamenti con Outlook / iCloud.";
+"Powiadomienia włączone ✅" = "Notifiche attivate ✅";
+"Powiadomienia wyłączone" = "Notifiche disattivate";
+"Subskrypcja aktywna ✅" = "Abbonamento attivo ✅";
+"Anuluj subskrypcję" = "Annulla abbonamento";
