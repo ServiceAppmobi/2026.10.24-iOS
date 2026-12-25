@@ -87,6 +87,7 @@ class OrderServiceStep5ViewController: UIViewController, MKMapViewDelegate {
         tableView.tableFooterView = UIView()
 
         setupEmptyState()
+        OrderServiceProgressHeader.install(on: self, step: 5)
         loadServiceProviders()
     }
 
@@ -311,7 +312,7 @@ class OrderServiceStep5ViewController: UIViewController, MKMapViewDelegate {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        navigationItem.title = NSLocalizedString("Zamówienie zlecenia", comment: "Tytul okienka do zamówienia zlecenia. Krok 5")
+        navigationItem.title = ""
         ServiceTheme.applyAndroidToolbarStyle(to: navigationController)
         navigationItem.leftBarButtonItem = ServiceTheme.makeAndroidBackButton(target: self, action: #selector(self.goBackToPreviousController(_:)))
     }
