@@ -1031,3 +1031,10 @@
 "Anulować subskrypcję?" = "Cancelar a subscrição?";
 "Limit minut wyczerpany" = "Limite de minutos atingido";
 "Wybierz pakiet:" = "Escolha um plano:";
+"TOTAL" = "TOTAL";
+"CUIT/RUT" = "NIF / número fiscal";
+"Ejemplos completados" = "Exemplos preenchidos";
+"Guardar documentos" = "Guardar documentos";
+"4 - Pagar para generar y enviar por e-mail" = "4 - Pague para gerar e enviar por e-mail";
+"Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "Após a confirmação do pagamento, o documento completo é disponibilizado e enviado automaticamente por e-mail.";
+"Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Pagamento seguro com Stripe: os dados do cartão são introduzidos apenas na janela de pagamento Stripe.";
