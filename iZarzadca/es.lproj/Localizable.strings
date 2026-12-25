@@ -1054,3 +1054,13 @@
 "Powiadomienia wyłączone" = "Notificaciones desactivadas";
 "Subskrypcja aktywna ✅" = "Suscripción activa ✅";
 "Anuluj subskrypcję" = "Cancelar suscripción";
+
+/* AI Receptionist: call forwarding and recording */
+"Numer Recepcjonistki AI (cel przekierowania)" = "Número de la recepcionista IA (destino del desvío)";
+"Kiedy przekierować" = "Cuándo desviar";
+"Gdy nie odbieram" = "Si no contesto";
+"Od razu wszystkie" = "Todas de inmediato";
+"Sprawdź połączenie testowe" = "Comprobar llamada de prueba";
+"Potwierdzenie operatora" = "Confirmación del operador";
+"Recepcjonistka aktywna" = "Recepcionista IA activa";
+"Brak numeru telefonu" = "No hay número de teléfono";
