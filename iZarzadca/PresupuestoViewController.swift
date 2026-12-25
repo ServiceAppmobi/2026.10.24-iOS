@@ -1205,7 +1205,8 @@ final class PresupuestoViewController: DKScreenViewController {
                 self?.toast(DK.tr("Nie udało się pobrać załączników. Spróbuj ponownie.", "Could not download the attachments. Please retry."))
                 return
             }
-            let activity = UIActivityViewController(activityItems: [item] + files, applicationActivities: nil)
+            let activityItems: [Any] = [item] + files.map { $0 as Any }
+            let activity = UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
             activity.popoverPresentationController?.sourceView = source ?? self.view
             activity.popoverPresentationController?.sourceRect = source?.bounds ?? self.view.bounds
             activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
