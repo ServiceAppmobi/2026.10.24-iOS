@@ -921,6 +921,10 @@ final class PresupuestoViewController: DKScreenViewController {
             return
         }
         confirmedPackagePrice = formatPackagePrice(prepared.amountMinor, currency: prepared.currency)
+        if !prepared.publishableKey.isEmpty {
+            StripeAPI.defaultPublishableKey = prepared.publishableKey
+            STPAPIClient.shared.publishableKey = prepared.publishableKey
+        }
         isPaying = true
         rebuild()
         presentStripeSheet(clientSecret: prepared.clientSecret,
