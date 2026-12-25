@@ -1294,13 +1294,8 @@ final class ReceptionistDemoStore {
                 return ReceptionistLine(speaker: speaker, text: "\(who): \(clean)")
             }
         } else {
-            let topic = apiCall.service.lowercased()
-            lines = [
-                Self.ai(Self.greeting, Self.greeting),
-                Self.client("Dzień dobry, chodzi o \(topic).", "Good morning, I'm calling about \(topic)."),
-                Self.ai("Rozumiem. Sprawdzam dostępny termin: \(apiCall.dateLabel).", "I understand. Checking availability: \(apiCall.dateLabel)."),
-                Self.client("Świetnie, dziękuję za pomoc.", "Great, thank you for your help.")
-            ]
+            // Never fabricate a transcript for a real backend call.
+            lines = []
         }
         let record = ReceptionistCallRecord(
             id: apiCall.id,
@@ -1309,7 +1304,7 @@ final class ReceptionistDemoStore {
             time: apiCall.time,
             dateLabel: apiCall.dateLabel,
             phone: apiCall.phone ?? "—",
-            duration: apiCall.duration ?? "01:15",
+            duration: apiCall.duration ?? "—",
             status: mappedStatus,
             summary: apiCall.summary ?? DK.trf("Połączenie z %1$@ — %2$@", "Call with %1$@ — %2$@", apiCall.name, apiCall.service),
             calendarNote: apiCall.calendarNote ?? apiCall.dateLabel,
@@ -3037,7 +3032,11 @@ final class ReceptionistSummaryViewController: DKScreenViewController {
         ], spacing: 8)
 
         var transcript: [UIView] = [DK.caption(DK.tr("Transkrypcja", "Transcript"))]
-        transcript.append(contentsOf: call.transcript.map { receptionistBubble($0.speaker, text: $0.text) })
+        if call.transcript.isEmpty {
+            transcript.append(DK.label(DK.tr("Transkrypcja nie jest dostępna dla tej rozmowy.", "No transcript is available for this call."), size: 12, color: DK.faint))
+        } else {
+            transcript.append(contentsOf: call.transcript.map { receptionistBubble($0.speaker, text: $0.text) })
+        }
 
         let callBack = DKButton(title: DK.tr("Oddzwoń", "Call back"), symbol: "phone")
         callBack.onTap = { [weak self] in
