@@ -370,6 +370,7 @@ final class PresupuestoViewController: DKScreenViewController {
     private var pendingPaymentIntentId = ""
     private var preparedPayment: PresupuestoPreparedPayment?
     private var isPreparingPrice = false
+    private var confirmedPackagePrice = ""
     private var transaction = ""
     private var sentChannels: [PresupuestoChannel] = []
 
@@ -421,6 +422,7 @@ final class PresupuestoViewController: DKScreenViewController {
         if newStep == 1 && pendingPaymentIntentId.isEmpty {
             if let prepared = preparedPayment { cancelPaymentIntent(prepared.paymentIntentId) }
             preparedPayment = nil
+            confirmedPackagePrice = ""
         }
         step = newStep
         rebuild()
@@ -918,6 +920,7 @@ final class PresupuestoViewController: DKScreenViewController {
                         "The server price is being refreshed. Review it, then tap Pay again."))
             return
         }
+        confirmedPackagePrice = formatPackagePrice(prepared.amountMinor, currency: prepared.currency)
         isPaying = true
         rebuild()
         presentStripeSheet(clientSecret: prepared.clientSecret,
@@ -965,12 +968,14 @@ final class PresupuestoViewController: DKScreenViewController {
             case .canceled:
                 self.cancelPaymentIntent(paymentIntentId)
                 self.preparedPayment = nil
+                self.confirmedPackagePrice = ""
                 self.isPaying = false
                 self.rebuild()
                 self.toast(DK.tr("Pago cancelado. No se realizó ningún cargo.", "Payment cancelled. You were not charged."))
             case .failed:
                 self.cancelPaymentIntent(paymentIntentId)
                 self.preparedPayment = nil
+                self.confirmedPackagePrice = ""
                 self.finishPayingWithError(DK.tr("El pago no se completó. Revisa los datos e inténtalo de nuevo.", "Payment was not completed. Check your details and try again."))
             }
         }
@@ -1038,7 +1043,7 @@ final class PresupuestoViewController: DKScreenViewController {
             DK.hstack([DK.spacer(), DKIconTile(symbol: "checkmark", tint: PresupuestoData.emerald, background: DK.greenSoft, size: 52), DK.spacer()]),
             DK.label(DK.tr("Pago confirmado", "Payment confirmed"), size: 18, weight: .bold, alignment: .center),
             DK.label(DK.trf("Transacción: %1$@", "Transaction: %1$@", transaction), size: 12, color: DK.muted, alignment: .center),
-            DK.label(DK.trf("Paquete %1$@ · %2$@", "Package %1$@ · %2$@", chosen.name, chosen.chargePrice), size: 12, weight: .bold, color: DK.text, alignment: .center)
+            DK.label(DK.trf("Paquete %1$@ · %2$@", "Package %1$@ · %2$@", chosen.name, confirmedPackagePrice.isEmpty ? chosen.chargePrice : confirmedPackagePrice), size: 12, weight: .bold, color: DK.text, alignment: .center)
         ], spacing: 6)
 
         var sendViews: [UIView] = [
@@ -1074,6 +1079,7 @@ final class PresupuestoViewController: DKScreenViewController {
             self.pendingPaymentIntentId = ""
             if let prepared = self.preparedPayment { self.cancelPaymentIntent(prepared.paymentIntentId) }
             self.preparedPayment = nil
+            self.confirmedPackagePrice = ""
             self.payment = PresupuestoPaymentForm()
             self.go(to: 1)
         }
