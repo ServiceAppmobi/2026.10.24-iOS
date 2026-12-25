@@ -1207,7 +1207,7 @@ final class PresupuestoViewController: DKScreenViewController {
                             .foregroundColor: UIColor.darkText
                         ]
                         let rect = (paragraph as NSString).boundingRect(
-                            with: CGSize(width: 516, height: .greatestFiniteMagnitude),
+                            with: CGSize(width: 516, height: CGFloat.greatestFiniteMagnitude),
                             options: [.usesLineFragmentOrigin, .usesFontLeading],
                             attributes: attributes, context: nil
                         )
@@ -1227,7 +1227,7 @@ final class PresupuestoViewController: DKScreenViewController {
                     ])
                 }
             }
-            try data.write(to: url, options: .atomic)
+            try data.write(to: url, options: Data.WritingOptions.atomic)
             currentPdfURL = url
             return url
         } catch {
