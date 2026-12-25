@@ -179,6 +179,44 @@ enum ServiceAppI18n {
             "zh-Hans": "金额", "zh-Hant": "金額", "uk": "Сума"
         ],
 
+        "quotes_title": [
+            "en": "Offers & Quotes", "pl": "Oferty i wyceny", "de": "Angebote & Kostenvoranschläge",
+            "es": "Ofertas y presupuestos", "fr": "Offres et devis", "pt": "Ofertas e orçamentos",
+            "nl": "Offertes en prijsopgaven", "it": "Offerte e preventivi", "ru": "Предложения и сметы",
+            "tr": "Teklifler ve fiyat teklifleri", "ja": "オファーと見積もり",
+            "zh-Hans": "服务报价", "zh-Hant": "服務報價", "uk": "Пропозиції та кошториси"
+        ],
+        "quotes_price_country": [
+            "en": "Final price shown by Stripe", "pl": "Końcowa kwota widoczna w Stripe", "de": "Endbetrag wird in Stripe angezeigt",
+            "es": "Importe final mostrado en Stripe", "fr": "Montant final affiché par Stripe", "pt": "Valor final exibido pelo Stripe",
+            "nl": "Eindbedrag weergegeven door Stripe", "it": "Importo finale mostrato da Stripe", "ru": "Итоговая сумма отображается в Stripe",
+            "tr": "Son tutar Stripe üzerinde gösterilir", "ja": "最終金額はStripeに表示されます",
+            "zh-Hans": "最终金额将在 Stripe 中显示", "zh-Hant": "最終金額將在 Stripe 中顯示", "uk": "Підсумкова сума відображається у Stripe"
+        ],
+        "quotes_price_shown": [
+            "en": "Amount shown by Stripe", "pl": "Kwota wyświetlana przez Stripe", "de": "Der von Stripe angezeigte Betrag",
+            "es": "Importe mostrado por Stripe", "fr": "Montant affiché par Stripe", "pt": "Valor exibido pelo Stripe",
+            "nl": "Bedrag weergegeven door Stripe", "it": "Importo mostrato da Stripe", "ru": "Сумма, показанная Stripe",
+            "tr": "Stripe tarafından gösterilen tutar", "ja": "Stripe に表示される金額",
+            "zh-Hans": "Stripe 显示的金额", "zh-Hant": "Stripe 顯示的金額", "uk": "Сума, показана Stripe"
+        ],
+        "quotes_tax_exclusive": [
+            "en": "Package prices exclude VAT, sales tax or GST. Applicable taxes are added separately.",
+            "pl": "Ceny pakietów nie obejmują VAT ani podatku od sprzedaży lub GST. Należne podatki są doliczane osobno.",
+            "de": "Paketpreise verstehen sich ohne MwSt., Umsatzsteuer oder GST. Anwendbare Steuern werden separat berechnet.",
+            "es": "Los precios no incluyen IVA ni impuestos sobre ventas o GST. Los impuestos aplicables se añaden por separado.",
+            "fr": "Les prix excluent la TVA, les taxes de vente ou la GST. Les taxes applicables sont ajoutées séparément.",
+            "pt": "Os preços não incluem IVA, imposto sobre vendas ou GST. Os impostos aplicáveis são adicionados separadamente.",
+            "nl": "Pakketprijzen zijn exclusief btw, omzetbelasting of GST. Toepasselijke belastingen worden apart toegevoegd.",
+            "it": "I prezzi escludono IVA, imposte sulle vendite o GST. Le imposte applicabili vengono aggiunte separatamente.",
+            "ru": "Цены не включают НДС, налог с продаж или GST. Применимые налоги добавляются отдельно.",
+            "tr": "Paket fiyatlarına KDV, satış vergisi veya GST dahil değildir. Uygulanan vergiler ayrıca eklenir.",
+            "ja": "パッケージ価格にはVAT、売上税、GSTは含まれません。該当する税金は別途加算されます。",
+            "zh-Hans": "套餐价格不含增值税、销售税或GST。适用税费将另行添加。",
+            "zh-Hant": "套裝價格不含增值稅、銷售稅或GST。適用稅費將另行加收。",
+            "uk": "Ціни пакетів не включають ПДВ, податок з продажу або GST. Застосовні податки додаються окремо."
+        ],
+
         // MARK: - Opinions / Feedback
         "opinions_count_header": [
             "en": "Feedback (%d)", "pl": "Opinie (%d)", "de": "Bewertungen (%d)", "es": "Comentarios (%d)",
