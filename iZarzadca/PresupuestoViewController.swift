@@ -1041,7 +1041,7 @@ final class PresupuestoViewController: DKScreenViewController {
 
     // MARK: Step 4 — send
 
-    private func message(for channel: PresupuestoChannel) -> String {
+    private func message(for channel: PresupuestoChannel, includePdf: Bool = true) -> String {
         let client = form.client.isEmpty ? "Mariana Lopez" : form.client
         if channel == .email {
             return "Hola \(client),\n\nTe envío tu Presupuesto + Garantía + Manual de Uso.\n\nEmpresa: \(form.company)\nOficio: \(trade)\nPaís: \(country.name)\nN° documento: \(form.docNumber)\nDirección: \(form.address)\nFecha de instalación: \(form.installDate)\nTotal: $\(Self.money(total))\n\n\(country.law)\n\nAdjunto: Presupuesto + Garantía + Manual de Uso (PDF).\n\nGracias,\n\(form.company)"
@@ -1277,7 +1277,7 @@ final class PresupuestoViewController: DKScreenViewController {
     private func share(_ channel: PresupuestoChannel, from source: UIView) {
         let subject = DK.tr("Presupuesto + Garantía + Manual de Uso.", "Quote + Warranty + User Guide.")
         let pdf = channel == .sms ? nil : ensureLocalPDF()
-        let textItem = PresupuestoShareItem(item: message(for: channel), subject: subject, typeIdentifier: "public.plain-text")
+        let textItem = PresupuestoShareItem(item: message(for: channel, includePdf: pdf != nil), subject: subject, typeIdentifier: "public.plain-text")
         var activityItems: [Any] = [textItem]
         if let pdf = pdf {
             activityItems.insert(PresupuestoShareItem(item: pdf, subject: subject, typeIdentifier: "com.adobe.pdf"), at: 0)
