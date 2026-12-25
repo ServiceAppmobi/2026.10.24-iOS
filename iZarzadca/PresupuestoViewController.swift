@@ -1049,12 +1049,17 @@ final class PresupuestoViewController: DKScreenViewController {
                                               message: nil, preferredStyle: .actionSheet)
                 for item in items {
                     let id = item["id"].string ?? ""
-                    let name = item["fileName"].string ?? "Presupuesto.pdf"
                     let customer = item["customerName"].string ?? ""
                     guard !id.isEmpty else { continue }
-                    alert.addAction(UIAlertAction(title: "\(name) · \(customer)", style: .default) { [weak self] _ in
-                        self?.downloadArchivedQuote(id: id)
-                    })
+                    let documents = item["documents"].arrayValue
+                    let entries: [(String, String)] = documents.isEmpty
+                        ? [("presupuesto", item["fileName"].string ?? "Presupuesto.pdf")]
+                        : documents.map { ($0["type"].string ?? "presupuesto", $0["fileName"].string ?? "Presupuesto.pdf") }
+                    for (type, name) in entries {
+                        alert.addAction(UIAlertAction(title: "\(name) · \(customer)", style: .default) { [weak self] _ in
+                            self?.downloadArchivedQuote(id: id, documentType: type)
+                        })
+                    }
                 }
                 alert.addAction(UIAlertAction(title: DK.tr("Zamknij", "Close"), style: .cancel))
                 if let popover = alert.popoverPresentationController { popover.sourceView = self.view; popover.sourceRect = self.view.bounds }
@@ -1062,9 +1067,10 @@ final class PresupuestoViewController: DKScreenViewController {
             }
     }
 
-    private func downloadArchivedQuote(id: String) {
+    private func downloadArchivedQuote(id: String, documentType: String) {
         guard let token = Helper.getToken(),
-              let url = URL(string: (IZURL.presupuestoAllQuotesEndpoint?.deletingLastPathComponent().absoluteString ?? "") + "/Download/\(id)") else { return }
+              let encodedType = documentType.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+              let url = URL(string: (IZURL.presupuestoAllQuotesEndpoint?.deletingLastPathComponent().absoluteString ?? "") + "/Download/\(id)?documentType=\(encodedType)") else { return }
         AlamofireSessionManager.sharedInstance
             .request(url, method: .get, headers: ["Authorization": token])
             .responseData { [weak self] response in
