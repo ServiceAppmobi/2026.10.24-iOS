@@ -1006,3 +1006,9 @@
 "Anulować subskrypcję?" = "サブスクリプションを解約しますか？";
 "Limit minut wyczerpany" = "通話時間の上限に達しました";
 "Wybierz pakiet:" = "プランを選択：";
+"TOTAL" = "合計";
+"CUIT/RUT" = "納税者番号";
+"Ejemplos completados" = "入力済みの例";
+"Guardar documentos" = "書類を保存";
+"4 - Pagar para generar y enviar por e-mail" = "4 - 支払い後に生成してメール送信";
+"Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "支払いが確認されると、完全版の書類が公開され、自動的にメールで送信されます。";
