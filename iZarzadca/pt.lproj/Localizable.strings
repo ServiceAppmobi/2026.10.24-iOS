@@ -1056,3 +1056,13 @@
 "Powiadomienia wyłączone" = "Notificações desativadas";
 "Subskrypcja aktywna ✅" = "Subscrição ativa ✅";
 "Anuluj subskrypcję" = "Cancelar subscrição";
+
+/* AI Receptionist: call forwarding and recording */
+"Numer Recepcjonistki AI (cel przekierowania)" = "Número da rececionista IA (destino do reencaminhamento)";
+"Kiedy przekierować" = "Quando reencaminhar";
+"Gdy nie odbieram" = "Se eu não atender";
+"Od razu wszystkie" = "Todas imediatamente";
+"Sprawdź połączenie testowe" = "Verificar chamada de teste";
+"Potwierdzenie operatora" = "Confirmação da operadora";
+"Recepcjonistka aktywna" = "Rececionista IA ativa";
+"Brak numeru telefonu" = "Sem número de telefone";
