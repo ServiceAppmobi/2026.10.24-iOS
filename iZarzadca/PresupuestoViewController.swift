@@ -1019,7 +1019,7 @@ final class PresupuestoViewController: DKScreenViewController {
             "providerEmail": payment.emailCompany.trimmingCharacters(in: .whitespacesAndNewlines),
             "installationDate": form.installDate,
             "paymentMethod": form.paymentMethod,
-            "packageName": chosen.name,
+            "packageName": chosen.apiValue.uppercased(),
             "labor": Self.number(form.labor),
             "materials": Self.number(form.materials),
             "discount": Self.number(form.discount),
