@@ -219,6 +219,7 @@ class OrderServiceStep4ViewController: UIViewController, CLLocationManagerDelega
         }
         
         loadUserAddress()
+        OrderServiceProgressHeader.install(on: self, step: 4)
     }
 
     private func loadUserAddress() {
@@ -230,7 +231,7 @@ class OrderServiceStep4ViewController: UIViewController, CLLocationManagerDelega
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
 
-        navigationItem.title = NSLocalizedString("Zamówienie zlecenia", comment: "Tytul okienka do zamówienia zlecenia. Krok 4")
+        navigationItem.title = ""
         ServiceTheme.applyAndroidToolbarStyle(to: navigationController)
         navigationItem.leftBarButtonItem = ServiceTheme.makeAndroidBackButton(target: self, action: #selector(self.goBackToPreviousController(_:)))
     }
