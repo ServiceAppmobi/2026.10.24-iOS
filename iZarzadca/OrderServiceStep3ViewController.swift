@@ -143,6 +143,7 @@ class OrderServiceStep3ViewController: UIViewController, UIImagePickerController
 
         imageViewIndex = 0
         buildModernStep3UI()
+        OrderServiceProgressHeader.install(on: self, step: 3)
     }
 
     // Same layout language as Steps 1/2/4: grey background, white cards,
@@ -290,7 +291,7 @@ class OrderServiceStep3ViewController: UIViewController, UIImagePickerController
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
 
-        navigationItem.title = NSLocalizedString("Zamówienie zlecenia", comment: "Tytul okienka do zamówienia zlecenia. Krok 3")
+        navigationItem.title = ""
         ServiceTheme.applyAndroidToolbarStyle(to: navigationController)
         navigationItem.leftBarButtonItem = ServiceTheme.makeAndroidBackButton(target: self, action: #selector(self.goBackToPreviousController(_:)))
     }
