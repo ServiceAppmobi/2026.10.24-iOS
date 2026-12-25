@@ -895,3 +895,150 @@
 
 "Usuń konto" = "アカウントを削除";
 "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "アカウントを削除してもよろしいですか？この操作は元に戻せません。";
+
+"Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Stripeによる安全な決済 — カード情報はStripeの画面でのみ入力してください。";
+"Pakiet i płatność" = "プランとお支払い";
+"Włącz przekierowanie" = "着信転送を有効にする";
+
+/* AI Receptionist: missing interface strings */
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "お電話ありがとうございます。ご用件をお伺いします。";
+"Brak dni roboczych" = "営業日がありません";
+"Jutro 10:00" = "明日 10:00";
+"Jutro 9:00 • Zapisano" = "明日 9:00 • 予約済み";
+"Jutro 11:00 • Zapisano" = "明日 11:00 • 予約済み";
+"Dziś 16:30 • Zapisano" = "本日 16:30 • 予約済み";
+"Tryb ręczny • Nie odebrano" = "手動モード • 不在着信";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "自動予約なし — 手動で折り返してください";
+"Zapisano" = "予約済み";
+"Wysłano SMS" = "SMSを送信しました";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "AI受付の有料サブスクリプションが必要です";
+"Brak połączenia" = "通話なし";
+"DZISIAJ" = "今日";
+"Skonfiguruj krok po kroku →" = "ステップごとに設定 →";
+"WYMAGANE" = "必須";
+"Przekieruj połączenia do AI" = "AIに通話を転送";
+
+/* Presupuesto interface translations */
+"Presupuesto" = "見積書";
+"Ej: electricista, piscina..." = "例：電気工事士、プール…";
+"Presupuesto + Garantía + Manual de Uso." = "見積書＋保証＋取扱説明書。";
+"Genera documentos profesionales para Sudamérica en minutos." = "南米向けの専門書類を数分で作成できます。";
+"Ejemplo completado" = "入力例を読み込む";
+"Nombre empresa" = "会社名";
+"Nombre cliente" = "顧客名";
+"Dirección instalación" = "設置先住所";
+"Fecha instalación" = "設置日";
+"Precio mano de obra" = "作業費";
+"Materiales" = "材料費";
+"Descuento" = "割引";
+"Forma de pago" = "支払方法";
+"Total en vivo" = "現在の合計";
+"Mano de obra" = "作業費";
+"Servicios agregados" = "追加サービス";
+"Vista previa en vivo" = "ライブプレビュー";
+"Servicios sugeridos — toca para agregar:" = "おすすめのサービス — タップして追加：";
+"Continuar al pago →" = "支払いに進む →";
+"Elige tu paquete" = "パッケージを選択";
+"Pago cancelado. No se realizó ningún cargo." = "支払いはキャンセルされました。請求は発生していません。";
+"Pago confirmado" = "支払い確認済み";
+"Enviar documento" = "書類を送信";
+"Vista previa del documento" = "書類プレビュー";
+
+/* Presupuesto dynamic labels */
+"1 Datos" = "1 情報";
+"2 Paquete" = "2 パッケージ";
+"4 Enviar" = "4 送信";
+"Continuar" = "続行";
+"Resumen" = "概要";
+"Transacción: %1$@" = "取引：%1$@";
+"Paquete %1$@ · %2$@" = "パッケージ %1$@ · %2$@";
+"Cliente %1$@ · %2$@ · %3$@" = "顧客 %1$@ · %2$@ · %3$@";
+"PRESUPUESTO — %1$@" = "見積書 — %1$@";
+"Total: $ %1$@ · %2$@" = "合計：$ %1$@ · %2$@";
+"Enviar por %1$@" = "%1$@で送信";
+"Enviado ✓" = "送信済み ✓";
+
+/* Presupuesto remaining form labels */
+"E-mail empresa/prestador" = "会社／事業者のメール";
+"E-mail cliente" = "顧客のメール";
+"N° documento" = "書類番号";
+"Fecha" = "日付";
+
+/* Presupuesto package and payment states */
+"1 · Completa los datos" = "1 · 情報を入力";
+"2 · Busca tu oficio" = "2 · 職種を検索";
+"3 · Datos del documento" = "3 · 書類情報";
+"1 documento" = "書類1件";
+"1 presupuesto + garantía + manual" = "見積書1件＋保証＋説明書";
+"Los 18 oficios" = "18種類の職種";
+"Paquete Completo, 3 documentos" = "完全パッケージ・書類3件";
+"COMPLETO" = "完全";
+"INICIO" = "開始";
+"documentos" = "書類";
+"documento" = "書類";
+"Procesando pago..." = "支払い処理中…";
+"Pagar %1$@" = "%1$@を支払う";
+"El pago no se completó. Revisa los datos e inténtalo de nuevo." = "支払いが完了しませんでした。入力内容を確認して再試行してください。";
+"El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "支払いは受領されましたが、確認が必要です。「支払う」をタップして確認を再試行してください。";
+
+/* Presupuesto preview labels */
+"País" = "国";
+"Países: AR BR BO CL CO PE EC PY UY VE GY SR" = "対象国：AR BR BO CL CO PE EC PY UY VE GY SR";
+"E-mail empresa" = "会社のメール";
+"Enviados: %1$@" = "送信済み：%1$@";
+
+"Ejemplo cargado" = "入力例を読み込みました";
+
+/* Presupuesto validation and delivery statuses */
+"Agregados: %1$@" = "追加済み：%1$@";
+"Enviado por %1$@" = "%1$@で送信";
+"Ingresa el e-mail de la empresa" = "会社のメールアドレスを入力してください";
+"Ingresa el e-mail del cliente" = "顧客のメールアドレスを入力してください";
+
+"Ładowanie…" = "読み込み中…";
+"Dane Recepcjonistki są niedostępne." = "受付データを利用できません。";
+"Brak połączenia. Dane Recepcjonistki są niedostępne." = "接続できません。受付データを利用できません。";
+"Podgląd głosu Gemini" = "Gemini音声プレビュー";
+"Nie udało się pobrać próbki głosu z backendu. Sprawdź połączenie lub wdrożenie backendu." = "Geminiの音声サンプルを取得できませんでした。接続またはサーバーを確認してください。";
+"Pakiet Recepcjonistki" = "受付プラン";
+"Ładowanie planów…" = "プランを読み込み中…";
+"Nie udało się pobrać cen dla Twojego kraju." = "お住まいの国の料金を取得できませんでした。";
+"Anulować subskrypcję?" = "サブスクリプションを解約しますか？";
+"Limit minut wyczerpany" = "通話時間の上限に達しました";
+"Wybierz pakiet:" = "プランを選択：";
+"TOTAL" = "合計";
+"CUIT/RUT" = "納税者番号";
+"Ejemplos completados" = "入力済みの例";
+"Guardar documentos" = "書類を保存";
+"4 - Pagar para generar y enviar por e-mail" = "4 - 支払い後に生成してメール送信";
+"Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "支払いが確認されると、完全版の書類が公開され、自動的にメールで送信されます。";
+"Przekieruj rozmowy do Recepcjonistki AI" = "AI受付に電話を転送";
+"Wyłącz przekierowanie" = "転送をオフにする";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "電話転送が設定されました。着信はAI受付が応答します。";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "転送された通話がまだ検出されていません。別の電話から会社の番号に発信して、もう一度お試しください。";
+"Brak numeru recepcjonistki" = "受付番号を利用できません";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "サーバーからAI受付番号を取得できませんでした。接続を確認して再試行してください。会社の電話番号を転送先として使用することはありません。";
+
+/* AI Receptionist: settings, calendar, notifications and subscription */
+"Przekierowanie połączeń" = "着信転送";
+"Wybierz pakiet" = "プランを選択";
+"Cena" = "価格";
+"Naturalny głos (Gemini 4 Live)" = "自然な音声（Gemini 4 Live）";
+"Odsłuchaj naturalny głos Gemini" = "Geminiの自然な音声を試聴";
+"Włącz dostęp do Kalendarza w Ustawieniach iPhone'a, aby synchronizować wizyty z Outlook / iCloud." = "iPhoneの設定でカレンダーへのアクセスを許可し、Outlook / iCloudと予定を同期してください。";
+"Powiadomienia włączone ✅" = "通知が有効になりました ✅";
+"Powiadomienia wyłączone" = "通知が無効になりました";
+"Subskrypcja aktywna ✅" = "サブスクリプションが有効です ✅";
+"Anuluj subskrypcję" = "サブスクリプションを解約";
+
+/* AI Receptionist: call forwarding and recording */
+"Numer Recepcjonistki AI (cel przekierowania)" = "AI受付の番号（転送先）";
+"Kiedy przekierować" = "転送するタイミング";
+"Gdy nie odbieram" = "応答しない場合";
+"Od razu wszystkie" = "すべてすぐに";
+"Sprawdź połączenie testowe" = "テスト通話を確認";
+"Potwierdzenie operatora" = "通信事業者の確認";
+"Recepcjonistka aktywna" = "AI受付が有効";
+"Brak numeru telefonu" = "電話番号がありません";
+"Nagranie rozmowy" = "通話録音";
+"Odtwórz ponownie" = "もう一度再生";

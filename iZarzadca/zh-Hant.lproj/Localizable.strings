@@ -895,3 +895,152 @@
 
 "Usuń konto" = "刪除帳戶";
 "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "確定要刪除您的帳戶嗎？此操作無法復原。";
+
+"Pakiet i płatność" = "方案與付款";
+"Włącz przekierowanie" = "啟用來電轉接";
+
+/* AI Receptionist interface translations */
+"Brak dni roboczych" = "沒有工作日";
+"Jutro 10:00" = "明天 10:00";
+"Zapisano" = "已預約";
+"Wysłano SMS" = "簡訊已傳送";
+"Brak połączenia" = "沒有通話";
+"Przekieruj połączenia do AI" = "將來電轉接給 AI";
+"Skonfiguruj krok po kroku →" = "逐步設定 →";
+"WYMAGANE" = "必填";
+"DZISIAJ" = "今天";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "需要付費訂閱 AI 接待員服務";
+
+/* AI Receptionist call and booking states */
+"Tryb ręczny • Nie odebrano" = "手動模式 • 未接聽";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "未自動預約 — 請手動回電";
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "您好，感謝您的來電。請問有什麼可以為您服務？";
+"Jutro 9:00 • Zapisano" = "明天 9:00 • 已預約";
+"Jutro 11:00 • Zapisano" = "明天 11:00 • 已預約";
+"Dziś 16:30 • Zapisano" = "今天 16:30 • 已預約";
+
+/* Presupuesto interface translations */
+"Presupuesto" = "報價單";
+"Ej: electricista, piscina..." = "例如：電工、泳池…";
+"Presupuesto + Garantía + Manual de Uso." = "報價單＋保固＋使用手冊。";
+"Genera documentos profesionales para Sudamérica en minutos." = "幾分鐘內即可為南美洲產生專業文件。";
+"Ejemplo completado" = "載入範例";
+"Nombre empresa" = "公司名稱";
+"Nombre cliente" = "客戶姓名";
+"Dirección instalación" = "安裝地址";
+"Fecha instalación" = "安裝日期";
+"Precio mano de obra" = "人工費用";
+"Materiales" = "材料";
+"Descuento" = "折扣";
+"Forma de pago" = "付款方式";
+"Total en vivo" = "即時總額";
+"Mano de obra" = "人工";
+"Servicios agregados" = "已新增服務";
+"Vista previa en vivo" = "即時預覽";
+"Servicios sugeridos — toca para agregar:" = "推薦服務 — 點選以新增：";
+"Continuar al pago →" = "繼續付款 →";
+"Elige tu paquete" = "選擇方案";
+"Pago cancelado. No se realizó ningún cargo." = "付款已取消，未扣款。";
+"Pago confirmado" = "付款已確認";
+"Enviar documento" = "傳送文件";
+"Vista previa del documento" = "文件預覽";
+
+/* Presupuesto dynamic labels */
+"1 Datos" = "1 資料";
+"2 Paquete" = "2 方案";
+"4 Enviar" = "4 傳送";
+"Continuar" = "繼續";
+"Resumen" = "摘要";
+"Transacción: %1$@" = "交易：%1$@";
+"Paquete %1$@ · %2$@" = "方案 %1$@ · %2$@";
+"Cliente %1$@ · %2$@ · %3$@" = "客戶 %1$@ · %2$@ · %3$@";
+"PRESUPUESTO — %1$@" = "報價單 — %1$@";
+"Total: $ %1$@ · %2$@" = "總計：$ %1$@ · %2$@";
+"Enviar por %1$@" = "透過 %1$@ 傳送";
+"Enviado ✓" = "已傳送 ✓";
+
+/* Presupuesto remaining form labels */
+"E-mail empresa/prestador" = "公司／服務提供者電子郵件";
+"E-mail cliente" = "客戶電子郵件";
+"N° documento" = "文件編號";
+"Fecha" = "日期";
+
+/* Presupuesto package and payment states */
+"1 · Completa los datos" = "1 · 填寫資料";
+"2 · Busca tu oficio" = "2 · 搜尋職業";
+"3 · Datos del documento" = "3 · 文件資料";
+"1 documento" = "1 份文件";
+"1 presupuesto + garantía + manual" = "1 份報價單＋保固＋手冊";
+"Los 18 oficios" = "18 種職業";
+"Paquete Completo, 3 documentos" = "完整方案，3 份文件";
+"COMPLETO" = "完整";
+"INICIO" = "入門";
+"documentos" = "份文件";
+"documento" = "份文件";
+"Procesando pago..." = "正在處理付款…";
+"Pagar %1$@" = "支付 %1$@";
+"El pago no se completó. Revisa los datos e inténtalo de nuevo." = "付款未完成。請檢查資料後再試。";
+"El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "已收到付款，但仍需確認。點選「支付」以重試確認。";
+
+/* Presupuesto preview labels */
+"País" = "國家";
+"Países: AR BR BO CL CO PE EC PY UY VE GY SR" = "國家／地區：AR BR BO CL CO PE EC PY UY VE GY SR";
+"E-mail empresa" = "公司電子郵件";
+"Enviados: %1$@" = "已傳送：%1$@";
+
+"Ejemplo cargado" = "範例已載入";
+
+/* Presupuesto validation and delivery statuses */
+"Agregados: %1$@" = "已新增：%1$@";
+"Enviado por %1$@" = "透過 %1$@ 傳送";
+"Ingresa el e-mail de la empresa" = "請輸入公司電子郵件";
+"Ingresa el e-mail del cliente" = "請輸入客戶電子郵件";
+
+"Ładowanie…" = "正在載入…";
+"Dane Recepcjonistki są niedostępne." = "接待員資料暫時無法使用。";
+"Brak połączenia. Dane Recepcjonistki są niedostępne." = "無法連線。接待員資料暫時無法使用。";
+"Podgląd głosu Gemini" = "Gemini 語音試聽";
+"Nie udało się pobrać próbki głosu z backendu. Sprawdź połączenie lub wdrożenie backendu." = "無法載入 Gemini 語音範例。請檢查網路連線或伺服器。";
+"Pakiet Recepcjonistki" = "接待員方案";
+"Ładowanie planów…" = "正在載入方案…";
+"Nie udało się pobrać cen dla Twojego kraju." = "無法取得您所在國家／地區的價格。";
+"Anulować subskrypcję?" = "要取消訂閱嗎？";
+"Limit minut wyczerpany" = "通話分鐘數已用完";
+"Wybierz pakiet:" = "選擇方案：";
+"TOTAL" = "總計";
+"CUIT/RUT" = "稅號";
+"Ejemplos completados" = "已填寫範例";
+"Guardar documentos" = "儲存文件";
+"4 - Pagar para generar y enviar por e-mail" = "4 - 付款後產生並以電子郵件寄送";
+"Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "付款確認後，系統會開放完整文件並自動以電子郵件寄送。";
+"Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Stripe 安全付款：信用卡資料僅在 Stripe 付款視窗中輸入。";
+"Przekieruj rozmowy do Recepcjonistki AI" = "將來電轉接至 AI 接待員";
+"Wyłącz przekierowanie" = "關閉通話轉接";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "通話轉接已設定。AI 接待員將接聽來電。";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "尚未偵測到轉接來電。請使用另一支手機撥打您的公司號碼，然後重試。";
+"Brak numeru recepcjonistki" = "接待員號碼無法使用";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "伺服器未傳回 AI 接待員號碼。請檢查連線並重試。我們不會將您的公司電話號碼作為轉接目標。";
+
+/* AI Receptionist: settings, calendar, notifications and subscription */
+"Przekierowanie połączeń" = "通話轉接";
+"Wybierz pakiet" = "選擇方案";
+"Cena" = "價格";
+"Naturalny głos (Gemini 4 Live)" = "自然語音（Gemini 4 Live）";
+"Odsłuchaj naturalny głos Gemini" = "試聽 Gemini 自然語音";
+"Włącz dostęp do Kalendarza w Ustawieniach iPhone'a, aby synchronizować wizyty z Outlook / iCloud." = "請在 iPhone 設定中啟用行事曆存取權限，以便與 Outlook / iCloud 同步預約。";
+"Powiadomienia włączone ✅" = "通知已開啟 ✅";
+"Powiadomienia wyłączone" = "通知已關閉";
+"Subskrypcja aktywna ✅" = "訂閱已啟用 ✅";
+"Anuluj subskrypcję" = "取消訂閱";
+
+/* AI Receptionist: call forwarding and recording */
+"Numer Recepcjonistki AI (cel przekierowania)" = "AI 接待員號碼（轉接目標）";
+"Kiedy przekierować" = "何時轉接";
+"Gdy nie odbieram" = "無人接聽時";
+"Od razu wszystkie" = "立即轉接所有來電";
+"Sprawdź połączenie testowe" = "檢查測試來電";
+"Potwierdzenie operatora" = "電信業者確認";
+"Recepcjonistka aktywna" = "AI 接待員已啟用";
+"Brak numeru telefonu" = "沒有電話號碼";
+"Nagranie rozmowy" = "通話錄音";
+"Odtwórz ponownie" = "重新播放";

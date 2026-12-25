@@ -895,3 +895,152 @@
 
 "Usuń konto" = "Hesabı sil";
 "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "Hesabınızı silmek istediğinizden emin misiniz? Bu geri alınamaz.";
+
+"Pakiet i płatność" = "Plan ve ödeme";
+"Włącz przekierowanie" = "Çağrı yönlendirmeyi etkinleştir";
+
+/* AI Receptionist interface translations */
+"Brak dni roboczych" = "İş günü yok";
+"Jutro 10:00" = "Yarın 10:00";
+"Zapisano" = "Rezerve edildi";
+"Wysłano SMS" = "SMS gönderildi";
+"Brak połączenia" = "Arama yok";
+"Przekieruj połączenia do AI" = "Aramaları yapay zekâya yönlendir";
+"Skonfiguruj krok po kroku →" = "Adım adım yapılandır →";
+"WYMAGANE" = "GEREKLİ";
+"DZISIAJ" = "BUGÜN";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "Ücretli AI resepsiyonist aboneliği gereklidir";
+
+/* AI Receptionist call and booking states */
+"Tryb ręczny • Nie odebrano" = "Manuel mod • Cevapsız";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "Otomatik rezervasyon yok — manuel olarak geri arayın";
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "Merhaba, aradığınız için teşekkürler. Size nasıl yardımcı olabilirim?";
+"Jutro 9:00 • Zapisano" = "Yarın 9:00 • Rezerve edildi";
+"Jutro 11:00 • Zapisano" = "Yarın 11:00 • Rezerve edildi";
+"Dziś 16:30 • Zapisano" = "Bugün 16:30 • Rezerve edildi";
+
+/* Presupuesto interface translations */
+"Presupuesto" = "Teklif";
+"Ej: electricista, piscina..." = "Örn. elektrikçi, havuz…";
+"Presupuesto + Garantía + Manual de Uso." = "Teklif + garanti + kullanım kılavuzu.";
+"Genera documentos profesionales para Sudamérica en minutos." = "Güney Amerika için profesyonel belgeleri dakikalar içinde oluşturun.";
+"Ejemplo completado" = "Örneği yükle";
+"Nombre empresa" = "Şirket adı";
+"Nombre cliente" = "Müşteri adı";
+"Dirección instalación" = "Montaj adresi";
+"Fecha instalación" = "Montaj tarihi";
+"Precio mano de obra" = "İşçilik ücreti";
+"Materiales" = "Malzemeler";
+"Descuento" = "İndirim";
+"Forma de pago" = "Ödeme yöntemi";
+"Total en vivo" = "Canlı toplam";
+"Mano de obra" = "İşçilik";
+"Servicios agregados" = "Eklenen hizmetler";
+"Vista previa en vivo" = "Canlı önizleme";
+"Servicios sugeridos — toca para agregar:" = "Önerilen hizmetler — eklemek için dokunun:";
+"Continuar al pago →" = "Ödemeye devam et →";
+"Elige tu paquete" = "Paketinizi seçin";
+"Pago cancelado. No se realizó ningún cargo." = "Ödeme iptal edildi. Kartınızdan ücret alınmadı.";
+"Pago confirmado" = "Ödeme onaylandı";
+"Enviar documento" = "Belgeyi gönder";
+"Vista previa del documento" = "Belge önizlemesi";
+
+/* Presupuesto dynamic labels */
+"1 Datos" = "1 Bilgiler";
+"2 Paquete" = "2 Paket";
+"4 Enviar" = "4 Gönder";
+"Continuar" = "Devam et";
+"Resumen" = "Özet";
+"Transacción: %1$@" = "İşlem: %1$@";
+"Paquete %1$@ · %2$@" = "Paket %1$@ · %2$@";
+"Cliente %1$@ · %2$@ · %3$@" = "Müşteri %1$@ · %2$@ · %3$@";
+"PRESUPUESTO — %1$@" = "TEKLİF — %1$@";
+"Total: $ %1$@ · %2$@" = "Toplam: $ %1$@ · %2$@";
+"Enviar por %1$@" = "%1$@ ile gönder";
+"Enviado ✓" = "Gönderildi ✓";
+
+/* Presupuesto remaining form labels */
+"E-mail empresa/prestador" = "Şirket / hizmet sağlayıcı e-postası";
+"E-mail cliente" = "Müşteri e-postası";
+"N° documento" = "Belge no.";
+"Fecha" = "Tarih";
+
+/* Presupuesto package and payment states */
+"1 · Completa los datos" = "1 · Bilgileri doldurun";
+"2 · Busca tu oficio" = "2 · Mesleğinizi bulun";
+"3 · Datos del documento" = "3 · Belge bilgileri";
+"1 documento" = "1 belge";
+"1 presupuesto + garantía + manual" = "1 teklif + garanti + kılavuz";
+"Los 18 oficios" = "18 meslek";
+"Paquete Completo, 3 documentos" = "Tam paket, 3 belge";
+"COMPLETO" = "TAM";
+"INICIO" = "BAŞLANGIÇ";
+"documentos" = "belge";
+"documento" = "belge";
+"Procesando pago..." = "Ödeme işleniyor…";
+"Pagar %1$@" = "%1$@ öde";
+"El pago no se completó. Revisa los datos e inténtalo de nuevo." = "Ödeme tamamlanmadı. Bilgilerinizi kontrol edip tekrar deneyin.";
+"El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "Ödeme alındı ancak henüz onaylanmadı. Onayı yeniden denemek için “Öde” seçeneğine dokunun.";
+
+/* Presupuesto preview labels */
+"País" = "Ülke";
+"Países: AR BR BO CL CO PE EC PY UY VE GY SR" = "Ülkeler: AR BR BO CL CO PE EC PY UY VE GY SR";
+"E-mail empresa" = "Şirket e-postası";
+"Enviados: %1$@" = "Gönderildi: %1$@";
+
+"Ejemplo cargado" = "Örnek yüklendi";
+
+/* Presupuesto validation and delivery statuses */
+"Agregados: %1$@" = "Eklendi: %1$@";
+"Enviado por %1$@" = "%1$@ ile gönderildi";
+"Ingresa el e-mail de la empresa" = "Şirket e-postasını girin";
+"Ingresa el e-mail del cliente" = "Müşteri e-postasını girin";
+
+"Ładowanie…" = "Yükleniyor…";
+"Dane Recepcjonistki są niedostępne." = "Resepsiyon görevlisi verileri kullanılamıyor.";
+"Brak połączenia. Dane Recepcjonistki są niedostępne." = "Bağlantı yok. Resepsiyon görevlisi verileri kullanılamıyor.";
+"Podgląd głosu Gemini" = "Gemini ses önizlemesi";
+"Nie udało się pobrać próbki głosu z backendu. Sprawdź połączenie lub wdrożenie backendu." = "Gemini ses örneği yüklenemedi. Bağlantıyı veya sunucuyu kontrol edin.";
+"Pakiet Recepcjonistki" = "Resepsiyon paketi";
+"Ładowanie planów…" = "Paketler yükleniyor…";
+"Nie udało się pobrać cen dla Twojego kraju." = "Ülkeniz için fiyatlar yüklenemedi.";
+"Anulować subskrypcję?" = "Abonelik iptal edilsin mi?";
+"Limit minut wyczerpany" = "Dakika sınırına ulaşıldı";
+"Wybierz pakiet:" = "Bir paket seçin:";
+"TOTAL" = "TOPLAM";
+"CUIT/RUT" = "Vergi numarası";
+"Ejemplos completados" = "Doldurulmuş örnekler";
+"Guardar documentos" = "Belgeleri kaydet";
+"4 - Pagar para generar y enviar por e-mail" = "4 - Oluşturmak ve e-postayla göndermek için ödeme yapın";
+"Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "Ödeme onaylandığında belgenin tamamı kullanıma açılır ve otomatik olarak e-postayla gönderilir.";
+"Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Stripe ile güvenli ödeme: kart bilgileri yalnızca Stripe ödeme penceresinde girilir.";
+"Przekieruj rozmowy do Recepcjonistki AI" = "Aramaları yapay zekâ resepsiyonistine yönlendir";
+"Wyłącz przekierowanie" = "Yönlendirmeyi kapat";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "Arama yönlendirme ayarlandı. Gelen aramaları yapay zekâ resepsiyonisti yanıtlayacak.";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "Henüz yönlendirilmiş arama algılanmadı. Başka bir telefondan işletme numaranızı arayıp tekrar deneyin.";
+"Brak numeru recepcjonistki" = "Resepsiyonist numarası kullanılamıyor";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "Sunucu yapay zekâ resepsiyonistinin numarasını döndürmedi. Bağlantıyı kontrol edip tekrar deneyin. İşletme telefonunuz hedef numara olarak kullanılmaz.";
+
+/* AI Receptionist: settings, calendar, notifications and subscription */
+"Przekierowanie połączeń" = "Çağrı yönlendirme";
+"Wybierz pakiet" = "Paket seçin";
+"Cena" = "Fiyat";
+"Naturalny głos (Gemini 4 Live)" = "Doğal ses (Gemini 4 Live)";
+"Odsłuchaj naturalny głos Gemini" = "Gemini doğal sesini dinle";
+"Włącz dostęp do Kalendarza w Ustawieniach iPhone'a, aby synchronizować wizyty z Outlook / iCloud." = "Randevuları Outlook / iCloud ile eşitlemek için iPhone Ayarları'ndan Takvim erişimini etkinleştirin.";
+"Powiadomienia włączone ✅" = "Bildirimler etkinleştirildi ✅";
+"Powiadomienia wyłączone" = "Bildirimler devre dışı";
+"Subskrypcja aktywna ✅" = "Abonelik etkin ✅";
+"Anuluj subskrypcję" = "Aboneliği iptal et";
+
+/* AI Receptionist: call forwarding and recording */
+"Numer Recepcjonistki AI (cel przekierowania)" = "AI resepsiyon numarası (yönlendirme hedefi)";
+"Kiedy przekierować" = "Ne zaman yönlendirilsin";
+"Gdy nie odbieram" = "Yanıtlamadığımda";
+"Od razu wszystkie" = "Tüm aramalar hemen";
+"Sprawdź połączenie testowe" = "Test aramasını kontrol et";
+"Potwierdzenie operatora" = "Operatör onayı";
+"Recepcjonistka aktywna" = "AI resepsiyonist etkin";
+"Brak numeru telefonu" = "Telefon numarası yok";
+"Nagranie rozmowy" = "Arama kaydı";
+"Odtwórz ponownie" = "Yeniden oynat";

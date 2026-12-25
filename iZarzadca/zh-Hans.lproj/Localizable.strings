@@ -895,3 +895,152 @@
 
 "Usuń konto" = "删除账户";
 "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "确定要删除您的账户吗？此操作无法撤销。";
+
+"Pakiet i płatność" = "套餐和付款";
+"Włącz przekierowanie" = "启用呼叫转接";
+
+/* AI Receptionist interface translations */
+"Brak dni roboczych" = "没有工作日";
+"Jutro 10:00" = "明天 10:00";
+"Zapisano" = "已预约";
+"Wysłano SMS" = "短信已发送";
+"Brak połączenia" = "没有通话";
+"Przekieruj połączenia do AI" = "将来电转接给 AI";
+"Skonfiguruj krok po kroku →" = "逐步设置 →";
+"WYMAGANE" = "必填";
+"DZISIAJ" = "今天";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "需要付费订阅 AI 接待员服务";
+
+/* AI Receptionist call and booking states */
+"Tryb ręczny • Nie odebrano" = "手动模式 • 未接听";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "未自动预约 — 请手动回电";
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "您好，感谢您的来电。请问有什么可以帮您？";
+"Jutro 9:00 • Zapisano" = "明天 9:00 • 已预约";
+"Jutro 11:00 • Zapisano" = "明天 11:00 • 已预约";
+"Dziś 16:30 • Zapisano" = "今天 16:30 • 已预约";
+
+/* Presupuesto interface translations */
+"Presupuesto" = "报价单";
+"Ej: electricista, piscina..." = "例如：电工、泳池…";
+"Presupuesto + Garantía + Manual de Uso." = "报价单＋保修＋用户手册。";
+"Genera documentos profesionales para Sudamérica en minutos." = "几分钟内即可为南美洲生成专业文件。";
+"Ejemplo completado" = "加载示例";
+"Nombre empresa" = "公司名称";
+"Nombre cliente" = "客户姓名";
+"Dirección instalación" = "安装地址";
+"Fecha instalación" = "安装日期";
+"Precio mano de obra" = "人工费用";
+"Materiales" = "材料";
+"Descuento" = "折扣";
+"Forma de pago" = "付款方式";
+"Total en vivo" = "实时总额";
+"Mano de obra" = "人工";
+"Servicios agregados" = "已添加服务";
+"Vista previa en vivo" = "实时预览";
+"Servicios sugeridos — toca para agregar:" = "推荐服务 — 点击添加：";
+"Continuar al pago →" = "继续付款 →";
+"Elige tu paquete" = "选择套餐";
+"Pago cancelado. No se realizó ningún cargo." = "付款已取消，未扣款。";
+"Pago confirmado" = "付款已确认";
+"Enviar documento" = "发送文件";
+"Vista previa del documento" = "文件预览";
+
+/* Presupuesto dynamic labels */
+"1 Datos" = "1 信息";
+"2 Paquete" = "2 套餐";
+"4 Enviar" = "4 发送";
+"Continuar" = "继续";
+"Resumen" = "摘要";
+"Transacción: %1$@" = "交易：%1$@";
+"Paquete %1$@ · %2$@" = "套餐 %1$@ · %2$@";
+"Cliente %1$@ · %2$@ · %3$@" = "客户 %1$@ · %2$@ · %3$@";
+"PRESUPUESTO — %1$@" = "报价单 — %1$@";
+"Total: $ %1$@ · %2$@" = "总计：$ %1$@ · %2$@";
+"Enviar por %1$@" = "通过 %1$@ 发送";
+"Enviado ✓" = "已发送 ✓";
+
+/* Presupuesto remaining form labels */
+"E-mail empresa/prestador" = "公司／服务提供商邮箱";
+"E-mail cliente" = "客户邮箱";
+"N° documento" = "文件编号";
+"Fecha" = "日期";
+
+/* Presupuesto package and payment states */
+"1 · Completa los datos" = "1 · 填写信息";
+"2 · Busca tu oficio" = "2 · 搜索工种";
+"3 · Datos del documento" = "3 · 文件信息";
+"1 documento" = "1 份文件";
+"1 presupuesto + garantía + manual" = "1 份报价单＋保修＋手册";
+"Los 18 oficios" = "18 种工种";
+"Paquete Completo, 3 documentos" = "完整套餐，3 份文件";
+"COMPLETO" = "完整";
+"INICIO" = "入门";
+"documentos" = "份文件";
+"documento" = "份文件";
+"Procesando pago..." = "正在处理付款…";
+"Pagar %1$@" = "支付 %1$@";
+"El pago no se completó. Revisa los datos e inténtalo de nuevo." = "付款未完成。请检查信息后重试。";
+"El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "已收到付款，但仍需确认。点击“支付”以重试确认。";
+
+/* Presupuesto preview labels */
+"País" = "国家";
+"Países: AR BR BO CL CO PE EC PY UY VE GY SR" = "国家/地区：AR BR BO CL CO PE EC PY UY VE GY SR";
+"E-mail empresa" = "公司邮箱";
+"Enviados: %1$@" = "已发送：%1$@";
+
+"Ejemplo cargado" = "示例已加载";
+
+/* Presupuesto validation and delivery statuses */
+"Agregados: %1$@" = "已添加：%1$@";
+"Enviado por %1$@" = "通过 %1$@ 发送";
+"Ingresa el e-mail de la empresa" = "请输入公司邮箱";
+"Ingresa el e-mail del cliente" = "请输入客户邮箱";
+
+"Ładowanie…" = "正在加载…";
+"Dane Recepcjonistki są niedostępne." = "接待员数据暂不可用。";
+"Brak połączenia. Dane Recepcjonistki są niedostępne." = "无法连接。接待员数据暂不可用。";
+"Podgląd głosu Gemini" = "Gemini 语音试听";
+"Nie udało się pobrać próbki głosu z backendu. Sprawdź połączenie lub wdrożenie backendu." = "无法加载 Gemini 语音示例。请检查网络连接或服务器。";
+"Pakiet Recepcjonistki" = "接待员套餐";
+"Ładowanie planów…" = "正在加载套餐…";
+"Nie udało się pobrać cen dla Twojego kraju." = "无法获取您所在国家/地区的价格。";
+"Anulować subskrypcję?" = "要取消订阅吗？";
+"Limit minut wyczerpany" = "通话分钟数已用完";
+"Wybierz pakiet:" = "选择套餐：";
+"TOTAL" = "总计";
+"CUIT/RUT" = "税号";
+"Ejemplos completados" = "已填写示例";
+"Guardar documentos" = "保存文件";
+"4 - Pagar para generar y enviar por e-mail" = "4 - 付款后生成并通过电子邮件发送";
+"Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "付款确认后，系统将开放完整文件并自动通过电子邮件发送。";
+"Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Stripe 安全付款：银行卡信息仅在 Stripe 付款窗口中输入。";
+"Przekieruj rozmowy do Recepcjonistki AI" = "将来电转接至 AI 接待员";
+"Wyłącz przekierowanie" = "关闭呼叫转接";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "呼叫转接已设置。AI 接待员将接听来电。";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "尚未检测到转接来电。请使用另一部手机拨打您的公司号码，然后重试。";
+"Brak numeru recepcjonistki" = "接待员号码不可用";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "服务器未返回 AI 接待员号码。请检查连接并重试。不会将您的公司电话号码用作转接目标。";
+
+/* AI Receptionist: settings, calendar, notifications and subscription */
+"Przekierowanie połączeń" = "呼叫转接";
+"Wybierz pakiet" = "选择套餐";
+"Cena" = "价格";
+"Naturalny głos (Gemini 4 Live)" = "自然语音（Gemini 4 Live）";
+"Odsłuchaj naturalny głos Gemini" = "试听 Gemini 自然语音";
+"Włącz dostęp do Kalendarza w Ustawieniach iPhone'a, aby synchronizować wizyty z Outlook / iCloud." = "请在 iPhone 设置中启用日历访问权限，以便与 Outlook / iCloud 同步预约。";
+"Powiadomienia włączone ✅" = "通知已开启 ✅";
+"Powiadomienia wyłączone" = "通知已关闭";
+"Subskrypcja aktywna ✅" = "订阅已激活 ✅";
+"Anuluj subskrypcję" = "取消订阅";
+
+/* AI Receptionist: call forwarding and recording */
+"Numer Recepcjonistki AI (cel przekierowania)" = "AI 接待员号码（转接目标）";
+"Kiedy przekierować" = "何时转接";
+"Gdy nie odbieram" = "无人接听时";
+"Od razu wszystkie" = "立即转接所有来电";
+"Sprawdź połączenie testowe" = "检查测试来电";
+"Potwierdzenie operatora" = "运营商确认";
+"Recepcjonistka aktywna" = "AI 接待员已启用";
+"Brak numeru telefonu" = "没有电话号码";
+"Nagranie rozmowy" = "通话录音";
+"Odtwórz ponownie" = "重新播放";

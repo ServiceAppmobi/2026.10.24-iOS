@@ -895,3 +895,150 @@
 
 "Usuń konto" = "Account verwijderen";
 "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "Weet je zeker dat je je account wilt verwijderen? Dit kan niet ongedaan worden gemaakt.";
+
+"Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Veilige betaling via Stripe — voer uw kaartgegevens alleen in het Stripe-venster in.";
+"Pakiet i płatność" = "Abonnement en betaling";
+"Włącz przekierowanie" = "Doorschakelen inschakelen";
+
+/* AI Receptionist: missing interface strings */
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "Goedendag, bedankt voor uw telefoontje. Waarmee kan ik u helpen?";
+"Brak dni roboczych" = "Geen werkdagen";
+"Jutro 10:00" = "Morgen 10:00";
+"Jutro 9:00 • Zapisano" = "Morgen 9:00 • Geboekt";
+"Jutro 11:00 • Zapisano" = "Morgen 11:00 • Geboekt";
+"Dziś 16:30 • Zapisano" = "Vandaag 16:30 • Geboekt";
+"Tryb ręczny • Nie odebrano" = "Handmatige modus • Niet opgenomen";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "Geen automatische boeking — bel handmatig terug";
+"Zapisano" = "Geboekt";
+"Wysłano SMS" = "Sms verzonden";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "Een betaald AI-receptionistabonnement is vereist";
+"Brak połączenia" = "Geen gesprek";
+"DZISIAJ" = "VANDAAG";
+"Skonfiguruj krok po kroku →" = "Stap voor stap instellen →";
+"WYMAGANE" = "VEREIST";
+"Przekieruj połączenia do AI" = "Gesprekken doorschakelen naar AI";
+
+/* Presupuesto interface translations */
+"Presupuesto" = "Offerte";
+"Ej: electricista, piscina..." = "Bijv. elektricien, zwembad…";
+"Presupuesto + Garantía + Manual de Uso." = "Offerte + garantie + gebruikershandleiding.";
+"Genera documentos profesionales para Sudamérica en minutos." = "Maak in enkele minuten professionele documenten voor Zuid-Amerika.";
+"Ejemplo completado" = "Voorbeeld laden";
+"Nombre empresa" = "Bedrijfsnaam";
+"Nombre cliente" = "Klantnaam";
+"Dirección instalación" = "Installatieadres";
+"Fecha instalación" = "Installatiedatum";
+"Precio mano de obra" = "Arbeidskosten";
+"Materiales" = "Materialen";
+"Descuento" = "Korting";
+"Forma de pago" = "Betaalmethode";
+"Total en vivo" = "Actueel totaal";
+"Mano de obra" = "Arbeid";
+"Servicios agregados" = "Toegevoegde diensten";
+"Vista previa en vivo" = "Livevoorbeeld";
+"Servicios sugeridos — toca para agregar:" = "Voorgestelde diensten — tik om toe te voegen:";
+"Continuar al pago →" = "Doorgaan naar betalen →";
+"Elige tu paquete" = "Kies uw pakket";
+"Pago cancelado. No se realizó ningún cargo." = "Betaling geannuleerd. Er is niets in rekening gebracht.";
+"Pago confirmado" = "Betaling bevestigd";
+"Enviar documento" = "Document verzenden";
+"Vista previa del documento" = "Documentvoorbeeld";
+
+/* Presupuesto dynamic labels */
+"1 Datos" = "1 Gegevens";
+"2 Paquete" = "2 Pakket";
+"4 Enviar" = "4 Verzenden";
+"Continuar" = "Doorgaan";
+"Resumen" = "Samenvatting";
+"Transacción: %1$@" = "Transactie: %1$@";
+"Paquete %1$@ · %2$@" = "Pakket %1$@ · %2$@";
+"Cliente %1$@ · %2$@ · %3$@" = "Klant %1$@ · %2$@ · %3$@";
+"PRESUPUESTO — %1$@" = "OFFERTE — %1$@";
+"Total: $ %1$@ · %2$@" = "Totaal: $ %1$@ · %2$@";
+"Enviar por %1$@" = "Verzenden via %1$@";
+"Enviado ✓" = "Verzonden ✓";
+
+/* Presupuesto remaining form labels */
+"E-mail empresa/prestador" = "E-mail bedrijf / dienstverlener";
+"E-mail cliente" = "E-mail klant";
+"N° documento" = "Documentnr.";
+"Fecha" = "Datum";
+
+/* Presupuesto package and payment states */
+"1 · Completa los datos" = "1 · Vul de gegevens in";
+"2 · Busca tu oficio" = "2 · Zoek uw beroep";
+"3 · Datos del documento" = "3 · Documentgegevens";
+"1 documento" = "1 document";
+"1 presupuesto + garantía + manual" = "1 offerte + garantie + handleiding";
+"Los 18 oficios" = "De 18 beroepen";
+"Paquete Completo, 3 documentos" = "Compleet pakket, 3 documenten";
+"COMPLETO" = "COMPLEET";
+"INICIO" = "START";
+"documentos" = "documenten";
+"documento" = "document";
+"Procesando pago..." = "Betaling wordt verwerkt…";
+"Pagar %1$@" = "Betaal %1$@";
+"El pago no se completó. Revisa los datos e inténtalo de nuevo." = "De betaling is niet voltooid. Controleer uw gegevens en probeer het opnieuw.";
+"El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "De betaling is ontvangen, maar moet nog worden bevestigd. Tik op ‘Betalen’ om de bevestiging opnieuw te proberen.";
+
+/* Presupuesto preview labels */
+"País" = "Land";
+"Países: AR BR BO CL CO PE EC PY UY VE GY SR" = "Landen: AR BR BO CL CO PE EC PY UY VE GY SR";
+"E-mail empresa" = "Bedrijfs-e-mail";
+"Enviados: %1$@" = "Verzonden: %1$@";
+
+"Ejemplo cargado" = "Voorbeeld geladen";
+
+/* Presupuesto validation and delivery statuses */
+"Agregados: %1$@" = "Toegevoegd: %1$@";
+"Enviado por %1$@" = "Verzonden via %1$@";
+"Ingresa el e-mail de la empresa" = "Voer het e-mailadres van het bedrijf in";
+"Ingresa el e-mail del cliente" = "Voer het e-mailadres van de klant in";
+
+"Ładowanie…" = "Laden…";
+"Dane Recepcjonistki są niedostępne." = "De gegevens van de receptionist zijn niet beschikbaar.";
+"Brak połączenia. Dane Recepcjonistki są niedostępne." = "Geen verbinding. De gegevens van de receptionist zijn niet beschikbaar.";
+"Podgląd głosu Gemini" = "Gemini-stemvoorbeeld";
+"Nie udało się pobrać próbki głosu z backendu. Sprawdź połączenie lub wdrożenie backendu." = "Het Gemini-stemvoorbeeld kon niet worden geladen. Controleer de verbinding of server.";
+"Pakiet Recepcjonistki" = "Receptionist-abonnement";
+"Ładowanie planów…" = "Abonnementen laden…";
+"Nie udało się pobrać cen dla Twojego kraju." = "De prijzen voor uw land konden niet worden geladen.";
+"Anulować subskrypcję?" = "Abonnement annuleren?";
+"Limit minut wyczerpany" = "Minutenlimiet bereikt";
+"Wybierz pakiet:" = "Kies een abonnement:";
+"TOTAL" = "TOTAAL";
+"CUIT/RUT" = "Belastingnummer";
+"Ejemplos completados" = "Ingevulde voorbeelden";
+"Guardar documentos" = "Documenten opslaan";
+"4 - Pagar para generar y enviar por e-mail" = "4 - Betaal om te genereren en per e-mail te verzenden";
+"Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "Na bevestiging van de betaling wordt het volledige document vrijgegeven en automatisch per e-mail verzonden.";
+"Przekieruj rozmowy do Recepcjonistki AI" = "Gesprekken doorschakelen naar de AI-receptionist";
+"Wyłącz przekierowanie" = "Doorschakeling uitschakelen";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "Doorschakeling is ingesteld. De AI-receptionist beantwoordt inkomende gesprekken.";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "Er is nog geen doorgeschakeld gesprek gedetecteerd. Bel uw bedrijfsnummer vanaf een andere telefoon en probeer het opnieuw.";
+"Brak numeru recepcjonistki" = "Telefoonnummer receptionist niet beschikbaar";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "De server heeft geen nummer van de AI-receptionist teruggegeven. Controleer de verbinding en probeer het opnieuw. Uw bedrijfsnummer wordt niet als doorschakelnummer gebruikt.";
+
+/* AI Receptionist: settings, calendar, notifications and subscription */
+"Przekierowanie połączeń" = "Gespreksdoorschakeling";
+"Wybierz pakiet" = "Kies een pakket";
+"Cena" = "Prijs";
+"Naturalny głos (Gemini 4 Live)" = "Natuurlijke stem (Gemini 4 Live)";
+"Odsłuchaj naturalny głos Gemini" = "Natuurlijke Gemini-stem beluisteren";
+"Włącz dostęp do Kalendarza w Ustawieniach iPhone'a, aby synchronizować wizyty z Outlook / iCloud." = "Schakel agendatoegang in via de iPhone-instellingen om afspraken te synchroniseren met Outlook / iCloud.";
+"Powiadomienia włączone ✅" = "Meldingen ingeschakeld ✅";
+"Powiadomienia wyłączone" = "Meldingen uitgeschakeld";
+"Subskrypcja aktywna ✅" = "Abonnement actief ✅";
+"Anuluj subskrypcję" = "Abonnement opzeggen";
+
+/* AI Receptionist: call forwarding and recording */
+"Numer Recepcjonistki AI (cel przekierowania)" = "Nummer van de AI-receptionist (doorschakelbestemming)";
+"Kiedy przekierować" = "Wanneer doorschakelen";
+"Gdy nie odbieram" = "Als ik niet opneem";
+"Od razu wszystkie" = "Alle oproepen direct";
+"Sprawdź połączenie testowe" = "Testgesprek controleren";
+"Potwierdzenie operatora" = "Bevestiging van provider";
+"Recepcjonistka aktywna" = "AI-receptionist actief";
+"Brak numeru telefonu" = "Geen telefoonnummer";
+"Nagranie rozmowy" = "Gespreksopname";
+"Odtwórz ponownie" = "Opnieuw afspelen";

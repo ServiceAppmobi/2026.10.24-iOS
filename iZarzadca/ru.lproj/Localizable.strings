@@ -895,3 +895,152 @@
 
 "Usuń konto" = "Удалить аккаунт";
 "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "Вы уверены, что хотите удалить аккаунт? Это нельзя отменить.";
+
+"Pakiet i płatność" = "Тариф и оплата";
+"Włącz przekierowanie" = "Включить переадресацию";
+
+/* AI Receptionist interface translations */
+"Brak dni roboczych" = "Нет рабочих дней";
+"Jutro 10:00" = "Завтра 10:00";
+"Zapisano" = "Забронировано";
+"Wysłano SMS" = "SMS отправлено";
+"Brak połączenia" = "Нет звонка";
+"Przekieruj połączenia do AI" = "Переадресовать звонки ИИ";
+"Skonfiguruj krok po kroku →" = "Настроить пошагово →";
+"WYMAGANE" = "ОБЯЗАТЕЛЬНО";
+"DZISIAJ" = "СЕГОДНЯ";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "Требуется платная подписка на ИИ-администратора";
+
+/* AI Receptionist call and booking states */
+"Tryb ręczny • Nie odebrano" = "Ручной режим • Нет ответа";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "Автоматического бронирования нет — перезвоните вручную";
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "Здравствуйте, спасибо за звонок. Чем могу помочь?";
+"Jutro 9:00 • Zapisano" = "Завтра 9:00 • Забронировано";
+"Jutro 11:00 • Zapisano" = "Завтра 11:00 • Забронировано";
+"Dziś 16:30 • Zapisano" = "Сегодня 16:30 • Забронировано";
+
+/* Presupuesto interface translations */
+"Presupuesto" = "Смета";
+"Ej: electricista, piscina..." = "Напр.: электрик, бассейн…";
+"Presupuesto + Garantía + Manual de Uso." = "Смета + гарантия + руководство пользователя.";
+"Genera documentos profesionales para Sudamérica en minutos." = "Создавайте профессиональные документы для Южной Америки за минуты.";
+"Ejemplo completado" = "Загрузить пример";
+"Nombre empresa" = "Название компании";
+"Nombre cliente" = "Имя клиента";
+"Dirección instalación" = "Адрес установки";
+"Fecha instalación" = "Дата установки";
+"Precio mano de obra" = "Стоимость работ";
+"Materiales" = "Материалы";
+"Descuento" = "Скидка";
+"Forma de pago" = "Способ оплаты";
+"Total en vivo" = "Текущий итог";
+"Mano de obra" = "Работа";
+"Servicios agregados" = "Добавленные услуги";
+"Vista previa en vivo" = "Предварительный просмотр";
+"Servicios sugeridos — toca para agregar:" = "Предлагаемые услуги — нажмите, чтобы добавить:";
+"Continuar al pago →" = "Перейти к оплате →";
+"Elige tu paquete" = "Выберите пакет";
+"Pago cancelado. No se realizó ningún cargo." = "Платёж отменён. Средства не списаны.";
+"Pago confirmado" = "Платёж подтверждён";
+"Enviar documento" = "Отправить документ";
+"Vista previa del documento" = "Предпросмотр документа";
+
+/* Presupuesto dynamic labels */
+"1 Datos" = "1 Данные";
+"2 Paquete" = "2 Пакет";
+"4 Enviar" = "4 Отправить";
+"Continuar" = "Продолжить";
+"Resumen" = "Сводка";
+"Transacción: %1$@" = "Транзакция: %1$@";
+"Paquete %1$@ · %2$@" = "Пакет %1$@ · %2$@";
+"Cliente %1$@ · %2$@ · %3$@" = "Клиент %1$@ · %2$@ · %3$@";
+"PRESUPUESTO — %1$@" = "СМЕТА — %1$@";
+"Total: $ %1$@ · %2$@" = "Итого: $ %1$@ · %2$@";
+"Enviar por %1$@" = "Отправить через %1$@";
+"Enviado ✓" = "Отправлено ✓";
+
+/* Presupuesto remaining form labels */
+"E-mail empresa/prestador" = "Электронная почта компании / исполнителя";
+"E-mail cliente" = "Электронная почта клиента";
+"N° documento" = "№ документа";
+"Fecha" = "Дата";
+
+/* Presupuesto package and payment states */
+"1 · Completa los datos" = "1 · Заполните данные";
+"2 · Busca tu oficio" = "2 · Найдите профессию";
+"3 · Datos del documento" = "3 · Данные документа";
+"1 documento" = "1 документ";
+"1 presupuesto + garantía + manual" = "1 смета + гарантия + руководство";
+"Los 18 oficios" = "18 профессий";
+"Paquete Completo, 3 documentos" = "Полный пакет, 3 документа";
+"COMPLETO" = "ПОЛНЫЙ";
+"INICIO" = "НАЧАЛО";
+"documentos" = "документа";
+"documento" = "документ";
+"Procesando pago..." = "Обработка платежа…";
+"Pagar %1$@" = "Оплатить %1$@";
+"El pago no se completó. Revisa los datos e inténtalo de nuevo." = "Платёж не завершён. Проверьте данные и повторите попытку.";
+"El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "Платёж получен, но требует подтверждения. Нажмите «Оплатить», чтобы повторить подтверждение.";
+
+/* Presupuesto preview labels */
+"País" = "Страна";
+"Países: AR BR BO CL CO PE EC PY UY VE GY SR" = "Страны: AR BR BO CL CO PE EC PY UY VE GY SR";
+"E-mail empresa" = "Электронная почта компании";
+"Enviados: %1$@" = "Отправлено: %1$@";
+
+"Ejemplo cargado" = "Пример загружен";
+
+/* Presupuesto validation and delivery statuses */
+"Agregados: %1$@" = "Добавлено: %1$@";
+"Enviado por %1$@" = "Отправлено через %1$@";
+"Ingresa el e-mail de la empresa" = "Введите электронную почту компании";
+"Ingresa el e-mail del cliente" = "Введите электронную почту клиента";
+
+"Ładowanie…" = "Загрузка…";
+"Dane Recepcjonistki są niedostępne." = "Данные администратора звонков недоступны.";
+"Brak połączenia. Dane Recepcjonistki są niedostępne." = "Нет подключения. Данные администратора звонков недоступны.";
+"Podgląd głosu Gemini" = "Прослушать голос Gemini";
+"Nie udało się pobrać próbki głosu z backendu. Sprawdź połączenie lub wdrożenie backendu." = "Не удалось загрузить образец голоса Gemini. Проверьте подключение или сервер.";
+"Pakiet Recepcjonistki" = "Тариф виртуального администратора";
+"Ładowanie planów…" = "Загрузка тарифов…";
+"Nie udało się pobrać cen dla Twojego kraju." = "Не удалось загрузить цены для вашей страны.";
+"Anulować subskrypcję?" = "Отменить подписку?";
+"Limit minut wyczerpany" = "Лимит минут исчерпан";
+"Wybierz pakiet:" = "Выберите тариф:";
+"TOTAL" = "ИТОГО";
+"CUIT/RUT" = "Налоговый номер";
+"Ejemplos completados" = "Заполненные примеры";
+"Guardar documentos" = "Сохранить документы";
+"4 - Pagar para generar y enviar por e-mail" = "4 — Оплатите, чтобы создать и отправить по электронной почте";
+"Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "После подтверждения оплаты полный документ будет доступен и автоматически отправлен по электронной почте.";
+"Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Безопасная оплата через Stripe: данные карты вводятся только в платежном окне Stripe.";
+"Przekieruj rozmowy do Recepcjonistki AI" = "Переадресовать звонки ИИ-администратору";
+"Wyłącz przekierowanie" = "Отключить переадресацию";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "Переадресация настроена. Входящие звонки будет принимать ИИ-администратор.";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "Переадресованный звонок пока не обнаружен. Позвоните на рабочий номер с другого телефона и повторите попытку.";
+"Brak numeru recepcjonistki" = "Номер администратора звонков недоступен";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "Сервер не предоставил номер ИИ-администратора. Проверьте подключение и повторите попытку. Рабочий номер не используется в качестве номера назначения.";
+
+/* AI Receptionist: settings, calendar, notifications and subscription */
+"Przekierowanie połączeń" = "Переадресация звонков";
+"Wybierz pakiet" = "Выберите пакет";
+"Cena" = "Цена";
+"Naturalny głos (Gemini 4 Live)" = "Естественный голос (Gemini 4 Live)";
+"Odsłuchaj naturalny głos Gemini" = "Прослушать естественный голос Gemini";
+"Włącz dostęp do Kalendarza w Ustawieniach iPhone'a, aby synchronizować wizyty z Outlook / iCloud." = "Включите доступ к календарю в настройках iPhone, чтобы синхронизировать встречи с Outlook / iCloud.";
+"Powiadomienia włączone ✅" = "Уведомления включены ✅";
+"Powiadomienia wyłączone" = "Уведомления отключены";
+"Subskrypcja aktywna ✅" = "Подписка активна ✅";
+"Anuluj subskrypcję" = "Отменить подписку";
+
+/* AI Receptionist: call forwarding and recording */
+"Numer Recepcjonistki AI (cel przekierowania)" = "Номер ИИ-администратора (номер переадресации)";
+"Kiedy przekierować" = "Когда переадресовывать";
+"Gdy nie odbieram" = "Если я не отвечаю";
+"Od razu wszystkie" = "Сразу все вызовы";
+"Sprawdź połączenie testowe" = "Проверить тестовый звонок";
+"Potwierdzenie operatora" = "Подтверждение оператора";
+"Recepcjonistka aktywna" = "ИИ-администратор активен";
+"Brak numeru telefonu" = "Нет номера телефона";
+"Nagranie rozmowy" = "Запись звонка";
+"Odtwórz ponownie" = "Воспроизвести снова";

@@ -895,3 +895,150 @@
 
 "Usuń konto" = "Elimina account";
 "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "Vuoi davvero eliminare il tuo account? Questa azione non può essere annullata.";
+
+"Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Pagamento sicuro con Stripe: inserisci i dati della carta solo nella finestra Stripe.";
+"Pakiet i płatność" = "Piano e pagamento";
+"Włącz przekierowanie" = "Attiva inoltro chiamate";
+
+/* AI Receptionist: missing interface strings */
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "Buongiorno, grazie per aver chiamato. Come posso aiutarla?";
+"Brak dni roboczych" = "Nessun giorno lavorativo";
+"Jutro 10:00" = "Domani 10:00";
+"Jutro 9:00 • Zapisano" = "Domani 9:00 • Prenotato";
+"Jutro 11:00 • Zapisano" = "Domani 11:00 • Prenotato";
+"Dziś 16:30 • Zapisano" = "Oggi 16:30 • Prenotato";
+"Tryb ręczny • Nie odebrano" = "Modalità manuale • Senza risposta";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "Nessuna prenotazione automatica — richiamare manualmente";
+"Zapisano" = "Prenotato";
+"Wysłano SMS" = "SMS inviato";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "È necessario un abbonamento a pagamento per la receptionist IA";
+"Brak połączenia" = "Nessuna chiamata";
+"DZISIAJ" = "OGGI";
+"Skonfiguruj krok po kroku →" = "Configura passo dopo passo →";
+"WYMAGANE" = "OBBLIGATORIO";
+"Przekieruj połączenia do AI" = "Inoltra le chiamate all’IA";
+
+/* Presupuesto interface translations */
+"Presupuesto" = "Preventivo";
+"Ej: electricista, piscina..." = "Es.: elettricista, piscina…";
+"Presupuesto + Garantía + Manual de Uso." = "Preventivo + garanzia + manuale d’uso.";
+"Genera documentos profesionales para Sudamérica en minutos." = "Crea documenti professionali per il Sud America in pochi minuti.";
+"Ejemplo completado" = "Carica esempio";
+"Nombre empresa" = "Nome azienda";
+"Nombre cliente" = "Nome cliente";
+"Dirección instalación" = "Indirizzo di installazione";
+"Fecha instalación" = "Data di installazione";
+"Precio mano de obra" = "Costo della manodopera";
+"Materiales" = "Materiali";
+"Descuento" = "Sconto";
+"Forma de pago" = "Metodo di pagamento";
+"Total en vivo" = "Totale in tempo reale";
+"Mano de obra" = "Manodopera";
+"Servicios agregados" = "Servizi aggiunti";
+"Vista previa en vivo" = "Anteprima in tempo reale";
+"Servicios sugeridos — toca para agregar:" = "Servizi suggeriti — tocca per aggiungere:";
+"Continuar al pago →" = "Continua al pagamento →";
+"Elige tu paquete" = "Scegli il pacchetto";
+"Pago cancelado. No se realizó ningún cargo." = "Pagamento annullato. Non è stato addebitato nulla.";
+"Pago confirmado" = "Pagamento confermato";
+"Enviar documento" = "Invia documento";
+"Vista previa del documento" = "Anteprima del documento";
+
+/* Presupuesto dynamic labels */
+"1 Datos" = "1 Dati";
+"2 Paquete" = "2 Pacchetto";
+"4 Enviar" = "4 Invia";
+"Continuar" = "Continua";
+"Resumen" = "Riepilogo";
+"Transacción: %1$@" = "Transazione: %1$@";
+"Paquete %1$@ · %2$@" = "Pacchetto %1$@ · %2$@";
+"Cliente %1$@ · %2$@ · %3$@" = "Cliente %1$@ · %2$@ · %3$@";
+"PRESUPUESTO — %1$@" = "PREVENTIVO — %1$@";
+"Total: $ %1$@ · %2$@" = "Totale: $ %1$@ · %2$@";
+"Enviar por %1$@" = "Invia tramite %1$@";
+"Enviado ✓" = "Inviato ✓";
+
+/* Presupuesto remaining form labels */
+"E-mail empresa/prestador" = "E-mail azienda / fornitore";
+"E-mail cliente" = "E-mail cliente";
+"N° documento" = "N. documento";
+"Fecha" = "Data";
+
+/* Presupuesto package and payment states */
+"1 · Completa los datos" = "1 · Inserisci i dati";
+"2 · Busca tu oficio" = "2 · Cerca la tua professione";
+"3 · Datos del documento" = "3 · Dati del documento";
+"1 documento" = "1 documento";
+"1 presupuesto + garantía + manual" = "1 preventivo + garanzia + manuale";
+"Los 18 oficios" = "Le 18 professioni";
+"Paquete Completo, 3 documentos" = "Pacchetto completo, 3 documenti";
+"COMPLETO" = "COMPLETO";
+"INICIO" = "INIZIO";
+"documentos" = "documenti";
+"documento" = "documento";
+"Procesando pago..." = "Pagamento in corso…";
+"Pagar %1$@" = "Paga %1$@";
+"El pago no se completó. Revisa los datos e inténtalo de nuevo." = "Il pagamento non è stato completato. Controlla i dati e riprova.";
+"El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "Il pagamento è stato ricevuto, ma deve ancora essere confermato. Tocca «Paga» per riprovare la conferma.";
+
+/* Presupuesto preview labels */
+"País" = "Paese";
+"Países: AR BR BO CL CO PE EC PY UY VE GY SR" = "Paesi: AR BR BO CL CO PE EC PY UY VE GY SR";
+"E-mail empresa" = "E-mail aziendale";
+"Enviados: %1$@" = "Inviati: %1$@";
+
+"Ejemplo cargado" = "Esempio caricato";
+
+/* Presupuesto validation and delivery statuses */
+"Agregados: %1$@" = "Aggiunti: %1$@";
+"Enviado por %1$@" = "Inviato tramite %1$@";
+"Ingresa el e-mail de la empresa" = "Inserisci l’e-mail aziendale";
+"Ingresa el e-mail del cliente" = "Inserisci l’e-mail del cliente";
+
+"Ładowanie…" = "Caricamento…";
+"Dane Recepcjonistki są niedostępne." = "I dati della receptionist non sono disponibili.";
+"Brak połączenia. Dane Recepcjonistki są niedostępne." = "Nessuna connessione. I dati della receptionist non sono disponibili.";
+"Podgląd głosu Gemini" = "Anteprima della voce Gemini";
+"Nie udało się pobrać próbki głosu z backendu. Sprawdź połączenie lub wdrożenie backendu." = "Impossibile caricare l’anteprima vocale Gemini. Controlla la connessione o il server.";
+"Pakiet Recepcjonistki" = "Piano receptionist";
+"Ładowanie planów…" = "Caricamento dei piani…";
+"Nie udało się pobrać cen dla Twojego kraju." = "Impossibile caricare i prezzi per il tuo Paese.";
+"Anulować subskrypcję?" = "Annullare l’abbonamento?";
+"Limit minut wyczerpany" = "Limite di minuti raggiunto";
+"Wybierz pakiet:" = "Scegli un piano:";
+"TOTAL" = "TOTALE";
+"CUIT/RUT" = "Codice fiscale";
+"Ejemplos completados" = "Esempi compilati";
+"Guardar documentos" = "Salva documenti";
+"4 - Pagar para generar y enviar por e-mail" = "4 - Paga per generare e inviare via e-mail";
+"Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "Dopo la conferma del pagamento, il documento completo viene reso disponibile e inviato automaticamente via e-mail.";
+"Przekieruj rozmowy do Recepcjonistki AI" = "Inoltra le chiamate alla receptionist IA";
+"Wyłącz przekierowanie" = "Disattiva inoltro";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "L’inoltro delle chiamate è configurato. La receptionist IA risponderà alle chiamate in arrivo.";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "Non è stata ancora rilevata una chiamata inoltrata. Chiama il numero aziendale da un altro telefono e riprova.";
+"Brak numeru recepcjonistki" = "Numero della receptionist non disponibile";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "Il server non ha restituito il numero della receptionist IA. Controlla la connessione e riprova. Il numero aziendale non viene usato come destinazione.";
+
+/* AI Receptionist: settings, calendar, notifications and subscription */
+"Przekierowanie połączeń" = "Inoltro chiamate";
+"Wybierz pakiet" = "Scegli un piano";
+"Cena" = "Prezzo";
+"Naturalny głos (Gemini 4 Live)" = "Voce naturale (Gemini 4 Live)";
+"Odsłuchaj naturalny głos Gemini" = "Ascolta la voce naturale di Gemini";
+"Włącz dostęp do Kalendarza w Ustawieniach iPhone'a, aby synchronizować wizyty z Outlook / iCloud." = "Abilita l’accesso al Calendario nelle Impostazioni di iPhone per sincronizzare gli appuntamenti con Outlook / iCloud.";
+"Powiadomienia włączone ✅" = "Notifiche attivate ✅";
+"Powiadomienia wyłączone" = "Notifiche disattivate";
+"Subskrypcja aktywna ✅" = "Abbonamento attivo ✅";
+"Anuluj subskrypcję" = "Annulla abbonamento";
+
+/* AI Receptionist: call forwarding and recording */
+"Numer Recepcjonistki AI (cel przekierowania)" = "Numero della receptionist IA (destinazione inoltro)";
+"Kiedy przekierować" = "Quando inoltrare";
+"Gdy nie odbieram" = "Se non rispondo";
+"Od razu wszystkie" = "Tutte subito";
+"Sprawdź połączenie testowe" = "Verifica chiamata di prova";
+"Potwierdzenie operatora" = "Conferma dell’operatore";
+"Recepcjonistka aktywna" = "Receptionist IA attiva";
+"Brak numeru telefonu" = "Nessun numero di telefono";
+"Nagranie rozmowy" = "Registrazione della chiamata";
+"Odtwórz ponownie" = "Riproduci di nuovo";

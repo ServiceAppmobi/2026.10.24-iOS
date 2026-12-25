@@ -60,7 +60,7 @@ enum DK {
 
     // MARK: Text (Polish removed from app; resolves dynamically against active ServiceAppI18n language)
 
-    static var isPolish: Bool { false }
+    static var isPolish: Bool { ServiceAppI18n.currentLanguageCode == "pl" }
     static var isEnglish: Bool { ServiceAppI18n.currentLanguageCode == "en" }
 
     /// Resolves against the active app/notification language (`ServiceAppI18n.currentLanguageCode`),
@@ -68,6 +68,9 @@ enum DK {
     static func tr(_ key: String, _ en: String) -> String {
         let code = ServiceAppI18n.currentLanguageCode
         if code == "en" { return en }
+        // Polish is the source language for DK.tr keys; return it directly so
+        // missing pl.lproj entries never fall back to English.
+        if code == "pl" { return key }
         return ServiceAppI18n.localizedBundleString(forKey: key, fallback: en)
     }
 

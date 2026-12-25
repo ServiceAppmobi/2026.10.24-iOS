@@ -1,6 +1,6 @@
 //
 //  ServiceAppI18n.swift
-//  ServiceApp (iOS 15+, Swift 5 — 1:1 Android 1.4.50 Full 14-Language i18n Parity)
+//  ServiceApp (iOS 15+, Swift 5 — 1:1 Android Full 14-Language i18n Parity)
 //
 //  Languages matching Android 1.4.50:
 //  en, pl, de, es, fr, pt, nl, it, ru, tr, ja, zh-Hans, zh-Hant, uk
@@ -20,20 +20,21 @@ enum ServiceAppI18n {
     static let languageDidChangeNotification = Notification.Name("ServiceAppLanguageDidChange")
     private static let preferredLanguageStorageKey = "serviceapp_notification_language"
 
-    /// Supported application & notification languages (Polish excluded per product configuration).
+    /// Supported application & notification languages, sorted alphabetically by English name.
     static let supportedLanguages: [AppLanguage] = [
-        AppLanguage(code: "en", nativeName: "English", englishName: "English", speechBCP47: "en-US"),
-        AppLanguage(code: "pt", nativeName: "Português (Brasil)", englishName: "Portuguese", speechBCP47: "pt-BR"),
-        AppLanguage(code: "es", nativeName: "Español", englishName: "Spanish", speechBCP47: "es-ES"),
-        AppLanguage(code: "de", nativeName: "Deutsch", englishName: "German", speechBCP47: "de-DE"),
-        AppLanguage(code: "fr", nativeName: "Français", englishName: "French", speechBCP47: "fr-FR"),
-        AppLanguage(code: "it", nativeName: "Italiano", englishName: "Italian", speechBCP47: "it-IT"),
-        AppLanguage(code: "nl", nativeName: "Nederlands", englishName: "Dutch", speechBCP47: "nl-NL"),
-        AppLanguage(code: "ru", nativeName: "Русский", englishName: "Russian", speechBCP47: "ru-RU"),
-        AppLanguage(code: "tr", nativeName: "Türkçe", englishName: "Turkish", speechBCP47: "tr-TR"),
-        AppLanguage(code: "ja", nativeName: "日本語", englishName: "Japanese", speechBCP47: "ja-JP"),
         AppLanguage(code: "zh-Hans", nativeName: "简体中文", englishName: "Chinese (Simplified)", speechBCP47: "zh-CN"),
         AppLanguage(code: "zh-Hant", nativeName: "繁體中文", englishName: "Chinese (Traditional)", speechBCP47: "zh-TW"),
+        AppLanguage(code: "nl", nativeName: "Nederlands", englishName: "Dutch", speechBCP47: "nl-NL"),
+        AppLanguage(code: "en", nativeName: "English", englishName: "English", speechBCP47: "en-US"),
+        AppLanguage(code: "fr", nativeName: "Français", englishName: "French", speechBCP47: "fr-FR"),
+        AppLanguage(code: "de", nativeName: "Deutsch", englishName: "German", speechBCP47: "de-DE"),
+        AppLanguage(code: "it", nativeName: "Italiano", englishName: "Italian", speechBCP47: "it-IT"),
+        AppLanguage(code: "ja", nativeName: "日本語", englishName: "Japanese", speechBCP47: "ja-JP"),
+        AppLanguage(code: "pl", nativeName: "Polski", englishName: "Polish", speechBCP47: "pl-PL"),
+        AppLanguage(code: "pt", nativeName: "Português (Brasil)", englishName: "Portuguese", speechBCP47: "pt-BR"),
+        AppLanguage(code: "ru", nativeName: "Русский", englishName: "Russian", speechBCP47: "ru-RU"),
+        AppLanguage(code: "es", nativeName: "Español", englishName: "Spanish", speechBCP47: "es-ES"),
+        AppLanguage(code: "tr", nativeName: "Türkçe", englishName: "Turkish", speechBCP47: "tr-TR"),
         AppLanguage(code: "uk", nativeName: "Українська", englishName: "Ukrainian", speechBCP47: "uk-UA")
     ]
 
@@ -60,6 +61,7 @@ enum ServiceAppI18n {
         }
         if preferred.hasPrefix("zh") { return "zh-Hans" }
         if preferred.hasPrefix("de") { return "de" }
+        if preferred.hasPrefix("pl") { return "pl" }
         if preferred.hasPrefix("es") { return "es" }
         if preferred.hasPrefix("fr") { return "fr" }
         if preferred.hasPrefix("pt") { return "pt" }
@@ -69,7 +71,7 @@ enum ServiceAppI18n {
         if preferred.hasPrefix("tr") { return "tr" }
         if preferred.hasPrefix("ja") { return "ja" }
         if preferred.hasPrefix("uk") { return "uk" }
-        // Polish ("pl") is removed — falls back to English
+        // Unsupported system languages fall back to English
         return "en"
     }
 
@@ -91,6 +93,7 @@ enum ServiceAppI18n {
         if lower.hasPrefix("pt") { return "pt-BR" }
         if lower.hasPrefix("es") { return "es-ES" }
         if lower.hasPrefix("de") { return "de-DE" }
+        if lower.hasPrefix("pl") { return "pl-PL" }
         if lower.hasPrefix("fr") { return "fr-FR" }
         if lower.hasPrefix("it") { return "it-IT" }
         if lower.hasPrefix("nl") { return "nl-NL" }

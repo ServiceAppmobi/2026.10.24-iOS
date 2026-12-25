@@ -302,3 +302,158 @@
 
 "Usuń konto" = "Usuń konto";
 "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć." = "Czy na pewno chcesz usunąć konto? Tej operacji nie można cofnąć.";
+
+"karta" = "karta";
+"gotówka" = "gotówka";
+"przelew" = "przelew";
+"3 Płatność" = "3 Płatność";
+"Nowy dokument" = "Nowy dokument";
+"Podaj nazwę firmy i klienta" = "Podaj nazwę firmy i klienta";
+"Wstecz" = "Wstecz";
+"Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe.";
+"Pakiet i płatność" = "Pakiet i płatność";
+"Włącz przekierowanie" = "Włącz przekierowanie";
+
+/* AI Receptionist: missing interface strings */
+"Dzień dobry, dziękuję za telefon. W czym mogę pomóc?" = "Dzień dobry, dziękuję za telefon. W czym mogę pomóc?";
+"Brak dni roboczych" = "Brak dni roboczych";
+"Jutro 10:00" = "Jutro 10:00";
+"Jutro 9:00 • Zapisano" = "Jutro 9:00 • Zapisano";
+"Jutro 11:00 • Zapisano" = "Jutro 11:00 • Zapisano";
+"Dziś 16:30 • Zapisano" = "Dziś 16:30 • Zapisano";
+"Tryb ręczny • Nie odebrano" = "Tryb ręczny • Nie odebrano";
+"Brak automatycznej rezerwacji — oddzwoń ręcznie" = "Brak automatycznej rezerwacji — oddzwoń ręcznie";
+"Zapisano" = "Zapisano";
+"Wysłano SMS" = "Wysłano SMS";
+"Wymagana płatna subskrypcja Recepcjonistki AI" = "Wymagana płatna subskrypcja Recepcjonistki AI";
+"Brak połączenia" = "Brak połączenia";
+"DZISIAJ" = "DZISIAJ";
+"Skonfiguruj krok po kroku →" = "Skonfiguruj krok po kroku →";
+"WYMAGANE" = "WYMAGANE";
+"Przekieruj połączenia do AI" = "Przekieruj połączenia do AI";
+
+/* Presupuesto interface translations */
+"Presupuesto" = "Wycena";
+"Ej: electricista, piscina..." = "Np. elektryk, basen…";
+"Presupuesto + Garantía + Manual de Uso." = "Wycena + gwarancja + instrukcja obsługi.";
+"Genera documentos profesionales para Sudamérica en minutos." = "Twórz profesjonalne dokumenty dla Ameryki Południowej w kilka minut.";
+"Ejemplo completado" = "Wczytaj przykład";
+"Nombre empresa" = "Nazwa firmy";
+"Nombre cliente" = "Imię i nazwisko klienta";
+"Dirección instalación" = "Adres instalacji";
+"Fecha instalación" = "Data instalacji";
+"Precio mano de obra" = "Koszt robocizny";
+"Materiales" = "Materiały";
+"Descuento" = "Rabat";
+"Forma de pago" = "Forma płatności";
+"Total en vivo" = "Suma na bieżąco";
+"Mano de obra" = "Robocizna";
+"Servicios agregados" = "Dodane usługi";
+"Vista previa en vivo" = "Podgląd na żywo";
+"Servicios sugeridos — toca para agregar:" = "Sugerowane usługi — dotknij, aby dodać:";
+"Continuar al pago →" = "Przejdź do płatności →";
+"Elige tu paquete" = "Wybierz pakiet";
+"Pago cancelado. No se realizó ningún cargo." = "Płatność anulowana. Nie pobrano opłaty.";
+"Pago confirmado" = "Płatność potwierdzona";
+"Enviar documento" = "Wyślij dokument";
+"Vista previa del documento" = "Podgląd dokumentu";
+
+/* Presupuesto dynamic labels */
+"1 Datos" = "1 Dane";
+"2 Paquete" = "2 Pakiet";
+"4 Enviar" = "4 Wyślij";
+"Continuar" = "Dalej";
+"Resumen" = "Podsumowanie";
+"Transacción: %1$@" = "Transakcja: %1$@";
+"Paquete %1$@ · %2$@" = "Pakiet %1$@ · %2$@";
+"Cliente %1$@ · %2$@ · %3$@" = "Klient %1$@ · %2$@ · %3$@";
+"PRESUPUESTO — %1$@" = "WYCENA — %1$@";
+"Total: $ %1$@ · %2$@" = "Suma: $ %1$@ · %2$@";
+"Enviar por %1$@" = "Wyślij przez %1$@";
+"Enviado ✓" = "Wysłano ✓";
+
+/* Presupuesto remaining form labels */
+"E-mail empresa/prestador" = "E-mail firmy / wykonawcy";
+"E-mail cliente" = "E-mail klienta";
+"N° documento" = "Nr dokumentu";
+"Fecha" = "Data";
+
+/* Presupuesto package and payment states */
+"1 · Completa los datos" = "1 · Uzupełnij dane";
+"2 · Busca tu oficio" = "2 · Wybierz zawód";
+"3 · Datos del documento" = "3 · Dane dokumentu";
+"1 documento" = "1 dokument";
+"1 presupuesto + garantía + manual" = "1 wycena + gwarancja + instrukcja";
+"Los 18 oficios" = "18 zawodów";
+"Paquete Completo, 3 documentos" = "Pakiet Kompletny, 3 dokumenty";
+"COMPLETO" = "KOMPLETNY";
+"INICIO" = "START";
+"documentos" = "dokumenty";
+"documento" = "dokument";
+"Procesando pago..." = "Przetwarzanie płatności…";
+"Pagar %1$@" = "Zapłać %1$@";
+"El pago no se completó. Revisa los datos e inténtalo de nuevo." = "Płatność nie została zakończona. Sprawdź dane i spróbuj ponownie.";
+"El pago se recibió, pero falta confirmarlo. Toca Pagar para reintentar la confirmación." = "Płatność została otrzymana, ale wymaga potwierdzenia. Dotknij „Zapłać”, aby ponowić potwierdzenie.";
+
+/* Presupuesto preview labels */
+"País" = "Kraj";
+"Países: AR BR BO CL CO PE EC PY UY VE GY SR" = "Kraje: AR BR BO CL CO PE EC PY UY VE GY SR";
+"E-mail empresa" = "E-mail firmy";
+"Enviados: %1$@" = "Wysłano: %1$@";
+
+"Ejemplo cargado" = "Przykład wczytany";
+
+/* Presupuesto validation and delivery statuses */
+"Agregados: %1$@" = "Dodano: %1$@";
+"Enviado por %1$@" = "Wysłano przez %1$@";
+"Ingresa el e-mail de la empresa" = "Wpisz e-mail firmy";
+"Ingresa el e-mail del cliente" = "Wpisz e-mail klienta";
+
+"Ładowanie…" = "Ładowanie…";
+"Dane Recepcjonistki są niedostępne." = "Dane Recepcjonistki są niedostępne.";
+"Brak połączenia. Dane Recepcjonistki są niedostępne." = "Brak połączenia. Dane Recepcjonistki są niedostępne.";
+"Brak połączeń" = "Brak połączeń";
+"Podgląd głosu Gemini" = "Podgląd głosu Gemini";
+"Nie udało się pobrać próbki głosu z backendu. Sprawdź połączenie lub wdrożenie backendu." = "Nie udało się pobrać próbki głosu Gemini. Sprawdź połączenie lub serwer.";
+"Pakiet Recepcjonistki" = "Pakiet Recepcjonistki";
+"Ładowanie planów…" = "Ładowanie planów…";
+"Nie udało się pobrać cen dla Twojego kraju." = "Nie udało się pobrać cen dla Twojego kraju.";
+"Anulować subskrypcję?" = "Anulować subskrypcję?";
+"Limit minut wyczerpany" = "Limit minut wyczerpany";
+"Wybierz pakiet:" = "Wybierz pakiet:";
+"TOTAL" = "SUMA";
+"CUIT/RUT" = "NIP / numer podatkowy";
+"Ejemplos completados" = "Wypełnione przykłady";
+"Guardar documentos" = "Zapisz dokumenty";
+"4 - Pagar para generar y enviar por e-mail" = "4 – Zapłać, aby wygenerować i wysłać e-mailem";
+"Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "Po potwierdzeniu płatności pełny dokument zostanie udostępniony i automatycznie wysłany e-mailem.";
+"Przekieruj rozmowy do Recepcjonistki AI" = "Przekieruj połączenia do Recepcjonistki AI";
+"Wyłącz przekierowanie" = "Wyłącz przekierowanie";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "Przekierowanie jest skonfigurowane. Połączenia przychodzące będzie odbierać Recepcjonistka AI.";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "Nie wykryto jeszcze przekierowanego połączenia. Zadzwoń na numer firmy z innego telefonu i spróbuj ponownie.";
+"Brak numeru recepcjonistki" = "Brak numeru Recepcjonistki";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Numer telefonu firmy nie jest używany jako numer docelowy.";
+
+/* AI Receptionist: settings, calendar, notifications and subscription */
+"Przekierowanie połączeń" = "Przekierowanie połączeń";
+"Wybierz pakiet" = "Wybierz pakiet";
+"Cena" = "Cena";
+"Naturalny głos (Gemini 4 Live)" = "Naturalny głos (Gemini 4 Live)";
+"Odsłuchaj naturalny głos Gemini" = "Odsłuchaj naturalny głos Gemini";
+"Włącz dostęp do Kalendarza w Ustawieniach iPhone'a, aby synchronizować wizyty z Outlook / iCloud." = "Włącz dostęp do Kalendarza w Ustawieniach iPhone'a, aby synchronizować wizyty z Outlook / iCloud.";
+"Powiadomienia włączone ✅" = "Powiadomienia włączone ✅";
+"Powiadomienia wyłączone" = "Powiadomienia wyłączone";
+"Subskrypcja aktywna ✅" = "Subskrypcja aktywna ✅";
+"Anuluj subskrypcję" = "Anuluj subskrypcję";
+
+/* AI Receptionist: call forwarding and recording */
+"Numer Recepcjonistki AI (cel przekierowania)" = "Numer Recepcjonistki AI (cel przekierowania)";
+"Kiedy przekierować" = "Kiedy przekierować";
+"Gdy nie odbieram" = "Gdy nie odbieram";
+"Od razu wszystkie" = "Od razu wszystkie";
+"Sprawdź połączenie testowe" = "Sprawdź połączenie testowe";
+"Potwierdzenie operatora" = "Potwierdzenie operatora";
+"Recepcjonistka aktywna" = "Recepcjonistka aktywna";
+"Brak numeru telefonu" = "Brak numeru telefonu";
+"Nagranie rozmowy" = "Nagranie rozmowy";
+"Odtwórz ponownie" = "Odtwórz ponownie";
