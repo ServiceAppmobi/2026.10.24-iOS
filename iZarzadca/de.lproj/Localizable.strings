@@ -1012,3 +1012,9 @@
 "Guardar documentos" = "Dokumente speichern";
 "4 - Pagar para generar y enviar por e-mail" = "4 – Bezahlen, um das Dokument zu erstellen und per E-Mail zu senden";
 "Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "Nach Zahlungsbestätigung wird das vollständige Dokument freigegeben und automatisch per E-Mail versendet.";
+"Przekieruj rozmowy do Recepcjonistki AI" = "Leiten Sie Anrufe an die KI-Rezeption weiter";
+"Wyłącz przekierowanie" = "Weiterleitung deaktivieren";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "Die Anrufweiterleitung ist eingerichtet. Eingehende Anrufe werden von der KI-Rezeption entgegengenommen.";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "Es wurde noch kein weitergeleiteter Anruf erkannt. Rufen Sie Ihre Geschäftsnummer von einem anderen Telefon aus an und versuchen Sie es erneut.";
+"Brak numeru recepcjonistki" = "Rezeptionistennummer nicht verfügbar";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "Der Server hat keine Nummer der KI-Rezeption zurückgegeben. Prüfen Sie die Verbindung und versuchen Sie es erneut. Ihre Geschäftsnummer wird nicht als Zielnummer verwendet.";
