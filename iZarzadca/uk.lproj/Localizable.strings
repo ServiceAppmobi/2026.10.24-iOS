@@ -1007,3 +1007,10 @@
 "Anulować subskrypcję?" = "Скасувати підписку?";
 "Limit minut wyczerpany" = "Ліміт хвилин вичерпано";
 "Wybierz pakiet:" = "Виберіть план:";
+"TOTAL" = "РАЗОМ";
+"CUIT/RUT" = "Податковий номер";
+"Ejemplos completados" = "Заповнені приклади";
+"Guardar documentos" = "Зберегти документи";
+"4 - Pagar para generar y enviar por e-mail" = "4 — Сплатіть, щоб створити й надіслати електронною поштою";
+"Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "Після підтвердження оплати повний документ стане доступним і буде автоматично надісланий електронною поштою.";
+"Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Безпечна оплата через Stripe: дані картки вводяться лише у платіжному вікні Stripe.";
