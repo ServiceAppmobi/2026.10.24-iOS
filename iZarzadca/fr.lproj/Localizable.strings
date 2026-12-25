@@ -994,3 +994,15 @@
 "Enviado por %1$@" = "Envoyé par %1$@";
 "Ingresa el e-mail de la empresa" = "Saisissez l’e-mail de l’entreprise";
 "Ingresa el e-mail del cliente" = "Saisissez l’e-mail du client";
+
+"Ładowanie…" = "Chargement…";
+"Dane Recepcjonistki są niedostępne." = "Les données de la réceptionniste sont indisponibles.";
+"Brak połączenia. Dane Recepcjonistki są niedostępne." = "Aucune connexion. Les données de la réceptionniste sont indisponibles.";
+"Podgląd głosu Gemini" = "Aperçu de la voix Gemini";
+"Nie udało się pobrać próbki głosu z backendu. Sprawdź połączenie lub wdrożenie backendu." = "Impossible de charger l’échantillon vocal Gemini. Vérifiez la connexion ou le serveur.";
+"Pakiet Recepcjonistki" = "Forfait de la réceptionniste";
+"Ładowanie planów…" = "Chargement des forfaits…";
+"Nie udało się pobrać cen dla Twojego kraju." = "Impossible de charger les tarifs de votre pays.";
+"Anulować subskrypcję?" = "Annuler l’abonnement ?";
+"Limit minut wyczerpany" = "Limite de minutes atteinte";
+"Wybierz pakiet:" = "Choisissez un forfait :";
