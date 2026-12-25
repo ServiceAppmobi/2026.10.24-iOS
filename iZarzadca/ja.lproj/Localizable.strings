@@ -1030,3 +1030,15 @@
 "Powiadomienia wyłączone" = "通知が無効になりました";
 "Subskrypcja aktywna ✅" = "サブスクリプションが有効です ✅";
 "Anuluj subskrypcję" = "サブスクリプションを解約";
+
+/* AI Receptionist: call forwarding and recording */
+"Numer Recepcjonistki AI (cel przekierowania)" = "AI受付の番号（転送先）";
+"Kiedy przekierować" = "転送するタイミング";
+"Gdy nie odbieram" = "応答しない場合";
+"Od razu wszystkie" = "すべてすぐに";
+"Sprawdź połączenie testowe" = "テスト通話を確認";
+"Potwierdzenie operatora" = "通信事業者の確認";
+"Recepcjonistka aktywna" = "AI受付が有効";
+"Brak numeru telefonu" = "電話番号がありません";
+"Nagranie rozmowy" = "通話録音";
+"Odtwórz ponownie" = "もう一度再生";
