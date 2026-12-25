@@ -1020,3 +1020,15 @@
 "Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "Переадресованный звонок пока не обнаружен. Позвоните на рабочий номер с другого телефона и повторите попытку.";
 "Brak numeru recepcjonistki" = "Номер администратора звонков недоступен";
 "Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "Сервер не предоставил номер ИИ-администратора. Проверьте подключение и повторите попытку. Рабочий номер не используется в качестве номера назначения.";
+
+/* AI Receptionist: settings, calendar, notifications and subscription */
+"Przekierowanie połączeń" = "Переадресация звонков";
+"Wybierz pakiet" = "Выберите пакет";
+"Cena" = "Цена";
+"Naturalny głos (Gemini 4 Live)" = "Естественный голос (Gemini 4 Live)";
+"Odsłuchaj naturalny głos Gemini" = "Прослушать естественный голос Gemini";
+"Włącz dostęp do Kalendarza w Ustawieniach iPhone'a, aby synchronizować wizyty z Outlook / iCloud." = "Включите доступ к календарю в настройках iPhone, чтобы синхронизировать встречи с Outlook / iCloud.";
+"Powiadomienia włączone ✅" = "Уведомления включены ✅";
+"Powiadomienia wyłączone" = "Уведомления отключены";
+"Subskrypcja aktywna ✅" = "Подписка активна ✅";
+"Anuluj subskrypcję" = "Отменить подписку";
