@@ -1019,3 +1019,15 @@
 "Enviado por %1$@" = "Enviado por %1$@";
 "Ingresa el e-mail de la empresa" = "Introduza o e-mail da empresa";
 "Ingresa el e-mail del cliente" = "Introduza o e-mail do cliente";
+
+"Ładowanie…" = "Carregando…";
+"Dane Recepcjonistki są niedostępne." = "Os dados da rececionista estão indisponíveis.";
+"Brak połączenia. Dane Recepcjonistki są niedostępne." = "Sem ligação. Os dados da rececionista estão indisponíveis.";
+"Podgląd głosu Gemini" = "Pré-visualização da voz Gemini";
+"Nie udało się pobrać próbki głosu z backendu. Sprawdź połączenie lub wdrożenie backendu." = "Não foi possível carregar a amostra de voz Gemini. Verifique a ligação ou o servidor.";
+"Pakiet Recepcjonistki" = "Plano da rececionista";
+"Ładowanie planów…" = "A carregar planos…";
+"Nie udało się pobrać cen dla Twojego kraju." = "Não foi possível carregar os preços do seu país.";
+"Anulować subskrypcję?" = "Cancelar a subscrição?";
+"Limit minut wyczerpany" = "Limite de minutos atingido";
+"Wybierz pakiet:" = "Escolha um plano:";
