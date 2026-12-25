@@ -860,6 +860,8 @@ final class PresupuestoViewController: DKScreenViewController {
                     let returnedPrice = PresupuestoPriceInfo(amountMinor: amount, currency: currency)
                     if let shownPrice = self.packagePrices[chosen.apiValue],
                        (shownPrice.amountMinor != amount || shownPrice.currency != currency) {
+                        let abandonedIntentId = json["paymentIntentId"].string ?? json["id"].string ?? ""
+                        if !abandonedIntentId.isEmpty { self.cancelUnpaidIntent(abandonedIntentId) }
                         self.packagePrices[chosen.apiValue] = returnedPrice
                         self.isPaying = false
                         self.rebuild()
@@ -1123,6 +1125,16 @@ final class PresupuestoViewController: DKScreenViewController {
             activity.popoverPresentationController?.sourceRect = self.view.bounds
             self.present(activity, animated: true)
         }
+    }
+
+    private func cancelUnpaidIntent(_ paymentIntentId: String) {
+        guard let token = Helper.getToken(), let url = IZURL.presupuestoCancelPaymentEndpoint else { return }
+        AlamofireSessionManager.sharedInstance
+            .request(url, method: .post,
+                     parameters: ["paymentIntentId": paymentIntentId],
+                     encoding: JSONEncoding.default,
+                     headers: ["Authorization": token, "Content-Type": ContentType.json])
+            .responseJSON { _ in }
     }
 
     private func finishPayingWithError(_ message: String) {
