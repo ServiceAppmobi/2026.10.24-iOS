@@ -1006,3 +1006,9 @@
 "Anulować subskrypcję?" = "Abonnement annuleren?";
 "Limit minut wyczerpany" = "Minutenlimiet bereikt";
 "Wybierz pakiet:" = "Kies een abonnement:";
+"TOTAL" = "TOTAAL";
+"CUIT/RUT" = "Belastingnummer";
+"Ejemplos completados" = "Ingevulde voorbeelden";
+"Guardar documentos" = "Documenten opslaan";
+"4 - Pagar para generar y enviar por e-mail" = "4 - Betaal om te genereren en per e-mail te verzenden";
+"Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "Na bevestiging van de betaling wordt het volledige document vrijgegeven en automatisch per e-mail verzonden.";
