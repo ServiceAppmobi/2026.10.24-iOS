@@ -34,8 +34,11 @@ extension IZURL {
     static let acceptancePixEndpoint = URL(string: baseWebServiceUrl + "/api/PixPayment/AcceptancePix")
 
     // MARK: - Presupuesto document payment (Stripe PaymentSheet)
+    static let presupuestoPricesEndpoint = URL(string: baseWebServiceUrl + "/api/Presupuesto/Prices")
     static let presupuestoCreatePaymentIntentEndpoint = URL(string: baseWebServiceUrl + "/api/Presupuesto/CreatePaymentIntent")
     static let presupuestoConfirmPaymentEndpoint = URL(string: baseWebServiceUrl + "/api/Presupuesto/ConfirmPayment")
+    static let presupuestoArchiveEndpoint = URL(string: baseWebServiceUrl + "/api/Presupuesto/Archive")
+    static let presupuestoAllQuotesEndpoint = URL(string: baseWebServiceUrl + "/api/Presupuesto/AllQuotes")
 
     // MARK: - Geofence / Arrival Tracking & Demand Map (AWS FIX3 / FIX4 / FIX8)
     static let arrivalOrdersEndpoint = URL(string: baseWebServiceUrl + "/api/Provider/Arrival/Orders")
