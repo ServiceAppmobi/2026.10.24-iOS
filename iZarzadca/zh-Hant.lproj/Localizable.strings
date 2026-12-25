@@ -1020,3 +1020,15 @@
 "Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "尚未偵測到轉接來電。請使用另一支手機撥打您的公司號碼，然後重試。";
 "Brak numeru recepcjonistki" = "接待員號碼無法使用";
 "Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "伺服器未傳回 AI 接待員號碼。請檢查連線並重試。我們不會將您的公司電話號碼作為轉接目標。";
+
+/* AI Receptionist: settings, calendar, notifications and subscription */
+"Przekierowanie połączeń" = "通話轉接";
+"Wybierz pakiet" = "選擇方案";
+"Cena" = "價格";
+"Naturalny głos (Gemini 4 Live)" = "自然語音（Gemini 4 Live）";
+"Odsłuchaj naturalny głos Gemini" = "試聽 Gemini 自然語音";
+"Włącz dostęp do Kalendarza w Ustawieniach iPhone'a, aby synchronizować wizyty z Outlook / iCloud." = "請在 iPhone 設定中啟用行事曆存取權限，以便與 Outlook / iCloud 同步預約。";
+"Powiadomienia włączone ✅" = "通知已開啟 ✅";
+"Powiadomienia wyłączone" = "通知已關閉";
+"Subskrypcja aktywna ✅" = "訂閱已啟用 ✅";
+"Anuluj subskrypcję" = "取消訂閱";
