@@ -1012,3 +1012,9 @@
 "Guardar documentos" = "Enregistrer les documents";
 "4 - Pagar para generar y enviar por e-mail" = "4 - Payez pour générer et envoyer par e-mail";
 "Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "Après confirmation du paiement, le document complet est mis à disposition et envoyé automatiquement par e-mail.";
+"Przekieruj rozmowy do Recepcjonistki AI" = "Transférer les appels vers la réceptionniste IA";
+"Wyłącz przekierowanie" = "Désactiver le renvoi";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "Le renvoi d’appel est configuré. La réceptionniste IA répondra aux appels entrants.";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "Aucun appel transféré n’a encore été détecté. Appelez votre numéro professionnel depuis un autre téléphone et réessayez.";
+"Brak numeru recepcjonistki" = "Numéro de la réceptionniste indisponible";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "Le serveur n’a pas renvoyé le numéro de la réceptionniste IA. Vérifiez la connexion et réessayez. Votre numéro professionnel ne sera pas utilisé comme numéro de destination.";
