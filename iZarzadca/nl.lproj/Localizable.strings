@@ -1012,3 +1012,9 @@
 "Guardar documentos" = "Documenten opslaan";
 "4 - Pagar para generar y enviar por e-mail" = "4 - Betaal om te genereren en per e-mail te verzenden";
 "Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "Na bevestiging van de betaling wordt het volledige document vrijgegeven en automatisch per e-mail verzonden.";
+"Przekieruj rozmowy do Recepcjonistki AI" = "Gesprekken doorschakelen naar de AI-receptionist";
+"Wyłącz przekierowanie" = "Doorschakeling uitschakelen";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "Doorschakeling is ingesteld. De AI-receptionist beantwoordt inkomende gesprekken.";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "Er is nog geen doorgeschakeld gesprek gedetecteerd. Bel uw bedrijfsnummer vanaf een andere telefoon en probeer het opnieuw.";
+"Brak numeru recepcjonistki" = "Telefoonnummer receptionist niet beschikbaar";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "De server heeft geen nummer van de AI-receptionist teruggegeven. Controleer de verbinding en probeer het opnieuw. Uw bedrijfsnummer wordt niet als doorschakelnummer gebruikt.";
