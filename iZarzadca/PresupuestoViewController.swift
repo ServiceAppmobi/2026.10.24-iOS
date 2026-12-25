@@ -52,6 +52,11 @@ private struct PresupuestoPaymentForm {
     var emailClient = PresupuestoForm().emailClient
 }
 
+private struct PresupuestoPriceInfo {
+    let amountMinor: Int64
+    let currency: String
+}
+
 private enum PresupuestoPackage {
     case inicio, completo
 
@@ -357,6 +362,13 @@ final class PresupuestoViewController: DKScreenViewController {
     private var pendingPaymentIntentId = ""
     private var transaction = ""
     private var sentChannels: [PresupuestoChannel] = []
+    private var packagePrices: [String: PresupuestoPriceInfo] = [:]
+    private var pricesCountryCode = "__not_loaded__"
+    private var pricesLoading = false
+    private var archiveId = ""
+    private var archiveFileName = ""
+    private var archiveError = ""
+    private var isArchiving = false
 
     // Views refreshed in place while typing, so text fields keep focus
     private let tradeSearch = DKSearchField(placeholder: DK.tr("Ej: electricista, piscina...", "E.g. electrician, pool…"))
@@ -379,6 +391,7 @@ final class PresupuestoViewController: DKScreenViewController {
         tradeList.axis = .vertical
         tradeSearch.onChange = { [weak self] _ in self?.renderTrades() }
         super.viewDidLoad()
+        loadPrices()
     }
 
     private var country: PresupuestoCountry { PresupuestoData.countries[countryIndex] }
@@ -400,6 +413,73 @@ final class PresupuestoViewController: DKScreenViewController {
 
     private var total: Double {
         max(0, Self.number(form.labor) + Self.number(form.materials) + servicesSum - Self.number(form.discount))
+    }
+
+    private func loadPrices() {
+        guard !pricesLoading, pricesCountryCode != country.code,
+              let token = Helper.getToken(), let url = IZURL.presupuestoPricesEndpoint else { return }
+        pricesLoading = true
+        let requestedCode = country.code
+        let headers = ["Authorization": token, "Content-Type": ContentType.json]
+        AlamofireSessionManager.sharedInstance
+            .request(url, method: .post,
+                     parameters: ["country": country.name, "countryCode": country.code],
+                     encoding: JSONEncoding.default, headers: headers)
+            .responseJSON { [weak self] response in
+                guard let self = self else { return }
+                self.pricesLoading = false
+                if response.result.isSuccess,
+                   (200...299).contains(response.response?.statusCode ?? 0),
+                   let raw = response.result.value {
+                    let json = JSON(raw)
+                    func read(_ key: String) -> PresupuestoPriceInfo? {
+                        let item = json[key]
+                        guard let amount = item["amountMinor"].int64,
+                              let currency = item["currency"].string, !currency.isEmpty else { return nil }
+                        return PresupuestoPriceInfo(amountMinor: amount, currency: currency.uppercased())
+                    }
+                    let inicio = read("inicio")
+                    let completo = read("completo")
+                    if self.country.code == requestedCode, let inicio = inicio, let completo = completo {
+                        self.packagePrices = ["inicio": inicio, "completo": completo]
+                        self.pricesCountryCode = requestedCode
+                    } else if self.country.code == requestedCode {
+                        self.toast(json["message"].string ?? DK.tr("Nie udało się pobrać cen. Dotknij ponownie kraju, aby spróbować jeszcze raz.", "Could not load prices. Tap the country again to retry."))
+                    }
+                } else if self.country.code == requestedCode {
+                    self.toast(DK.tr("Nie udało się pobrać cen. Dotknij ponownie kraju, aby spróbować jeszcze raz.", "Could not load prices. Tap the country again to retry."))
+                }
+                if self.country.code != requestedCode {
+                    self.loadPrices()
+                } else if self.step == 2 || self.step == 3 {
+                    self.rebuild()
+                }
+            }
+    }
+
+    private func priceText(for option: PresupuestoPackage) -> String {
+        guard let price = packagePrices[option.apiValue] else {
+            return pricesLoading ? DK.tr("Calculando precio…", "Loading price…")
+                : DK.tr("Precio no disponible — toca el país para reintentar.", "Price unavailable — tap the country to retry.")
+        }
+        let divisor = price.currency == "CLP" ? 1.0 : 100.0
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.currencyCode = price.currency
+        formatter.locale = Locale(identifier: "es_ES")
+        return formatter.string(from: NSNumber(value: Double(price.amountMinor) / divisor))
+            ?? "\(Double(price.amountMinor) / divisor) \(price.currency)"
+    }
+
+    private func quoteCurrencyCode() -> String {
+        switch country.code {
+        case "BR": return "BRL"
+        case "CL": return "CLP"
+        case "CO": return "COP"
+        case "PE": return "PEN"
+        case "UY": return "UYU"
+        default: return "USD"
+        }
     }
 
     private func go(to newStep: Int) {
@@ -484,6 +564,7 @@ final class PresupuestoViewController: DKScreenViewController {
             let chip = PresupuestoChip(title: item.name, selected: index == countryIndex)
             chip.onTap = { [weak self] in
                 self?.countryIndex = index
+                self?.loadPrices()
                 self?.rebuild()
             }
             return chip
@@ -562,8 +643,11 @@ final class PresupuestoViewController: DKScreenViewController {
                 self.go(to: 2)
             }
         }
+        let archiveButton = DKButton(title: DK.tr("Wszystkie zapisane Presupuestos", "All saved quotes"),
+                                      symbol: "folder", style: .outline)
+        archiveButton.onTap = { [weak self] in self?.loadCloudArchive() }
         refreshTotals()
-        return [countryCard, DKCard(formViews, spacing: 10), preview, next]
+        return [archiveButton, countryCard, DKCard(formViews, spacing: 10), preview, next]
     }
 
     private func renderTrades() {
@@ -621,14 +705,14 @@ final class PresupuestoViewController: DKScreenViewController {
             let isSelected = (package == option)
             var header: [UIView] = [DK.vstack([
                 DK.label(option.name, size: 13, weight: .bold, color: isSelected ? DK.blue : DK.muted),
-                DK.label(option.listPrice, size: 22, weight: .bold)
+                DK.label(self.priceText(for: option), size: 22, weight: .bold)
             ], spacing: 2), DK.spacer()]
             if isSelected { header.append(DKIconTile(symbol: "checkmark", size: 30, gradient: true)) }
             var views: [UIView] = [DK.hstack(header, alignment: .top), DK.label(subtitle, size: 12, weight: .bold, color: DK.text)]
             views.append(contentsOf: bullets.map { DK.label("• \($0)", size: 12, color: DK.muted) })
             let tap = PresupuestoTapView(DK.vstack(views, spacing: 6), insets: UIEdgeInsets(top: 16, left: 16, bottom: 16, right: 16),
                                          background: isSelected ? DK.blueSoft : .white, cornerRadius: 22,
-                                         border: isSelected ? DK.blue : DK.line, label: "\(option.name) \(option.listPrice)")
+                                         border: isSelected ? DK.blue : DK.line, label: "\(option.name) \(self.priceText(for: option))")
             tap.onTap = { [weak self] in
                 self?.package = option
                 self?.rebuild()
@@ -638,7 +722,8 @@ final class PresupuestoViewController: DKScreenViewController {
         let back = DKButton(title: DK.tr("Wstecz", "Back"), style: .outline)
         back.onTap = { [weak self] in self?.go(to: 1) }
         let next = DKButton(title: DK.tr("Continuar", "Continue"))
-        next.isEnabled = (package != nil)
+        next.isEnabled = package != nil && pricesCountryCode == country.code &&
+            packagePrices[package?.apiValue ?? ""] != nil
         next.onTap = { [weak self] in
             guard let self = self else { return }
             self.payment.emailCompany = self.form.emailCompany
@@ -687,7 +772,7 @@ final class PresupuestoViewController: DKScreenViewController {
         clientMail.autocapitalizationType = .none
         clientMail.onChange = { [weak self] in self?.payment.emailClient = $0 }
 
-        let summary = "\(DK.tr("Resumen", "Summary")): \(chosen == .completo ? DK.tr("COMPLETO", "COMPLETE") + " — 3 " + DK.tr("documentos", "documents") : DK.tr("INICIO", "START") + " — 1 " + DK.tr("documento", "document")) · \(chosen.chargePrice)"
+        let summary = "\(DK.tr("Resumen", "Summary")): \(chosen == .completo ? DK.tr("COMPLETO", "COMPLETE") + " — 3 " + DK.tr("documentos", "documents") : DK.tr("INICIO", "START") + " — 1 " + DK.tr("documento", "document")) · \(priceText(for: chosen))"
         let paymentCard = DKCard([
             DK.label(DK.tr("4 - Pagar para generar y enviar por e-mail", "4 - Pay to generate and email"), size: 16, weight: .bold),
             DK.label(DK.tr("Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente.", "After payment is confirmed, the full document is released and emailed automatically."), size: 12, color: DK.muted),
@@ -703,8 +788,8 @@ final class PresupuestoViewController: DKScreenViewController {
         let back = DKButton(title: DK.tr("Wstecz", "Back"), style: .outline)
         back.isEnabled = !isPaying
         back.onTap = { [weak self] in self?.go(to: 2) }
-        let pay = DKButton(title: isPaying ? DK.tr("Procesando pago...", "Processing payment…") : DK.trf("Pagar %1$@", "Pay %1$@", chosen.chargePrice), symbol: isPaying ? nil : "lock")
-        pay.isEnabled = !isPaying
+        let pay = DKButton(title: isPaying ? DK.tr("Procesando pago...", "Processing payment…") : DK.trf("Pagar %1$@", "Pay %1$@", priceText(for: chosen)), symbol: isPaying ? nil : "lock")
+        pay.isEnabled = !isPaying && packagePrices[chosen.apiValue] != nil
         pay.onTap = { [weak self] in self?.pay() }
         return [paymentCard, DK.hstack([back, pay], spacing: 8, distribution: .fillEqually)]
     }
@@ -777,6 +862,21 @@ final class PresupuestoViewController: DKScreenViewController {
                         ?? "No se pudo iniciar el pago. Inténtalo de nuevo."
                     self.finishPayingWithError(msg)
                     return
+                }
+                if let amount = json["amountMinor"].int64,
+                   let currency = json["currency"].string?.uppercased(), !currency.isEmpty {
+                    let returnedPrice = PresupuestoPriceInfo(amountMinor: amount, currency: currency)
+                    if let shownPrice = self.packagePrices[chosen.apiValue],
+                       (shownPrice.amountMinor != amount || shownPrice.currency != currency) {
+                        let abandonedIntentId = json["paymentIntentId"].string ?? json["id"].string ?? ""
+                        if !abandonedIntentId.isEmpty { self.cancelUnpaidIntent(abandonedIntentId) }
+                        self.packagePrices[chosen.apiValue] = returnedPrice
+                        self.isPaying = false
+                        self.rebuild()
+                        self.toast(DK.tr("Cena pakietu uległa zmianie. Sprawdź nową kwotę i ponów płatność.", "The package price changed. Review the updated amount and try again."))
+                        return
+                    }
+                    self.packagePrices[chosen.apiValue] = returnedPrice
                 }
                 let clientSecret = json["clientSecret"].string
                     ?? json["paymentIntentClientSecret"].string ?? ""
@@ -892,8 +992,157 @@ final class PresupuestoViewController: DKScreenViewController {
                     ?? json["paymentIntentId"].string
                     ?? paymentIntentId
                 self.go(to: 4)
+                self.archivePaidDocument(paymentIntentId: paymentIntentId, chosen: chosen)
                 self.toast(DK.tr("Pago confirmado", "Payment confirmed"))
             }
+    }
+
+    private func archivePayload(paymentIntentId: String, chosen: PresupuestoPackage) -> [String: Any] {
+        [
+            "paymentIntentId": paymentIntentId,
+            "documentNumber": form.docNumber,
+            "customerName": form.client,
+            "customerEmail": payment.emailClient.trimmingCharacters(in: .whitespacesAndNewlines),
+            "serviceName": trade,
+            "address": form.address,
+            "providerName": form.company,
+            "description": "",
+            "amount": total,
+            "currency": quoteCurrencyCode(),
+            "date": form.date,
+            "country": country.name,
+            "countryCode": country.code,
+            "countryLaw": country.law,
+            "countryDescription": country.desc,
+            "taxId": form.taxId,
+            "providerPhone": form.whatsapp,
+            "providerEmail": payment.emailCompany.trimmingCharacters(in: .whitespacesAndNewlines),
+            "installationDate": form.installDate,
+            "paymentMethod": form.paymentMethod,
+            "packageName": chosen.apiValue.uppercased(),
+            "labor": Self.number(form.labor),
+            "materials": Self.number(form.materials),
+            "discount": Self.number(form.discount),
+            "services": selected.map { ["name": $0.name, "price": $0.price] }
+        ]
+    }
+
+    private func archivePaidDocument(paymentIntentId: String, chosen: PresupuestoPackage) {
+        guard let token = Helper.getToken(), let url = IZURL.presupuestoArchiveEndpoint else {
+            archiveError = DK.tr("Brak połączenia z archiwum.", "Cloud archive is unavailable.")
+            rebuild()
+            return
+        }
+        isArchiving = true
+        archiveError = ""
+        rebuild()
+        AlamofireSessionManager.sharedInstance
+            .request(url, method: .post,
+                     parameters: archivePayload(paymentIntentId: paymentIntentId, chosen: chosen),
+                     encoding: JSONEncoding.default,
+                     headers: ["Authorization": token, "Content-Type": ContentType.json])
+            .responseJSON { [weak self] response in
+                guard let self = self else { return }
+                self.isArchiving = false
+                let json = response.result.value.map { JSON($0) } ?? JSON.null
+                if (200...299).contains(response.response?.statusCode ?? 0),
+                   let id = json["id"].string ?? json["Id"].string {
+                    self.archiveId = id
+                    self.archiveFileName = json["fileName"].string ?? json["FileName"].string ?? "Presupuesto.pdf"
+                    self.archiveError = ""
+                } else {
+                    self.archiveError = json["message"].string ?? json["Message"].string
+                        ?? DK.tr("Nie udało się zapisać dokumentu w archiwum.", "Could not save the document to the cloud archive.")
+                }
+                if self.step == 4 { self.rebuild() }
+            }
+    }
+
+    private func loadCloudArchive() {
+        guard let token = Helper.getToken(), let url = IZURL.presupuestoAllQuotesEndpoint else {
+            return toast(DK.tr("Zaloguj się ponownie, aby otworzyć archiwum.", "Sign in again to open the archive."))
+        }
+        AlamofireSessionManager.sharedInstance
+            .request(url, method: .get, headers: ["Authorization": token])
+            .responseJSON { [weak self] response in
+                guard let self = self else { return }
+                let json = response.result.value.map { JSON($0) } ?? JSON.null
+                let items = json["documents"].arrayValue
+                guard (200...299).contains(response.response?.statusCode ?? 0), !items.isEmpty else {
+                    self.toast(DK.tr("Archiwum nie zawiera jeszcze dokumentów.", "There are no archived documents yet."))
+                    return
+                }
+                let alert = UIAlertController(title: DK.tr("Wszystkie zapisane Presupuestos", "All saved quotes"),
+                                              message: nil, preferredStyle: .actionSheet)
+                for item in items {
+                    let id = item["id"].string ?? ""
+                    let customer = item["customerName"].string ?? ""
+                    guard !id.isEmpty else { continue }
+                    let documents = item["documents"].arrayValue
+                    let entries: [(String, String)] = documents.isEmpty
+                        ? [("presupuesto", item["fileName"].string ?? "Presupuesto.pdf")]
+                        : documents.map { ($0["type"].string ?? "presupuesto", $0["fileName"].string ?? "Presupuesto.pdf") }
+                    for (type, name) in entries {
+                        alert.addAction(UIAlertAction(title: "\(name) · \(customer)", style: .default) { [weak self] _ in
+                            self?.downloadArchivedQuote(id: id, documentType: type)
+                        })
+                    }
+                }
+                alert.addAction(UIAlertAction(title: DK.tr("Zamknij", "Close"), style: .cancel))
+                if let popover = alert.popoverPresentationController { popover.sourceView = self.view; popover.sourceRect = self.view.bounds }
+                self.present(alert, animated: true)
+            }
+    }
+
+    private func downloadArchiveFiles(id: String, documentTypes: [String], index: Int = 0,
+                                       files: [URL] = [], completion: @escaping ([URL]?) -> Void) {
+        guard index < documentTypes.count, let token = Helper.getToken(),
+              let encodedType = documentTypes[index].addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+              let url = URL(string: (IZURL.presupuestoAllQuotesEndpoint?.deletingLastPathComponent().absoluteString ?? "") + "/Download/\(id)?documentType=\(encodedType)") else {
+            completion(files.isEmpty ? nil : files)
+            return
+        }
+        AlamofireSessionManager.sharedInstance
+            .request(url, method: .get, headers: ["Authorization": token])
+            .responseData { [weak self] response in
+                guard let self = self, let data = response.result.value,
+                      (200...299).contains(response.response?.statusCode ?? 0) else {
+                    completion(nil)
+                    return
+                }
+                let file = FileManager.default.temporaryDirectory
+                    .appendingPathComponent("Presupuesto-\(id)-\(documentTypes[index]).pdf")
+                do {
+                    try data.write(to: file, options: .atomic)
+                    self.downloadArchiveFiles(id: id, documentTypes: documentTypes,
+                                              index: index + 1, files: files + [file], completion: completion)
+                } catch {
+                    completion(nil)
+                }
+            }
+    }
+
+    private func downloadArchivedQuote(id: String, documentType: String) {
+        downloadArchiveFiles(id: id, documentTypes: [documentType]) { [weak self] files in
+            guard let self = self, let files = files else {
+                self?.toast(DK.tr("Nie udało się pobrać dokumentu.", "Could not download the document."))
+                return
+            }
+            let activity = UIActivityViewController(activityItems: files, applicationActivities: nil)
+            activity.popoverPresentationController?.sourceView = self.view
+            activity.popoverPresentationController?.sourceRect = self.view.bounds
+            self.present(activity, animated: true)
+        }
+    }
+
+    private func cancelUnpaidIntent(_ paymentIntentId: String) {
+        guard let token = Helper.getToken(), let url = IZURL.presupuestoCancelPaymentEndpoint else { return }
+        AlamofireSessionManager.sharedInstance
+            .request(url, method: .post,
+                     parameters: ["paymentIntentId": paymentIntentId],
+                     encoding: JSONEncoding.default,
+                     headers: ["Authorization": token, "Content-Type": ContentType.json])
+            .responseJSON { _ in }
     }
 
     private func finishPayingWithError(_ message: String) {
@@ -906,10 +1155,11 @@ final class PresupuestoViewController: DKScreenViewController {
 
     private func message(for channel: PresupuestoChannel) -> String {
         let client = form.client.isEmpty ? "Mariana Lopez" : form.client
+        let documentNames = package == .completo ? "Presupuesto + Garantía + Manual de Uso" : "Presupuesto"
         if channel == .email {
-            return "Hola \(client),\n\nTe envío tu Presupuesto + Garantía + Manual de Uso.\n\nEmpresa: \(form.company)\nOficio: \(trade)\nPaís: \(country.name)\nN° documento: \(form.docNumber)\nDirección: \(form.address)\nFecha de instalación: \(form.installDate)\nTotal: $\(Self.money(total))\n\n\(country.law)\n\nAdjunto: Presupuesto + Garantía + Manual de Uso (PDF).\n\nGracias,\n\(form.company)"
+            return "Hola \(client),\n\nTe envío tu \(documentNames).\n\nEmpresa: \(form.company)\nOficio: \(trade)\nPaís: \(country.name)\nN° documento: \(form.docNumber)\nDirección: \(form.address)\nFecha de instalación: \(form.installDate)\nTotal: $\(Self.money(total))\n\n\(country.law)\n\nAdjunto: \(documentNames) (PDF).\n\nGracias,\n\(form.company)"
         }
-        return "Hola \(client), te envío tu Presupuesto + Garantía + Manual de Uso. Total $\(Self.money(total)). Empresa: \(form.company) · \(trade) · \(country.name). N° \(form.docNumber). \(country.law). ¡Gracias!"
+        return "Hola \(client), te envío tu \(documentNames). Total $\(Self.money(total)). Empresa: \(form.company) · \(trade) · \(country.name). N° \(form.docNumber). \(country.law). ¡Gracias!"
     }
 
     private func sendStep() -> [UIView] {
@@ -918,13 +1168,29 @@ final class PresupuestoViewController: DKScreenViewController {
             DK.hstack([DK.spacer(), DKIconTile(symbol: "checkmark", tint: PresupuestoData.emerald, background: DK.greenSoft, size: 52), DK.spacer()]),
             DK.label(DK.tr("Pago confirmado", "Payment confirmed"), size: 18, weight: .bold, alignment: .center),
             DK.label(DK.trf("Transacción: %1$@", "Transaction: %1$@", transaction), size: 12, color: DK.muted, alignment: .center),
-            DK.label(DK.trf("Paquete %1$@ · %2$@", "Package %1$@ · %2$@", chosen.name, chosen.chargePrice), size: 12, weight: .bold, color: DK.text, alignment: .center)
+            DK.label(DK.trf("Paquete %1$@ · %2$@", "Package %1$@ · %2$@", chosen.name, priceText(for: chosen)), size: 12, weight: .bold, color: DK.text, alignment: .center)
         ], spacing: 6)
 
         var sendViews: [UIView] = [
             DK.label(DK.tr("Enviar documento", "Send document"), size: 16, weight: .bold),
+            DK.label(isArchiving ? DK.tr("Guardando en el archivo seguro…", "Saving to secure cloud archive…")
+                      : (!archiveId.isEmpty ? DK.trf("Archivado: %1$@", "Archived: %1$@", archiveFileName)
+                         : (!archiveError.isEmpty ? archiveError : DK.tr("El documento se sincroniza con el archivo de tu cuenta.", "The document is syncing to your account archive."))),
+                     size: 11, color: DK.muted),
             DK.label(DK.trf("Enviados: %1$@", "Sent: %1$@", "\(sentChannels.count)") + (sentChannels.isEmpty ? "" : " · \(sentChannels.map { $0.name }.joined(separator: ", "))"), size: 12, color: DK.muted)
         ]
+        if !archiveId.isEmpty {
+            let archiveButton = DKButton(title: DK.tr("Wszystkie zapisane Presupuestos", "All saved quotes"), symbol: "folder", style: .outline)
+            archiveButton.onTap = { [weak self] in self?.loadCloudArchive() }
+            sendViews.append(archiveButton)
+        } else if !isArchiving {
+            let retryArchive = DKButton(title: DK.tr("Ponów zapis w archiwum", "Retry cloud archive"), symbol: "arrow.clockwise", style: .outline)
+            retryArchive.onTap = { [weak self] in
+                guard let self = self, let chosen = self.package else { return }
+                self.archivePaidDocument(paymentIntentId: self.transaction, chosen: chosen)
+            }
+            sendViews.append(retryArchive)
+        }
         for channel in PresupuestoChannel.allCases {
             let sent = sentChannels.contains(channel)
             let button = DKButton(title: DK.trf("Enviar por %1$@", "Send via %1$@", channel.name) + (sent ? " · " + DK.tr("Enviado ✓", "Sent ✓") : ""),
@@ -952,6 +1218,12 @@ final class PresupuestoViewController: DKScreenViewController {
             self.sentChannels = []
             self.transaction = ""
             self.pendingPaymentIntentId = ""
+            self.archiveId = ""
+            self.archiveFileName = ""
+            self.archiveError = ""
+            self.isArchiving = false
+            self.packagePrices = [:]
+            self.pricesCountryCode = "__not_loaded__"
             self.payment = PresupuestoPaymentForm()
             self.go(to: 1)
         }
@@ -959,16 +1231,31 @@ final class PresupuestoViewController: DKScreenViewController {
     }
 
     private func share(_ channel: PresupuestoChannel, from source: UIView) {
-        let item = PresupuestoShareItem(item: message(for: channel), subject: DK.tr("Presupuesto + Garantía + Manual de Uso.", "Quote + Warranty + User Guide."), typeIdentifier: "public.plain-text")
-        let activity = UIActivityViewController(activityItems: [item], applicationActivities: nil)
-        activity.popoverPresentationController?.sourceView = source
-        activity.popoverPresentationController?.sourceRect = source.bounds
-        activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
-            guard let self = self, completed else { return }
-            if !self.sentChannels.contains(channel) { self.sentChannels.append(channel) }
-            self.rebuild()
-            self.toast(DK.trf("Enviado por %1$@", "Sent via %1$@", channel.name))
+        guard !archiveId.isEmpty else {
+            toast(DK.tr("Dokument nie został jeszcze zapisany w archiwum. Ponów zapis i spróbuj ponownie.", "The document is not in the cloud archive yet. Retry the archive and try again."))
+            return
         }
-        present(activity, animated: true)
+        let subject = package == .completo
+            ? DK.tr("Presupuesto + Garantía + Manual de Uso.", "Quote + Warranty + User Guide.")
+            : DK.tr("Presupuesto.", "Quote.")
+        let item = PresupuestoShareItem(item: message(for: channel), subject: subject, typeIdentifier: "public.plain-text")
+        let types = package == .completo ? ["presupuesto", "garantia", "manual"] : ["presupuesto"]
+        downloadArchiveFiles(id: archiveId, documentTypes: types) { [weak self, weak source] files in
+            guard let self = self, let files = files else {
+                self?.toast(DK.tr("Nie udało się pobrać załączników. Spróbuj ponownie.", "Could not download the attachments. Please retry."))
+                return
+            }
+            let activityItems: [Any] = [item] + files.map { $0 as Any }
+            let activity = UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+            activity.popoverPresentationController?.sourceView = source ?? self.view
+            activity.popoverPresentationController?.sourceRect = source?.bounds ?? self.view.bounds
+            activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
+                guard let self = self, completed else { return }
+                if !self.sentChannels.contains(channel) { self.sentChannels.append(channel) }
+                self.rebuild()
+                self.toast(DK.trf("Enviado por %1$@", "Sent via %1$@", channel.name))
+            }
+            self.present(activity, animated: true)
+        }
     }
 }
