@@ -1032,3 +1032,15 @@
 "Powiadomienia wyłączone" = "Сповіщення вимкнено";
 "Subskrypcja aktywna ✅" = "Підписка активна ✅";
 "Anuluj subskrypcję" = "Скасувати підписку";
+
+/* AI Receptionist: call forwarding and recording */
+"Numer Recepcjonistki AI (cel przekierowania)" = "Номер AI-адміністратора (ціль переадресації)";
+"Kiedy przekierować" = "Коли переадресовувати";
+"Gdy nie odbieram" = "Коли я не відповідаю";
+"Od razu wszystkie" = "Усі одразу";
+"Sprawdź połączenie testowe" = "Перевірити тестовий виклик";
+"Potwierdzenie operatora" = "Підтвердження оператора";
+"Recepcjonistka aktywna" = "AI-адміністратор активний";
+"Brak numeru telefonu" = "Немає номера телефону";
+"Nagranie rozmowy" = "Запис дзвінка";
+"Odtwórz ponownie" = "Відтворити знову";
