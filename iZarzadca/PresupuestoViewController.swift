@@ -339,6 +339,19 @@ private final class PresupuestoShareItem: NSObject, UIActivityItemSource {
     }
 }
 
+private struct PresupuestoPreparedPayment {
+    let package: PresupuestoPackage
+    let paymentIntentId: String
+    let clientSecret: String
+    let customerId: String
+    let ephemeralKeySecret: String
+    let publishableKey: String
+    let amountMinor: Int
+    let currency: String
+    let companyEmail: String
+    let clientEmail: String
+}
+
 // MARK: - Screen
 
 final class PresupuestoViewController: DKScreenViewController {
@@ -355,6 +368,8 @@ final class PresupuestoViewController: DKScreenViewController {
     /// Set once Stripe completes but backend confirmation has not succeeded yet,
     /// so a retry re-confirms instead of charging the card a second time.
     private var pendingPaymentIntentId = ""
+    private var preparedPayment: PresupuestoPreparedPayment?
+    private var isPreparingPrice = false
     private var transaction = ""
     private var sentChannels: [PresupuestoChannel] = []
 
@@ -406,6 +421,7 @@ final class PresupuestoViewController: DKScreenViewController {
         step = newStep
         rebuild()
         scrollView.setContentOffset(.zero, animated: false)
+        if newStep == 3 { preparePaymentIntentForDisplay() }
     }
 
     override func buildContent() -> [UIView] {
@@ -680,6 +696,15 @@ final class PresupuestoViewController: DKScreenViewController {
 
     private func paymentStep() -> [UIView] {
         let chosen = package ?? .inicio
+        let preparedMatches = preparedPayment.map {
+            $0.package == chosen &&
+            $0.companyEmail == payment.emailCompany.trimmingCharacters(in: .whitespacesAndNewlines) &&
+            $0.clientEmail == payment.emailClient.trimmingCharacters(in: .whitespacesAndNewlines)
+        } ?? false
+        let amount = preparedMatches ? formatPackagePrice(preparedPayment!.amountMinor, currency: preparedPayment!.currency) : nil
+        let priceText = amount ?? (isPreparingPrice
+            ? DK.tr("Calculando precio...", "Calculating price...")
+            : DK.tr("El precio se calculará antes del pago", "Price will be calculated before payment"))
         let companyMail = DKTextField(placeholder: DK.tr("E-mail", "Email"), text: payment.emailCompany, keyboard: .emailAddress)
         companyMail.autocapitalizationType = .none
         companyMail.onChange = { [weak self] in self?.payment.emailCompany = $0 }
@@ -687,7 +712,7 @@ final class PresupuestoViewController: DKScreenViewController {
         clientMail.autocapitalizationType = .none
         clientMail.onChange = { [weak self] in self?.payment.emailClient = $0 }
 
-        let summary = "\(DK.tr("Resumen", "Summary")): \(chosen == .completo ? DK.tr("COMPLETO", "COMPLETE") + " — 3 " + DK.tr("documentos", "documents") : DK.tr("INICIO", "START") + " — 1 " + DK.tr("documento", "document")) · \(chosen.chargePrice)"
+        let summary = "(DK.tr("Resumen", "Summary")): (chosen == .completo ? DK.tr("COMPLETO", "COMPLETE") + " — 3 " + DK.tr("documentos", "documents") : DK.tr("INICIO", "START") + " — 1 " + DK.tr("documento", "document")) · (priceText)"
         let paymentCard = DKCard([
             DK.label(DK.tr("4 - Pagar para generar y enviar por e-mail", "4 - Pay to generate and email"), size: 16, weight: .bold),
             DK.label(DK.tr("Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente.", "After payment is confirmed, the full document is released and emailed automatically."), size: 12, color: DK.muted),
@@ -701,10 +726,22 @@ final class PresupuestoViewController: DKScreenViewController {
         ], spacing: 10)
 
         let back = DKButton(title: DK.tr("Wstecz", "Back"), style: .outline)
-        back.isEnabled = !isPaying
+        back.isEnabled = !isPaying && !isPreparingPrice
         back.onTap = { [weak self] in self?.go(to: 2) }
-        let pay = DKButton(title: isPaying ? DK.tr("Procesando pago...", "Processing payment…") : DK.trf("Pagar %1$@", "Pay %1$@", chosen.chargePrice), symbol: isPaying ? nil : "lock")
-        pay.isEnabled = !isPaying
+        let payTitle: String
+        if isPaying {
+            payTitle = DK.tr("Procesando pago...", "Processing payment…")
+        } else if !pendingPaymentIntentId.isEmpty {
+            payTitle = DK.tr("Confirmar pago", "Confirm payment")
+        } else if isPreparingPrice {
+            payTitle = DK.tr("Calculando precio...", "Calculating price...")
+        } else if let amount = amount {
+            payTitle = DK.trf("Pagar %1$@", "Pay %1$@", amount)
+        } else {
+            payTitle = DK.tr("Actualizar precio", "Update price")
+        }
+        let pay = DKButton(title: payTitle, symbol: isPaying ? nil : "lock")
+        pay.isEnabled = !isPaying && !isPreparingPrice
         pay.onTap = { [weak self] in self?.pay() }
         return [paymentCard, DK.hstack([back, pay], spacing: 8, distribution: .fillEqually)]
     }
@@ -735,24 +772,52 @@ final class PresupuestoViewController: DKScreenViewController {
         ]
     }
 
-    private func pay() {
-        view.endEditing(true)
+    private func formatPackagePrice(_ amountMinor: Int, currency: String) -> String {
+        let code = currency.uppercased()
+        let zeroDecimalCurrencies: Set<String> = ["CLP", "JPY", "KRW", "VND"]
+        let divisor = zeroDecimalCurrencies.contains(code) ? 1.0 : 100.0
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .currency
+        formatter.currencyCode = code
+        formatter.locale = Locale.current
+        formatter.minimumFractionDigits = zeroDecimalCurrencies.contains(code) ? 0 : 2
+        formatter.maximumFractionDigits = zeroDecimalCurrencies.contains(code) ? 0 : 2
+        return formatter.string(from: NSNumber(value: Double(amountMinor) / divisor)) ?? "\(Double(amountMinor) / divisor) \(code)"
+    }
+
+    private func cancelPaymentIntent(_ paymentIntentId: String) {
+        guard !paymentIntentId.isEmpty,
+              let token = Helper.getToken(),
+              let url = URL(string: IZURL.secureBaseWebServiceUrl + "/api/Presupuesto/CancelPayment") else { return }
+        AlamofireSessionManager.sharedInstance
+            .request(url, method: .post, parameters: ["paymentIntentId": paymentIntentId],
+                     encoding: JSONEncoding.default,
+                     headers: ["Authorization": token, "Content-Type": ContentType.json])
+    }
+
+    /// Creates a non-charging, server-priced PaymentIntent before the customer
+    /// pays, so the exact country/package amount is visible on the payment step.
+    private func preparePaymentIntentForDisplay() {
+        guard step == 3, let chosen = package else { return }
         let companyEmail = payment.emailCompany.trimmingCharacters(in: .whitespacesAndNewlines)
         let clientEmail = payment.emailClient.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !companyEmail.contains("@") { return toast(DK.tr("Ingresa el e-mail de la empresa", "Enter a valid company email")) }
-        if !clientEmail.contains("@") { return toast(DK.tr("Ingresa el e-mail del cliente", "Enter a valid customer email")) }
-        let chosen = package ?? .inicio
-        isPaying = true
+        guard companyEmail.contains("@"), clientEmail.contains("@") else { return }
+        if let prepared = preparedPayment,
+           prepared.package == chosen,
+           prepared.companyEmail == companyEmail,
+           prepared.clientEmail == clientEmail { return }
+        if isPreparingPrice { return }
+
+        let oldId = preparedPayment?.paymentIntentId
+        preparedPayment = nil
+        isPreparingPrice = true
         rebuild()
-        // Stripe already took the money but confirmation failed earlier:
-        // re-confirm only, never create a second charge.
-        if !pendingPaymentIntentId.isEmpty {
-            confirmPayment(paymentIntentId: pendingPaymentIntentId, chosen: chosen)
-            return
-        }
+        if let oldId = oldId { cancelPaymentIntent(oldId) }
         guard let token = Helper.getToken(),
               let url = IZURL.presupuestoCreatePaymentIntentEndpoint else {
-            finishPayingWithError(Constants.defaultErrorMessage)
+            isPreparingPrice = false
+            rebuild()
+            toast(Constants.defaultErrorMessage)
             return
         }
         let headers = ["Authorization": token, "Content-Type": ContentType.json]
@@ -761,55 +826,100 @@ final class PresupuestoViewController: DKScreenViewController {
                      encoding: JSONEncoding.default, headers: headers)
             .responseJSON { [weak self] response in
                 guard let self = self else { return }
+                self.isPreparingPrice = false
                 let statusCode = response.response?.statusCode ?? 0
                 if statusCode == 401 {
                     Helper.removeTokenInfo()
-                    self.finishPayingWithError(Constants.defaultErrorMessage)
+                    self.rebuild()
+                    self.toast(Constants.defaultErrorMessage)
                     return
                 }
-                guard response.result.isSuccess, let raw = response.result.value else {
-                    self.finishPayingWithError("No se pudo iniciar el pago. Inténtalo de nuevo.")
-                    return
-                }
-                let json = JSON(raw)
-                if statusCode >= 400 {
-                    let msg = json["message"].string ?? json["Message"].string
-                        ?? "No se pudo iniciar el pago. Inténtalo de nuevo."
-                    self.finishPayingWithError(msg)
-                    return
-                }
+                let json = response.result.value.map { JSON($0) } ?? JSON.null
                 let clientSecret = json["clientSecret"].string
                     ?? json["paymentIntentClientSecret"].string ?? ""
-                // PaymentIntent id is the part of the client secret before "_secret_".
-                let paymentIntentId = json["paymentIntentId"].string ?? json["id"].string
+                let paymentIntentId = json["paymentIntentId"].string
+                    ?? json["id"].string
                     ?? clientSecret.components(separatedBy: "_secret_").first ?? ""
+                let amountMinor = json["amountMinor"].int ?? json["amountCents"].int
+                let currency = (json["currency"].string ?? "").uppercased()
                 let serverKey = (json["publishableKey"].string ?? "")
                     .trimmingCharacters(in: .whitespacesAndNewlines)
                 let publishableKey = !serverKey.isEmpty ? serverKey : Constants.stripePublishableKey
                 let customerId = json["customer"]["id"].string
                     ?? json["customer"].string
                     ?? json["customerId"].string
-                    ?? json["stripeCustomerId"].string
-                    ?? ""
+                    ?? json["stripeCustomerId"].string ?? ""
                 let ephemeralKeySecret = json["customer"]["ephemeralKeySecret"].string
                     ?? json["ephemeralKeySecret"].string
                     ?? json["ephemeralKey"].string
-                    ?? json["customerEphemeralKeySecret"].string
-                    ?? ""
-                guard !clientSecret.isEmpty else {
-                    self.finishPayingWithError("No se pudo iniciar el pago. Inténtalo de nuevo.")
+                    ?? json["customerEphemeralKeySecret"].string ?? ""
+                guard response.result.isSuccess, (200...299).contains(statusCode),
+                      !clientSecret.isEmpty, !paymentIntentId.isEmpty,
+                      let amountMinor = amountMinor, !currency.isEmpty else {
+                    let message = json["message"].string ?? json["Message"].string
+                        ?? DK.tr("No se pudo calcular el precio. Inténtalo de nuevo.", "Could not calculate the price. Try again.")
+                    self.rebuild()
+                    self.toast(message)
                     return
                 }
-                if !publishableKey.isEmpty {
-                    StripeAPI.defaultPublishableKey = publishableKey
-                    STPAPIClient.shared.publishableKey = publishableKey
+                let stillCurrent = self.step == 3 && self.package == chosen &&
+                    self.payment.emailCompany.trimmingCharacters(in: .whitespacesAndNewlines) == companyEmail &&
+                    self.payment.emailClient.trimmingCharacters(in: .whitespacesAndNewlines) == clientEmail
+                guard stillCurrent else {
+                    self.cancelPaymentIntent(paymentIntentId)
+                    return
                 }
-                self.presentStripeSheet(clientSecret: clientSecret,
-                                        paymentIntentId: paymentIntentId,
-                                        customerId: customerId,
-                                        ephemeralKeySecret: ephemeralKeySecret,
-                                        chosen: chosen)
+                self.preparedPayment = PresupuestoPreparedPayment(
+                    package: chosen,
+                    paymentIntentId: paymentIntentId,
+                    clientSecret: clientSecret,
+                    customerId: customerId,
+                    ephemeralKeySecret: ephemeralKeySecret,
+                    publishableKey: publishableKey,
+                    amountMinor: amountMinor,
+                    currency: currency,
+                    companyEmail: companyEmail,
+                    clientEmail: clientEmail
+                )
+                self.rebuild()
             }
+    }
+
+    private func pay() {
+        view.endEditing(true)
+        let companyEmail = payment.emailCompany.trimmingCharacters(in: .whitespacesAndNewlines)
+        let clientEmail = payment.emailClient.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !companyEmail.contains("@") {
+            return toast(DK.tr("Ingresa el e-mail de la empresa", "Enter a valid company email"))
+        }
+        if !clientEmail.contains("@") {
+            return toast(DK.tr("Ingresa el e-mail del cliente", "Enter a valid customer email"))
+        }
+        let chosen = package ?? .inicio
+        // Stripe already took the money but backend confirmation failed:
+        // re-confirm only, never create a second charge.
+        if !pendingPaymentIntentId.isEmpty {
+            isPaying = true
+            rebuild()
+            confirmPayment(paymentIntentId: pendingPaymentIntentId, chosen: chosen)
+            return
+        }
+        guard let prepared = preparedPayment,
+              prepared.package == chosen,
+              prepared.companyEmail == companyEmail,
+              prepared.clientEmail == clientEmail else {
+            preparePaymentIntentForDisplay()
+            toast(DK.tr("El precio se está actualizando. Revísalo y vuelve a tocar Pagar.",
+                        "The server price is being refreshed. Review it, then tap Pay again."))
+            return
+        }
+        isPaying = true
+        rebuild()
+        presentStripeSheet(clientSecret: prepared.clientSecret,
+                           paymentIntentId: prepared.paymentIntentId,
+                           customerId: prepared.customerId,
+                           ephemeralKeySecret: prepared.ephemeralKeySecret,
+                           chosen: chosen)
     }
 
     private func presentStripeSheet(clientSecret: String, paymentIntentId: String,
@@ -848,10 +958,14 @@ final class PresupuestoViewController: DKScreenViewController {
                 self.pendingPaymentIntentId = paymentIntentId
                 self.confirmPayment(paymentIntentId: paymentIntentId, chosen: chosen)
             case .canceled:
+                self.cancelPaymentIntent(paymentIntentId)
+                self.preparedPayment = nil
                 self.isPaying = false
                 self.rebuild()
                 self.toast(DK.tr("Pago cancelado. No se realizó ningún cargo.", "Payment cancelled. You were not charged."))
             case .failed:
+                self.cancelPaymentIntent(paymentIntentId)
+                self.preparedPayment = nil
                 self.finishPayingWithError(DK.tr("El pago no se completó. Revisa los datos e inténtalo de nuevo.", "Payment was not completed. Check your details and try again."))
             }
         }
@@ -888,6 +1002,7 @@ final class PresupuestoViewController: DKScreenViewController {
                 }
                 self.isPaying = false
                 self.pendingPaymentIntentId = ""
+                self.preparedPayment = nil
                 self.transaction = json["transactionId"].string
                     ?? json["paymentIntentId"].string
                     ?? paymentIntentId
@@ -952,6 +1067,8 @@ final class PresupuestoViewController: DKScreenViewController {
             self.sentChannels = []
             self.transaction = ""
             self.pendingPaymentIntentId = ""
+            if let prepared = self.preparedPayment { self.cancelPaymentIntent(prepared.paymentIntentId) }
+            self.preparedPayment = nil
             self.payment = PresupuestoPaymentForm()
             self.go(to: 1)
         }
