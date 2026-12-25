@@ -730,7 +730,7 @@ final class PresupuestoViewController: DKScreenViewController {
         ], spacing: 10)
 
         let back = DKButton(title: DK.tr("Wstecz", "Back"), style: .outline)
-        back.isEnabled = !isPaying && !isPreparingPrice
+        back.isEnabled = !isPaying && !isPreparingPrice && pendingPaymentIntentId.isEmpty
         back.onTap = { [weak self] in self?.go(to: 2) }
         let payTitle: String
         if isPaying {
@@ -871,6 +871,7 @@ final class PresupuestoViewController: DKScreenViewController {
                     self.payment.emailClient.trimmingCharacters(in: .whitespacesAndNewlines) == clientEmail
                 guard stillCurrent else {
                     self.cancelPaymentIntent(paymentIntentId)
+                    self.rebuild()
                     return
                 }
                 self.preparedPayment = PresupuestoPreparedPayment(
