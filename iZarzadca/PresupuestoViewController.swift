@@ -855,6 +855,19 @@ final class PresupuestoViewController: DKScreenViewController {
                     self.finishPayingWithError(msg)
                     return
                 }
+                if let amount = json["amountMinor"].int64,
+                   let currency = json["currency"].string?.uppercased(), !currency.isEmpty {
+                    let returnedPrice = PresupuestoPriceInfo(amountMinor: amount, currency: currency)
+                    if let shownPrice = self.packagePrices[chosen.apiValue],
+                       (shownPrice.amountMinor != amount || shownPrice.currency != currency) {
+                        self.packagePrices[chosen.apiValue] = returnedPrice
+                        self.isPaying = false
+                        self.rebuild()
+                        self.toast(DK.tr("Cena pakietu uległa zmianie. Sprawdź nową kwotę i ponów płatność.", "The package price changed. Review the updated amount and try again."))
+                        return
+                    }
+                    self.packagePrices[chosen.apiValue] = returnedPrice
+                }
                 let clientSecret = json["clientSecret"].string
                     ?? json["paymentIntentClientSecret"].string ?? ""
                 // PaymentIntent id is the part of the client secret before "_secret_".
