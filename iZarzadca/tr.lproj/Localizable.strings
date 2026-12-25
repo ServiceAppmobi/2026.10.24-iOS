@@ -995,3 +995,15 @@
 "Enviado por %1$@" = "%1$@ ile gönderildi";
 "Ingresa el e-mail de la empresa" = "Şirket e-postasını girin";
 "Ingresa el e-mail del cliente" = "Müşteri e-postasını girin";
+
+"Ładowanie…" = "Yükleniyor…";
+"Dane Recepcjonistki są niedostępne." = "Resepsiyon görevlisi verileri kullanılamıyor.";
+"Brak połączenia. Dane Recepcjonistki są niedostępne." = "Bağlantı yok. Resepsiyon görevlisi verileri kullanılamıyor.";
+"Podgląd głosu Gemini" = "Gemini ses önizlemesi";
+"Nie udało się pobrać próbki głosu z backendu. Sprawdź połączenie lub wdrożenie backendu." = "Gemini ses örneği yüklenemedi. Bağlantıyı veya sunucuyu kontrol edin.";
+"Pakiet Recepcjonistki" = "Resepsiyon paketi";
+"Ładowanie planów…" = "Paketler yükleniyor…";
+"Nie udało się pobrać cen dla Twojego kraju." = "Ülkeniz için fiyatlar yüklenemedi.";
+"Anulować subskrypcję?" = "Abonelik iptal edilsin mi?";
+"Limit minut wyczerpany" = "Dakika sınırına ulaşıldı";
+"Wybierz pakiet:" = "Bir paket seçin:";
