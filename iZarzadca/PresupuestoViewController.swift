@@ -371,6 +371,8 @@ final class PresupuestoViewController: DKScreenViewController {
     private var preparedPayment: PresupuestoPreparedPayment?
     private var isPreparingPrice = false
     private var confirmedPackagePrice = ""
+    private var currentPdfURL: URL?
+    private var documentInteractionController: UIDocumentInteractionController?
     private var transaction = ""
     private var sentChannels: [PresupuestoChannel] = []
 
@@ -584,8 +586,11 @@ final class PresupuestoViewController: DKScreenViewController {
                 self.go(to: 2)
             }
         }
+        let archive = DKButton(title: DK.tr("Todos los presupuestos guardados", "All saved quotes on this device"),
+                               symbol: "folder", style: .outline)
+        archive.onTap = { [weak self] in self?.showLocalArchive() }
         refreshTotals()
-        return [countryCard, DKCard(formViews, spacing: 10), preview, next]
+        return [countryCard, DKCard(formViews, spacing: 10), preview, archive, next]
     }
 
     private func renderTrades() {
@@ -1046,22 +1051,34 @@ final class PresupuestoViewController: DKScreenViewController {
 
     private func sendStep() -> [UIView] {
         let chosen = package ?? .inicio
+        let pdfURL = ensureLocalPDF()
         let paid = DKCard([
             DK.hstack([DK.spacer(), DKIconTile(symbol: "checkmark", tint: PresupuestoData.emerald, background: DK.greenSoft, size: 52), DK.spacer()]),
             DK.label(DK.tr("Pago confirmado", "Payment confirmed"), size: 18, weight: .bold, alignment: .center),
             DK.label(DK.trf("Transacción: %1$@", "Transaction: %1$@", transaction), size: 12, color: DK.muted, alignment: .center),
-            DK.label(DK.trf("Paquete %1$@ · %2$@", "Package %1$@ · %2$@", chosen.name, confirmedPackagePrice.isEmpty ? chosen.chargePrice : confirmedPackagePrice), size: 12, weight: .bold, color: DK.text, alignment: .center)
-        ], spacing: 6)
+            DK.label(DK.trf("Paquete %1$@ · %2$@", "Package %1$@ · %2$@", chosen.name, confirmedPackagePrice.isEmpty ? chosen.chargePrice : confirmedPackagePrice), size: 12, weight: .bold, color: DK.text, alignment: .center),
+            DK.label(pdfURL == nil
+                ? DK.tr("El pago está confirmado, pero no se pudo guardar el PDF. Inténtalo de nuevo.", "Payment is confirmed, but the PDF could not be saved. Try again.")
+                : DK.tr("PDF generado y guardado en este dispositivo.", "PDF generated and saved on this device."),
+                size: 12, color: DK.muted, alignment: .center)
+        ], spacing: 8)
 
         var sendViews: [UIView] = [
-            DK.label(DK.tr("Enviar documento", "Send document"), size: 16, weight: .bold),
-            DK.label(DK.trf("Enviados: %1$@", "Sent: %1$@", "\(sentChannels.count)") + (sentChannels.isEmpty ? "" : " · \(sentChannels.map { $0.name }.joined(separator: ", "))"), size: 12, color: DK.muted)
+            DK.label(DK.tr("Enviar documento", "Share document"), size: 16, weight: .bold),
+            DK.label(DK.tr("La entrega se confirma en la aplicación que elijas.", "Delivery is confirmed in the app you choose."), size: 12, color: DK.muted)
         ]
+        let open = DKButton(title: DK.tr("Abrir PDF", "Open PDF"), symbol: "doc.text", style: .outline)
+        open.isEnabled = pdfURL != nil
+        open.onTap = { [weak self] in self?.openLocalPDF() }
+        let archive = DKButton(title: DK.tr("Todos los presupuestos guardados", "All saved quotes on this device"), symbol: "folder", style: .outline)
+        archive.onTap = { [weak self] in self?.showLocalArchive() }
+        sendViews.append(open)
+        sendViews.append(archive)
+
         for channel in PresupuestoChannel.allCases {
-            let sent = sentChannels.contains(channel)
-            let button = DKButton(title: DK.trf("Enviar por %1$@", "Send via %1$@", channel.name) + (sent ? " · " + DK.tr("Enviado ✓", "Sent ✓") : ""),
+            let button = DKButton(title: DK.trf("Enviar por %1$@", "Share via %1$@", channel.name),
                                   symbol: channel == .email ? "envelope" : "message",
-                                  style: sent ? .soft(tint: DK.green, background: DK.greenSoft) : .soft(tint: DK.blue, background: DK.blueSoft))
+                                  style: .soft(tint: DK.blue, background: DK.blueSoft))
             button.onTap = { [weak self, weak button] in
                 guard let self = self, let button = button else { return }
                 self.share(channel, from: button)
@@ -1087,10 +1104,173 @@ final class PresupuestoViewController: DKScreenViewController {
             if let prepared = self.preparedPayment { self.cancelPaymentIntent(prepared.paymentIntentId) }
             self.preparedPayment = nil
             self.confirmedPackagePrice = ""
+            self.currentPdfURL = nil
             self.payment = PresupuestoPaymentForm()
             self.go(to: 1)
         }
         return [paid, DKCard(sendViews, spacing: 10), restart]
+    }
+
+    private func ensureLocalPDF() -> URL? {
+        if let url = currentPdfURL, FileManager.default.fileExists(atPath: url.path) { return url }
+        do {
+            let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            let directory = documents.appendingPathComponent("OffersQuotes", isDirectory: true)
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+            let safeNumber = form.docNumber.replacingOccurrences(of: "[^A-Za-z0-9_-]", with: "_", options: .regularExpression)
+            let url = directory.appendingPathComponent("quote_\(safeNumber)_\(stamp).pdf")
+            let pages: [(String, [String])] = [
+                ("PRESUPUESTO", [
+                    "Empresa: \(form.company)",
+                    "Identificación fiscal: \(form.taxId)",
+                    "Cliente: \(form.client)",
+                    "E-mail cliente: \(form.emailClient)",
+                    "WhatsApp: \(form.whatsapp)",
+                    "Dirección: \(form.address)",
+                    "Oficio: \(trade)",
+                    "País: \(country.name)",
+                    "Documento: \(form.docNumber)",
+                    "Fecha: \(form.date)",
+                    "Fecha de instalación: \(form.installDate)",
+                    "",
+                    "DETALLE DEL SERVICIO",
+                    *selected.map { "\($0.name) — $\(Self.money($0.price))" },
+                    "",
+                    "Mano de obra: $\(Self.money(Self.number(form.labor)))",
+                    "Materiales: $\(Self.money(Self.number(form.materials)))",
+                    "Descuento: $\(Self.money(Self.number(form.discount)))",
+                    "TOTAL: $\(Self.money(total))",
+                    "Forma de pago: \(form.paymentMethod)",
+                    "",
+                    "Normativa indicada para el país:",
+                    country.law
+                ]),
+                ("GARANTÍA DEL SERVICIO", [
+                    "Proveedor: \(form.company)",
+                    "Cliente: \(form.client)",
+                    "Servicio: \(trade)",
+                    "Documento: \(form.docNumber)",
+                    "",
+                    "Alcance cubierto",
+                    "La garantía se refiere a los trabajos y materiales descritos en el presupuesto aceptado.",
+                    "",
+                    "Condiciones",
+                    "El plazo, la cobertura y las exclusiones serán los acordados por escrito entre proveedor y cliente y los establecidos por la normativa aplicable.",
+                    "",
+                    "Conserva este documento y cualquier comprobante relacionado con el servicio.",
+                    "",
+                    "Marco normativo indicado:",
+                    country.law
+                ]),
+                ("MANUAL DE USO Y MANTENIMIENTO", [
+                    "Proveedor: \(form.company)",
+                    "Cliente: \(form.client)",
+                    "Servicio: \(trade)",
+                    "Dirección: \(form.address)",
+                    "",
+                    "Recomendaciones generales",
+                    "• Sigue las instrucciones del fabricante de los equipos y materiales instalados.",
+                    "• No manipules instalaciones eléctricas, de gas o equipos técnicos si no estás cualificado.",
+                    "• Conserva facturas, garantías y registros de mantenimiento.",
+                    "• Solicita una revisión profesional si detectas fugas, olores, calentamiento o funcionamiento anómalo.",
+                    "• Respeta los intervalos de mantenimiento indicados por el fabricante.",
+                    "",
+                    "Para consultas sobre el trabajo, contacta con el proveedor: \(form.company).",
+                    "Paquete: \(package?.name ?? "INICIO")",
+                    "Transacción: \(transaction)"
+                ])
+            ]
+            let bounds = CGRect(x: 0, y: 0, width: 612, height: 792)
+            let renderer = UIGraphicsPDFRenderer(bounds: bounds)
+            let data = renderer.pdfData { context in
+                for (index, page) in pages.enumerated() {
+                    context.beginPage()
+                    UIColor.white.setFill()
+                    context.cgContext.fill(bounds)
+                    PresupuestoData.deepBlue.setFill()
+                    context.cgContext.fill(CGRect(x: 0, y: 0, width: bounds.width, height: 88))
+                    let headerAttributes: [NSAttributedString.Key: Any] = [
+                        .font: UIFont.boldSystemFont(ofSize: 17),
+                        .foregroundColor: UIColor.white
+                    ]
+                    ("ServiceApp · OFFERS & QUOTES" as NSString).draw(at: CGPoint(x: 48, y: 20), withAttributes: headerAttributes)
+                    (page.0 as NSString).draw(at: CGPoint(x: 48, y: 52), withAttributes: [
+                        .font: UIFont.boldSystemFont(ofSize: 14), .foregroundColor: UIColor.white
+                    ])
+                    var y: CGFloat = 112
+                    for paragraph in page.1 {
+                        if paragraph.isEmpty { y += 7; continue }
+                        let attributes: [NSAttributedString.Key: Any] = [
+                            .font: UIFont.systemFont(ofSize: 10.5),
+                            .foregroundColor: UIColor.darkText
+                        ]
+                        let rect = (paragraph as NSString).boundingRect(
+                            with: CGSize(width: 516, height: .greatestFiniteMagnitude),
+                            options: [.usesLineFragmentOrigin, .usesFontLeading],
+                            attributes: attributes, context: nil
+                        )
+                        if y + rect.height > 750 { break }
+                        (paragraph as NSString).draw(in: CGRect(x: 48, y: y, width: 516, height: rect.height), withAttributes: attributes)
+                        y += rect.height + 7
+                    }
+                    UIColor.lightGray.setStroke()
+                    context.cgContext.move(to: CGPoint(x: 48, y: 766))
+                    context.cgContext.addLine(to: CGPoint(x: 564, y: 766))
+                    context.cgContext.strokePath()
+                    ("Transacción: \(transaction)" as NSString).draw(at: CGPoint(x: 48, y: 774), withAttributes: [
+                        .font: UIFont.systemFont(ofSize: 8), .foregroundColor: UIColor.gray
+                    ])
+                    ("Página \(index + 1)" as NSString).draw(at: CGPoint(x: 510, y: 774), withAttributes: [
+                        .font: UIFont.systemFont(ofSize: 8), .foregroundColor: UIColor.gray
+                    ])
+                }
+            }
+            try data.write(to: url, options: .atomic)
+            currentPdfURL = url
+            return url
+        } catch {
+            toast(DK.tr("No se pudo guardar el PDF. Inténtalo de nuevo.", "Could not save the PDF. Try again."))
+            return nil
+        }
+    }
+
+    private func showLocalArchive() {
+        let directory = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("OffersQuotes", isDirectory: true)
+        let urls = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.contentModificationDateKey], options: [.skipsHiddenFiles]))?
+            .filter { $0.pathExtension.lowercased() == "pdf" }
+            .sorted { ($0.lastPathComponent) > ($1.lastPathComponent) } ?? []
+        guard !urls.isEmpty else {
+            toast(DK.tr("Todavía no hay presupuestos guardados en este dispositivo.", "No quotes have been saved on this device yet."))
+            return
+        }
+        let alert = UIAlertController(title: DK.tr("Presupuestos guardados", "Saved quotes on this device"), message: nil, preferredStyle: .actionSheet)
+        for url in urls.prefix(12) {
+            alert.addAction(UIAlertAction(title: url.deletingPathExtension().lastPathComponent, style: .default) { [weak self] _ in
+                self?.presentLocalPDF(url)
+            })
+        }
+        alert.addAction(UIAlertAction(title: DK.tr("Cancelar", "Cancel"), style: .cancel))
+        if let popover = alert.popoverPresentationController {
+            popover.sourceView = scrollView
+            popover.sourceRect = CGRect(x: scrollView.bounds.midX, y: scrollView.bounds.midY, width: 1, height: 1)
+        }
+        present(alert, animated: true)
+    }
+
+    private func openLocalPDF() {
+        guard let url = ensureLocalPDF() else { return }
+        presentLocalPDF(url)
+    }
+
+    private func presentLocalPDF(_ url: URL) {
+        let controller = UIDocumentInteractionController(url: url)
+        controller.delegate = self
+        documentInteractionController = controller
+        if !controller.presentPreview(animated: true) {
+            controller.presentOptionsMenu(from: view.bounds, in: view, animated: true)
+        }
     }
 
     private func share(_ channel: PresupuestoChannel, from source: UIView) {
