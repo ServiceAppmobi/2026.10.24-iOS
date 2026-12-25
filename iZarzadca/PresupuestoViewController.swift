@@ -1176,7 +1176,7 @@ final class PresupuestoViewController: DKScreenViewController {
             DK.label(isArchiving ? DK.tr("Guardando en el archivo seguro…", "Saving to secure cloud archive…")
                       : (!archiveId.isEmpty ? DK.trf("Archivado: %1$@", "Archived: %1$@", archiveFileName)
                          : (!archiveError.isEmpty ? archiveError : DK.tr("El documento se sincroniza con el archivo de tu cuenta.", "The document is syncing to your account archive."))),
-                     size: 11, color: DK.muted)
+                     size: 11, color: DK.muted),
             DK.label(DK.trf("Enviados: %1$@", "Sent: %1$@", "\(sentChannels.count)") + (sentChannels.isEmpty ? "" : " · \(sentChannels.map { $0.name }.joined(separator: ", "))"), size: 12, color: DK.muted)
         ]
         if !archiveId.isEmpty {
