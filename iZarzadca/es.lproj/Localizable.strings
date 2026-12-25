@@ -1036,3 +1036,9 @@
 "Guardar documentos" = "Guardar documentos";
 "4 - Pagar para generar y enviar por e-mail" = "4 - Paga para generar y enviar por correo electrónico";
 "Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "Al confirmar el pago, el documento completo se habilita y se envía automáticamente por correo electrónico.";
+"Przekieruj rozmowy do Recepcjonistki AI" = "Desviar llamadas a la recepcionista IA";
+"Wyłącz przekierowanie" = "Desactivar el desvío";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "El desvío está configurado. La recepcionista IA atenderá las llamadas entrantes.";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "Todavía no se ha detectado ninguna llamada desviada. Llama a tu número de empresa desde otro teléfono e inténtalo de nuevo.";
+"Brak numeru recepcjonistki" = "Número de la recepcionista no disponible";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "El servidor no proporcionó el número de la recepcionista IA. Comprueba la conexión e inténtalo de nuevo. No se utiliza el número de tu empresa como destino.";
