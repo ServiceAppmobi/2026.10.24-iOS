@@ -445,3 +445,15 @@
 "Powiadomienia wyłączone" = "Powiadomienia wyłączone";
 "Subskrypcja aktywna ✅" = "Subskrypcja aktywna ✅";
 "Anuluj subskrypcję" = "Anuluj subskrypcję";
+
+/* AI Receptionist: call forwarding and recording */
+"Numer Recepcjonistki AI (cel przekierowania)" = "Numer Recepcjonistki AI (cel przekierowania)";
+"Kiedy przekierować" = "Kiedy przekierować";
+"Gdy nie odbieram" = "Gdy nie odbieram";
+"Od razu wszystkie" = "Od razu wszystkie";
+"Sprawdź połączenie testowe" = "Sprawdź połączenie testowe";
+"Potwierdzenie operatora" = "Potwierdzenie operatora";
+"Recepcjonistka aktywna" = "Recepcjonistka aktywna";
+"Brak numeru telefonu" = "Brak numeru telefonu";
+"Nagranie rozmowy" = "Nagranie rozmowy";
+"Odtwórz ponownie" = "Odtwórz ponownie";
