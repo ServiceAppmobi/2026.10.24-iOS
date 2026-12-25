@@ -23,7 +23,6 @@ class OrderServiceStep5ViewController: UIViewController, MKMapViewDelegate {
     var endDate: String?
     var serviceAddress: Address?
     var placeType: PlaceType = PlaceType.MyAddress
-    private let serviceAddressGeocoder = CLGeocoder()
     var serviceProviders = [ServiceProvider]()
     var issueDescription = ""
     var selectedIndexPath: IndexPath?
@@ -135,41 +134,6 @@ class OrderServiceStep5ViewController: UIViewController, MKMapViewDelegate {
     }
 
     @objc func loadServiceProviders() {
-        // The manually entered address has no coordinates yet. Resolve it on
-        // device and send lat/lng to the API so provider-radius filtering uses
-        // the selected service address, not the user's saved home location.
-        if placeType == .OtherAddress, serviceAddress?.coordinates == nil {
-            let address = [
-                [serviceAddress?.street, serviceAddress?.number].compactMap { $0 }.joined(separator: " "),
-                serviceAddress?.postalCode,
-                serviceAddress?.city,
-                serviceAddress?.country
-            ].compactMap { $0 }.filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-             .joined(separator: ", ")
-            guard !address.isEmpty else {
-                refreshControl.endRefreshing()
-                tableViewMessageText = NSLocalizedString("Nie udało się ustalić współrzędnych adresu.", comment: "")
-                updateEmptyState()
-                return
-            }
-            LoadingView.cover()
-            serviceAddressGeocoder.geocodeAddressString(address) { [weak self] placemarks, _ in
-                DispatchQueue.main.async {
-                    guard let self = self else { return }
-                    LoadingView.hide()
-                    guard let coordinate = placemarks?.first?.location?.coordinate else {
-                        self.refreshControl.endRefreshing()
-                        self.tableViewMessageText = NSLocalizedString("Nie udało się ustalić współrzędnych adresu.", comment: "")
-                        self.updateEmptyState()
-                        return
-                    }
-                    self.serviceAddress?.coordinates = coordinate
-                    self.loadServiceProviders()
-                }
-            }
-            return
-        }
-
         guard hasValidAddress else {
             refreshControl.endRefreshing()
             tableViewMessageText = NSLocalizedString("Nie został zdefiniowany adres. Wybierz inny.", comment: "")
@@ -201,10 +165,6 @@ class OrderServiceStep5ViewController: UIViewController, MKMapViewDelegate {
             parameters["street"] = serviceAddress?.street
             parameters["number"] = serviceAddress?.number
             parameters["postalCode"] = serviceAddress?.postalCode
-            if let coordinate = serviceAddress?.coordinates {
-                parameters["lat"] = String(coordinate.latitude)
-                parameters["lng"] = String(coordinate.longitude)
-            }
         default:
             break
         }
