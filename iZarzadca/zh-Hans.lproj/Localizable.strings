@@ -995,3 +995,15 @@
 "Enviado por %1$@" = "通过 %1$@ 发送";
 "Ingresa el e-mail de la empresa" = "请输入公司邮箱";
 "Ingresa el e-mail del cliente" = "请输入客户邮箱";
+
+"Ładowanie…" = "正在加载…";
+"Dane Recepcjonistki są niedostępne." = "接待员数据暂不可用。";
+"Brak połączenia. Dane Recepcjonistki są niedostępne." = "无法连接。接待员数据暂不可用。";
+"Podgląd głosu Gemini" = "Gemini 语音试听";
+"Nie udało się pobrać próbki głosu z backendu. Sprawdź połączenie lub wdrożenie backendu." = "无法加载 Gemini 语音示例。请检查网络连接或服务器。";
+"Pakiet Recepcjonistki" = "接待员套餐";
+"Ładowanie planów…" = "正在加载套餐…";
+"Nie udało się pobrać cen dla Twojego kraju." = "无法获取您所在国家/地区的价格。";
+"Anulować subskrypcję?" = "要取消订阅吗？";
+"Limit minut wyczerpany" = "通话分钟数已用完";
+"Wybierz pakiet:" = "选择套餐：";
