@@ -995,3 +995,15 @@
 "Enviado por %1$@" = "Надіслано через %1$@";
 "Ingresa el e-mail de la empresa" = "Введіть електронну пошту компанії";
 "Ingresa el e-mail del cliente" = "Введіть електронну пошту клієнта";
+
+"Ładowanie…" = "Завантаження…";
+"Dane Recepcjonistki są niedostępne." = "Дані адміністратора дзвінків недоступні.";
+"Brak połączenia. Dane Recepcjonistki są niedostępne." = "Немає з’єднання. Дані адміністратора дзвінків недоступні.";
+"Podgląd głosu Gemini" = "Попереднє прослуховування голосу Gemini";
+"Nie udało się pobrać próbki głosu z backendu. Sprawdź połączenie lub wdrożenie backendu." = "Не вдалося завантажити зразок голосу Gemini. Перевірте з’єднання або сервер.";
+"Pakiet Recepcjonistki" = "План віртуального адміністратора";
+"Ładowanie planów…" = "Завантаження планів…";
+"Nie udało się pobrać cen dla Twojego kraju." = "Не вдалося завантажити ціни для вашої країни.";
+"Anulować subskrypcję?" = "Скасувати підписку?";
+"Limit minut wyczerpany" = "Ліміт хвилин вичерпано";
+"Wybierz pakiet:" = "Виберіть план:";
