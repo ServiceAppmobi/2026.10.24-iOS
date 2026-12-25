@@ -1235,7 +1235,10 @@ final class PresupuestoViewController: DKScreenViewController {
             toast(DK.tr("Dokument nie został jeszcze zapisany w archiwum. Ponów zapis i spróbuj ponownie.", "The document is not in the cloud archive yet. Retry the archive and try again."))
             return
         }
-        let item = PresupuestoShareItem(item: message(for: channel), subject: DK.tr("Presupuesto + Garantía + Manual de Uso.", "Quote + Warranty + User Guide."), typeIdentifier: "public.plain-text")
+        let subject = package == .completo
+            ? DK.tr("Presupuesto + Garantía + Manual de Uso.", "Quote + Warranty + User Guide.")
+            : DK.tr("Presupuesto.", "Quote.")
+        let item = PresupuestoShareItem(item: message(for: channel), subject: subject, typeIdentifier: "public.plain-text")
         let types = package == .completo ? ["presupuesto", "garantia", "manual"] : ["presupuesto"]
         downloadArchiveFiles(id: archiveId, documentTypes: types) { [weak self, weak source] files in
             guard let self = self, let files = files else {
