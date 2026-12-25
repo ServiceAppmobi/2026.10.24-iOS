@@ -994,3 +994,15 @@
 "Enviado por %1$@" = "%1$@で送信";
 "Ingresa el e-mail de la empresa" = "会社のメールアドレスを入力してください";
 "Ingresa el e-mail del cliente" = "顧客のメールアドレスを入力してください";
+
+"Ładowanie…" = "読み込み中…";
+"Dane Recepcjonistki są niedostępne." = "受付データを利用できません。";
+"Brak połączenia. Dane Recepcjonistki są niedostępne." = "接続できません。受付データを利用できません。";
+"Podgląd głosu Gemini" = "Gemini音声プレビュー";
+"Nie udało się pobrać próbki głosu z backendu. Sprawdź połączenie lub wdrożenie backendu." = "Geminiの音声サンプルを取得できませんでした。接続またはサーバーを確認してください。";
+"Pakiet Recepcjonistki" = "受付プラン";
+"Ładowanie planów…" = "プランを読み込み中…";
+"Nie udało się pobrać cen dla Twojego kraju." = "お住まいの国の料金を取得できませんでした。";
+"Anulować subskrypcję?" = "サブスクリプションを解約しますか？";
+"Limit minut wyczerpany" = "通話時間の上限に達しました";
+"Wybierz pakiet:" = "プランを選択：";
