@@ -1032,3 +1032,15 @@
 "Powiadomienia wyłączone" = "Bildirimler devre dışı";
 "Subskrypcja aktywna ✅" = "Abonelik etkin ✅";
 "Anuluj subskrypcję" = "Aboneliği iptal et";
+
+/* AI Receptionist: call forwarding and recording */
+"Numer Recepcjonistki AI (cel przekierowania)" = "AI resepsiyon numarası (yönlendirme hedefi)";
+"Kiedy przekierować" = "Ne zaman yönlendirilsin";
+"Gdy nie odbieram" = "Yanıtlamadığımda";
+"Od razu wszystkie" = "Tüm aramalar hemen";
+"Sprawdź połączenie testowe" = "Test aramasını kontrol et";
+"Potwierdzenie operatora" = "Operatör onayı";
+"Recepcjonistka aktywna" = "AI resepsiyonist etkin";
+"Brak numeru telefonu" = "Telefon numarası yok";
+"Nagranie rozmowy" = "Arama kaydı";
+"Odtwórz ponownie" = "Yeniden oynat";
