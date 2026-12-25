@@ -62,6 +62,7 @@ class OrderServiceStep2ViewController: UIViewController, UITextFieldDelegate, UI
         Helper.AssignRevealMenuButton(self, menuButton: rightMenuButton, buttonBlueColor: true)
 
         buildModernStep2UI()
+        OrderServiceProgressHeader.install(on: self, step: 2)
         setCurrentDate()
 
         NotificationCenter.default.addObserver(
@@ -74,7 +75,7 @@ class OrderServiceStep2ViewController: UIViewController, UITextFieldDelegate, UI
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        navigationItem.title = NSLocalizedString("Zamówienie zlecenia", comment: "Tytul okienka do zamówienia zlecenia. Krok 2")
+        navigationItem.title = ""
         ServiceTheme.applyAndroidToolbarStyle(to: navigationController)
         navigationItem.leftBarButtonItem = ServiceTheme.makeAndroidBackButton(target: self, action: #selector(self.goBackToPreviousController(_:)))
     }
