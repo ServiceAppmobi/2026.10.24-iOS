@@ -1012,3 +1012,9 @@
 "Guardar documentos" = "書類を保存";
 "4 - Pagar para generar y enviar por e-mail" = "4 - 支払い後に生成してメール送信";
 "Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "支払いが確認されると、完全版の書類が公開され、自動的にメールで送信されます。";
+"Przekieruj rozmowy do Recepcjonistki AI" = "AI受付に電話を転送";
+"Wyłącz przekierowanie" = "転送をオフにする";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "電話転送が設定されました。着信はAI受付が応答します。";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "転送された通話がまだ検出されていません。別の電話から会社の番号に発信して、もう一度お試しください。";
+"Brak numeru recepcjonistki" = "受付番号を利用できません";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "サーバーからAI受付番号を取得できませんでした。接続を確認して再試行してください。会社の電話番号を転送先として使用することはありません。";
