@@ -187,11 +187,11 @@ enum ServiceAppI18n {
             "zh-Hans": "服务报价", "zh-Hant": "服務報價", "uk": "Пропозиції та кошториси"
         ],
         "quotes_price_country": [
-            "en": "Price depends on country", "pl": "Cena zależna od kraju", "de": "Preis je nach Land",
-            "es": "Precio según el país", "fr": "Prix selon le pays", "pt": "Preço conforme o país",
-            "nl": "Prijs afhankelijk van land", "it": "Prezzo in base al paese", "ru": "Цена зависит от страны",
-            "tr": "Fiyat ülkeye göre değişir", "ja": "価格は国によって異なります",
-            "zh-Hans": "价格因国家而异", "zh-Hant": "價格因國家而異", "uk": "Ціна залежить від країни"
+            "en": "Final price shown by Stripe", "pl": "Końcowa kwota widoczna w Stripe", "de": "Endbetrag wird in Stripe angezeigt",
+            "es": "Importe final mostrado en Stripe", "fr": "Montant final affiché par Stripe", "pt": "Valor final exibido pelo Stripe",
+            "nl": "Eindbedrag weergegeven door Stripe", "it": "Importo finale mostrato da Stripe", "ru": "Итоговая сумма отображается в Stripe",
+            "tr": "Son tutar Stripe üzerinde gösterilir", "ja": "最終金額はStripeに表示されます",
+            "zh-Hans": "最终金额将在 Stripe 中显示", "zh-Hant": "最終金額將在 Stripe 中顯示", "uk": "Підсумкова сума відображається у Stripe"
         ],
         "quotes_price_shown": [
             "en": "Amount shown by Stripe", "pl": "Kwota wyświetlana przez Stripe", "de": "Der von Stripe angezeigte Betrag",
