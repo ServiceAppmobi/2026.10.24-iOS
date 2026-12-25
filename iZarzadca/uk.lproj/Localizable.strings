@@ -1014,3 +1014,9 @@
 "4 - Pagar para generar y enviar por e-mail" = "4 — Сплатіть, щоб створити й надіслати електронною поштою";
 "Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "Після підтвердження оплати повний документ стане доступним і буде автоматично надісланий електронною поштою.";
 "Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Безпечна оплата через Stripe: дані картки вводяться лише у платіжному вікні Stripe.";
+"Przekieruj rozmowy do Recepcjonistki AI" = "Переадресувати дзвінки AI-адміністратору";
+"Wyłącz przekierowanie" = "Вимкнути переадресацію";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "Переадресацію налаштовано. Вхідні дзвінки прийматиме AI-адміністратор.";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "Переадресований дзвінок ще не виявлено. Зателефонуйте на робочий номер з іншого телефона й повторіть спробу.";
+"Brak numeru recepcjonistki" = "Номер адміністратора дзвінків недоступний";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "Сервер не повернув номер AI-адміністратора. Перевірте з’єднання та повторіть спробу. Робочий номер не використовується як номер призначення.";
