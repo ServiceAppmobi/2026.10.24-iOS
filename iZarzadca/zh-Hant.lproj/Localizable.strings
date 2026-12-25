@@ -1032,3 +1032,15 @@
 "Powiadomienia wyłączone" = "通知已關閉";
 "Subskrypcja aktywna ✅" = "訂閱已啟用 ✅";
 "Anuluj subskrypcję" = "取消訂閱";
+
+/* AI Receptionist: call forwarding and recording */
+"Numer Recepcjonistki AI (cel przekierowania)" = "AI 接待員號碼（轉接目標）";
+"Kiedy przekierować" = "何時轉接";
+"Gdy nie odbieram" = "無人接聽時";
+"Od razu wszystkie" = "立即轉接所有來電";
+"Sprawdź połączenie testowe" = "檢查測試來電";
+"Potwierdzenie operatora" = "電信業者確認";
+"Recepcjonistka aktywna" = "AI 接待員已啟用";
+"Brak numeru telefonu" = "沒有電話號碼";
+"Nagranie rozmowy" = "通話錄音";
+"Odtwórz ponownie" = "重新播放";
