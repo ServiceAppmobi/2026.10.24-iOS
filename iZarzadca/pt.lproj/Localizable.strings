@@ -1038,3 +1038,9 @@
 "4 - Pagar para generar y enviar por e-mail" = "4 - Pague para gerar e enviar por e-mail";
 "Al confirmar el pago, el sistema libera el documento completo y lo envía automáticamente." = "Após a confirmação do pagamento, o documento completo é disponibilizado e enviado automaticamente por e-mail.";
 "Bezpieczna płatność Stripe — dane karty wpisujesz tylko w oknie Stripe." = "Pagamento seguro com Stripe: os dados do cartão são introduzidos apenas na janela de pagamento Stripe.";
+"Przekieruj rozmowy do Recepcjonistki AI" = "Encaminhar chamadas para a rececionista IA";
+"Wyłącz przekierowanie" = "Desativar o reencaminhamento";
+"Przekierowanie zostało skonfigurowane. Rozmowy przychodzące będą odbierane przez Recepcjonistkę AI." = "O reencaminhamento está configurado. A rececionista IA atenderá as chamadas recebidas.";
+"Nie wykryto jeszcze przekierowanej rozmowy. Zadzwoń na swój numer firmowy z innego telefonu i spróbuj ponownie." = "Ainda não foi detetada uma chamada reencaminhada. Ligue para o número da sua empresa a partir de outro telefone e tente novamente.";
+"Brak numeru recepcjonistki" = "Número da rececionista indisponível";
+"Serwer nie zwrócił numeru AI Recepcjonistki. Sprawdź połączenie i spróbuj ponownie. Nie używamy numeru telefonu firmy jako numeru docelowego." = "O servidor não forneceu o número da rececionista IA. Verifique a ligação e tente novamente. O número da sua empresa não é usado como destino.";
