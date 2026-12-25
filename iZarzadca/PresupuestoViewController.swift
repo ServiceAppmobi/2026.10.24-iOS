@@ -742,26 +742,18 @@ final class PresupuestoViewController: DKScreenViewController {
     }
 
     // MARK: Step 3 — payment (real charge via Stripe PaymentSheet)
-    //
-    // Backend contract (no Presupuesto endpoint existed before this change):
-    //   POST /api/Presupuesto/CreatePaymentIntent
-    //     { plan, documentCount, companyEmail, clientEmail, company, client,
-    //       country, trade, docNumber, address, date, installDate, taxId,
-    //       whatsapp, paymentMethod, labor, materials, discount, total,
-    //       services: [{ name, price }] }
-    //     -> { paymentIntentId, clientSecret, customerId, ephemeralKeySecret,
-    //          publishableKey, amountMinor, currency, productId, priceId }
-    // The backend resolves amount/currency from the existing Stripe
-    // product/price already used by docs.serviceapp.mobi for plan+countryCode
-    // (e.g. INICIO/START 1 documento, COMPLETO 3 documentos); the app never
-    // sends or invents an amount, and PaymentSheet shows the backend amount.
-    //   POST /api/Presupuesto/ConfirmPayment
-    //     { paymentIntentId, plan, documentCount, companyEmail, clientEmail, ...document fields as above }
-    //     -> { paid, status, paymentIntentId, transactionId, emailSent }
-    // The backend must price `plan`+`countryCode` server-side from that
-    // existing Stripe price, verify the PaymentIntent with Stripe in ConfirmPayment,
-    // and only then generate + e-mail the document. Auth matches the existing
-    // Provider acceptance flow: Authorization token from Helper.getToken().
+    // Shared .NET 10 API contract:
+    //   POST /api/Presupuesto/Prices — server prices for the selected document country.
+    //   POST /api/Presupuesto/CreatePaymentIntent — creates a Stripe intent using
+    //     the same server-calculated amount and currency; the app never sets either.
+    //   POST /api/Presupuesto/ConfirmPayment — verifies owner, purpose, amount,
+    //     currency and paid package entitlement directly with Stripe.
+    //   POST /api/Presupuesto/Archive — stores one or three separate PDFs in
+    //     the authenticated provider's cloud archive after payment succeeds.
+    //   GET /api/Presupuesto/AllQuotes and /Download/{id}?documentType=...
+    //     list and retrieve only documents owned by the authenticated provider.
+    // Authentication uses the existing provider token from Helper.getToken().
+
 
     private func paymentStep() -> [UIView] {
         let chosen = package ?? .inicio
