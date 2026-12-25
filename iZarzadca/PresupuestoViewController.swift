@@ -1098,7 +1098,7 @@ final class PresupuestoViewController: DKScreenViewController {
                                        files: [URL] = [], completion: @escaping ([URL]?) -> Void) {
         guard index < documentTypes.count, let token = Helper.getToken(),
               let encodedType = documentTypes[index].addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
-              let url = URL(string: (IZURL.presupuestoAllQuotesEndpoint?.deletingLastPathComponent().absoluteString ?? "") + "/Download/\(id)?documentType=\(encodedType)") else {
+              let url = URL(string: IZURL.baseWebServiceUrl + "/api/Presupuesto/Download/\(id)?documentType=\(encodedType)") else {
             completion(files.isEmpty ? nil : files)
             return
         }
