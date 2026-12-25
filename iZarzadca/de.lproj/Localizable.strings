@@ -1030,3 +1030,15 @@
 "Powiadomienia wyłączone" = "Benachrichtigungen deaktiviert";
 "Subskrypcja aktywna ✅" = "Abonnement aktiv ✅";
 "Anuluj subskrypcję" = "Abonnement kündigen";
+
+/* AI Receptionist: call forwarding and recording */
+"Numer Recepcjonistki AI (cel przekierowania)" = "Nummer der KI-Rezeption (Weiterleitungsziel)";
+"Kiedy przekierować" = "Wann weiterleiten";
+"Gdy nie odbieram" = "Wenn ich nicht abnehme";
+"Od razu wszystkie" = "Sofort alle Anrufe";
+"Sprawdź połączenie testowe" = "Testanruf prüfen";
+"Potwierdzenie operatora" = "Bestätigung des Mobilfunkanbieters";
+"Recepcjonistka aktywna" = "KI-Rezeption aktiv";
+"Brak numeru telefonu" = "Keine Telefonnummer";
+"Nagranie rozmowy" = "Anrufaufzeichnung";
+"Odtwórz ponownie" = "Erneut abspielen";
