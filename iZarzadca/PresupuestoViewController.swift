@@ -363,7 +363,7 @@ final class PresupuestoViewController: DKScreenViewController {
     private var transaction = ""
     private var sentChannels: [PresupuestoChannel] = []
     private var packagePrices: [String: PresupuestoPriceInfo] = [:]
-    private var pricesCountryCode = ""
+    private var pricesCountryCode = "__not_loaded__"
     private var pricesLoading = false
     private var archiveId = ""
     private var archiveFileName = ""
@@ -1222,7 +1222,7 @@ final class PresupuestoViewController: DKScreenViewController {
             self.archiveError = ""
             self.isArchiving = false
             self.packagePrices = [:]
-            self.pricesCountryCode = ""
+            self.pricesCountryCode = "__not_loaded__"
             self.payment = PresupuestoPaymentForm()
             self.go(to: 1)
         }
