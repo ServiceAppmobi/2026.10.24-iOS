@@ -711,7 +711,8 @@ final class PresupuestoViewController: DKScreenViewController {
         let back = DKButton(title: DK.tr("Wstecz", "Back"), style: .outline)
         back.onTap = { [weak self] in self?.go(to: 1) }
         let next = DKButton(title: DK.tr("Continuar", "Continue"))
-        next.isEnabled = (package != nil)
+        next.isEnabled = package != nil && pricesCountryCode == country.code &&
+            packagePrices[package?.apiValue ?? ""] != nil
         next.onTap = { [weak self] in
             guard let self = self else { return }
             self.payment.emailCompany = self.form.emailCompany
@@ -777,7 +778,7 @@ final class PresupuestoViewController: DKScreenViewController {
         back.isEnabled = !isPaying
         back.onTap = { [weak self] in self?.go(to: 2) }
         let pay = DKButton(title: isPaying ? DK.tr("Procesando pago...", "Processing payment…") : DK.trf("Pagar %1$@", "Pay %1$@", chosen.chargePrice), symbol: isPaying ? nil : "lock")
-        pay.isEnabled = !isPaying
+        pay.isEnabled = !isPaying && packagePrices[chosen.apiValue] != nil
         pay.onTap = { [weak self] in self?.pay() }
         return [paymentCard, DK.hstack([back, pay], spacing: 8, distribution: .fillEqually)]
     }
@@ -1067,29 +1068,45 @@ final class PresupuestoViewController: DKScreenViewController {
             }
     }
 
-    private func downloadArchivedQuote(id: String, documentType: String) {
-        guard let token = Helper.getToken(),
-              let encodedType = documentType.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
-              let url = URL(string: (IZURL.presupuestoAllQuotesEndpoint?.deletingLastPathComponent().absoluteString ?? "") + "/Download/\(id)?documentType=\(encodedType)") else { return }
+    private func downloadArchiveFiles(id: String, documentTypes: [String], index: Int = 0,
+                                       files: [URL] = [], completion: @escaping ([URL]?) -> Void) {
+        guard index < documentTypes.count, let token = Helper.getToken(),
+              let encodedType = documentTypes[index].addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+              let url = URL(string: (IZURL.presupuestoAllQuotesEndpoint?.deletingLastPathComponent().absoluteString ?? "") + "/Download/\(id)?documentType=\(encodedType)") else {
+            completion(files.isEmpty ? nil : files)
+            return
+        }
         AlamofireSessionManager.sharedInstance
             .request(url, method: .get, headers: ["Authorization": token])
             .responseData { [weak self] response in
                 guard let self = self, let data = response.result.value,
                       (200...299).contains(response.response?.statusCode ?? 0) else {
-                    self?.toast(DK.tr("Nie udało się pobrać dokumentu.", "Could not download the document."))
+                    completion(nil)
                     return
                 }
-                let file = FileManager.default.temporaryDirectory.appendingPathComponent("Presupuesto-\(id).pdf")
+                let file = FileManager.default.temporaryDirectory
+                    .appendingPathComponent("Presupuesto-\(id)-\(documentTypes[index]).pdf")
                 do {
                     try data.write(to: file, options: .atomic)
-                    let activity = UIActivityViewController(activityItems: [file], applicationActivities: nil)
-                    activity.popoverPresentationController?.sourceView = self.view
-                    activity.popoverPresentationController?.sourceRect = self.view.bounds
-                    self.present(activity, animated: true)
+                    self.downloadArchiveFiles(id: id, documentTypes: documentTypes,
+                                              index: index + 1, files: files + [file], completion: completion)
                 } catch {
-                    self.toast(error.localizedDescription)
+                    completion(nil)
                 }
             }
+    }
+
+    private func downloadArchivedQuote(id: String, documentType: String) {
+        downloadArchiveFiles(id: id, documentTypes: [documentType]) { [weak self] files in
+            guard let self = self, let files = files else {
+                self?.toast(DK.tr("Nie udało się pobrać dokumentu.", "Could not download the document."))
+                return
+            }
+            let activity = UIActivityViewController(activityItems: files, applicationActivities: nil)
+            activity.popoverPresentationController?.sourceView = self.view
+            activity.popoverPresentationController?.sourceRect = self.view.bounds
+            self.present(activity, animated: true)
+        }
     }
 
     private func finishPayingWithError(_ message: String) {
@@ -1177,16 +1194,27 @@ final class PresupuestoViewController: DKScreenViewController {
     }
 
     private func share(_ channel: PresupuestoChannel, from source: UIView) {
-        let item = PresupuestoShareItem(item: message(for: channel), subject: DK.tr("Presupuesto + Garantía + Manual de Uso.", "Quote + Warranty + User Guide."), typeIdentifier: "public.plain-text")
-        let activity = UIActivityViewController(activityItems: [item], applicationActivities: nil)
-        activity.popoverPresentationController?.sourceView = source
-        activity.popoverPresentationController?.sourceRect = source.bounds
-        activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
-            guard let self = self, completed else { return }
-            if !self.sentChannels.contains(channel) { self.sentChannels.append(channel) }
-            self.rebuild()
-            self.toast(DK.trf("Enviado por %1$@", "Sent via %1$@", channel.name))
+        guard !archiveId.isEmpty else {
+            toast(DK.tr("Dokument nie został jeszcze zapisany w archiwum. Ponów zapis i spróbuj ponownie.", "The document is not in the cloud archive yet. Retry the archive and try again."))
+            return
         }
-        present(activity, animated: true)
+        let item = PresupuestoShareItem(item: message(for: channel), subject: DK.tr("Presupuesto + Garantía + Manual de Uso.", "Quote + Warranty + User Guide."), typeIdentifier: "public.plain-text")
+        let types = package == .completo ? ["presupuesto", "garantia", "manual"] : ["presupuesto"]
+        downloadArchiveFiles(id: archiveId, documentTypes: types) { [weak self, weak source] files in
+            guard let self = self, let files = files else {
+                self?.toast(DK.tr("Nie udało się pobrać załączników. Spróbuj ponownie.", "Could not download the attachments. Please retry."))
+                return
+            }
+            let activity = UIActivityViewController(activityItems: [item] + files, applicationActivities: nil)
+            activity.popoverPresentationController?.sourceView = source ?? self.view
+            activity.popoverPresentationController?.sourceRect = source?.bounds ?? self.view.bounds
+            activity.completionWithItemsHandler = { [weak self] _, completed, _, _ in
+                guard let self = self, completed else { return }
+                if !self.sentChannels.contains(channel) { self.sentChannels.append(channel) }
+                self.rebuild()
+                self.toast(DK.trf("Enviado por %1$@", "Sent via %1$@", channel.name))
+            }
+            self.present(activity, animated: true)
+        }
     }
 }
