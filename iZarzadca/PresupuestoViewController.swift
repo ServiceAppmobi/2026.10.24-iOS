@@ -1183,7 +1183,7 @@ final class PresupuestoViewController: DKScreenViewController {
             archiveButton.onTap = { [weak self] in self?.loadCloudArchive() }
             sendViews.append(archiveButton)
         } else if !isArchiving {
-            let retryArchive = DKButton(title: DK.tr("Ponów zapis w archiwum", "Retry cloud archive"), symbol: "cloud-upload", style: .outline)
+            let retryArchive = DKButton(title: DK.tr("Ponów zapis w archiwum", "Retry cloud archive"), symbol: "arrow.clockwise", style: .outline)
             retryArchive.onTap = { [weak self] in
                 guard let self = self, let chosen = self.package else { return }
                 self.archivePaidDocument(paymentIntentId: self.transaction, chosen: chosen)
