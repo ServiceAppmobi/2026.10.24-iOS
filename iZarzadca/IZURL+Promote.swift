@@ -37,6 +37,7 @@ extension IZURL {
     static let presupuestoPricesEndpoint = URL(string: baseWebServiceUrl + "/api/Presupuesto/Prices")
     static let presupuestoCreatePaymentIntentEndpoint = URL(string: baseWebServiceUrl + "/api/Presupuesto/CreatePaymentIntent")
     static let presupuestoConfirmPaymentEndpoint = URL(string: baseWebServiceUrl + "/api/Presupuesto/ConfirmPayment")
+    static let presupuestoCancelPaymentEndpoint = URL(string: baseWebServiceUrl + "/api/Presupuesto/CancelPayment")
     static let presupuestoArchiveEndpoint = URL(string: baseWebServiceUrl + "/api/Presupuesto/Archive")
     static let presupuestoAllQuotesEndpoint = URL(string: baseWebServiceUrl + "/api/Presupuesto/AllQuotes")
 
