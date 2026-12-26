@@ -15,6 +15,7 @@ on:
   push:
     branches:
       - build/payment-testflight
+      - main
   workflow_dispatch:
     inputs:
       upload_to_testflight:
