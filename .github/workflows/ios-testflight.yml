@@ -1,4 +1,4 @@
-name: iOS TestFlight
+name: iOS TestFlight 1.4.52
 
 # Builds the production iZarzadca target (bundle id com.izarzadca.bepro),
 # archives it, exports an IPA and uploads it to App Store Connect / TestFlight.
