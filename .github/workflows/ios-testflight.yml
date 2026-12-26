@@ -12,6 +12,9 @@ name: iOS TestFlight
 #                                      Xcode project (44KH5FVYA3)
 
 on:
+  push:
+    branches:
+      - build/payment-testflight
   workflow_dispatch:
     inputs:
       upload_to_testflight:
