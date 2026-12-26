@@ -198,8 +198,6 @@ final class PixPaymentViewController: UIViewController {
 
     enum Mode {
         case acceptance(orderId: String, acceptanceId: String)
-        case promotion(campaignId: String)
-        case receptionist(planId: String)
     }
 
     private let mode: Mode
@@ -224,7 +222,6 @@ final class PixPaymentViewController: UIViewController {
     private let statusLabel = UILabel()
 
     private var currentPixCode: String = ""
-    private var receptionistPaymentIntentId: String?
     private var pollTimer: Timer?
     private var isVerifying = false
     private var completed = false
@@ -467,48 +464,6 @@ final class PixPaymentViewController: UIViewController {
             return
         }
 
-        if case .receptionist(let planId) = mode {
-            LoadingView.cover()
-            Task { [weak self] in
-                guard let self else { return }
-                do {
-                    let pixSession = try await ReceptionistAPI.shared.createReceptionistPix(
-                        plan: planId,
-                        payerName: payerName,
-                        payerEmail: payerEmail,
-                        taxId: normalizedTaxId
-                    )
-                    await MainActor.run {
-                        LoadingView.hide()
-                        self.receptionistPaymentIntentId = pixSession.paymentIntentId
-                        if pixSession.status.lowercased() == "succeeded" || pixSession.status.lowercased() == "paid" {
-                            self.completed = true
-                            self.stopPolling()
-                            let paidCallback = self.onPaid
-                            self.dismiss(animated: true) { paidCallback() }
-                            return
-                        }
-                        guard !pixSession.pixCode.isEmpty else {
-                            self.showFormError(Constants.defaultErrorMessage)
-                            return
-                        }
-                        self.currentPixCode = pixSession.pixCode
-                        self.codePreviewLabel.text = pixSession.pixCode
-                        self.qrImageView.image = self.generateQRCode(from: pixSession.pixCode)
-                        self.formStack.isHidden = true
-                        self.qrStack.isHidden = false
-                        self.startPolling()
-                    }
-                } catch {
-                    await MainActor.run {
-                        LoadingView.hide()
-                        self.showFormError(error.localizedDescription)
-                    }
-                }
-            }
-            return
-        }
-
         guard let token = Helper.getToken() else {
             showFormError(Constants.defaultErrorMessage)
             return
@@ -526,16 +481,6 @@ final class PixPaymentViewController: UIViewController {
                 "payerEmail": payerEmail,
                 "taxId": normalizedTaxId
             ]
-        case .promotion(let campaignId):
-            endpoint = IZURL.promotionPixEndpoint
-            params = [
-                "campaignId": campaignId,
-                "payerName": payerName,
-                "payerEmail": payerEmail,
-                "taxId": normalizedTaxId
-            ]
-        case .receptionist:
-            return
         }
 
         guard let url = endpoint else { return }
@@ -623,35 +568,6 @@ final class PixPaymentViewController: UIViewController {
     private func verifyPaymentStatus(forceNotifyOnPending: Bool) {
         guard !isVerifying, !completed else { return }
 
-        if case .receptionist(let planId) = mode {
-            guard let piId = receptionistPaymentIntentId else { return }
-            isVerifying = true
-            if forceNotifyOnPending { LoadingView.cover() }
-            Task { [weak self] in
-                guard let self else { return }
-                let res = try? await ReceptionistAPI.shared.verifyReceptionistPayment(
-                    paymentIntentId: piId,
-                    subscriptionId: nil,
-                    plan: planId
-                )
-                await MainActor.run {
-                    self.isVerifying = false
-                    if forceNotifyOnPending { LoadingView.hide() }
-                    let st = (res?.status ?? "").lowercased()
-                    if st == "paid" || st == "succeeded" || st == "active" {
-                        self.completed = true
-                        self.stopPolling()
-                        let paidCallback = self.onPaid
-                        self.dismiss(animated: true) { paidCallback() }
-                    } else if forceNotifyOnPending {
-                        self.statusLabel.text = ServiceAppI18n.tr("pix_waiting")
-                        self.statusLabel.textColor = ServiceTheme.cardBodyText
-                    }
-                }
-            }
-            return
-        }
-
         guard let token = Helper.getToken() else { return }
 
         let endpoint: URL?
@@ -660,11 +576,6 @@ final class PixPaymentViewController: UIViewController {
         case .acceptance(let orderId, let acceptanceId):
             endpoint = IZURL.acceptanceVerifyEndpoint
             params = ["id": orderId, "acceptanceId": acceptanceId]
-        case .promotion(let campaignId):
-            endpoint = IZURL.promotionCampaignVerifyEndpoint(campaignId: campaignId)
-            params = [:]
-        case .receptionist:
-            return
         }
 
         guard let url = endpoint else { return }
