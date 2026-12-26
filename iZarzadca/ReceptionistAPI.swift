@@ -798,6 +798,10 @@ final class ReceptionistAPI {
         var paymentIntentClientSecret: String?
         var subscriptionId: String
         var status: String?
+        // The backend returns the publishable key paired with the Stripe
+        // account that created this PaymentIntent. Prefer it over the
+        // app-bundled fallback so PaymentSheet uses the same Stripe account.
+        var publishableKey: String?
     }
 
     struct PixSession: Codable {
@@ -842,11 +846,22 @@ final class ReceptionistAPI {
         config.allowsDelayedPaymentMethods = true
         if let email, !email.isEmpty { config.defaultBillingDetails.email = email }
 
-        let publishableKey = Constants.stripePublishableKey
-        if !publishableKey.isEmpty {
-            StripeAPI.defaultPublishableKey = publishableKey
-            STPAPIClient.shared.publishableKey = publishableKey
+        // The API response contains the publishable key belonging to the
+        // same Stripe account that created the subscription PaymentIntent.
+        // Using only the historical app-bundled key can make PaymentSheet
+        // reject an otherwise valid client secret when account keys differ.
+        let serverPublishableKey = (sub.publishableKey ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let publishableKey = serverPublishableKey.isEmpty
+            ? Constants.stripePublishableKey
+            : serverPublishableKey
+        guard publishableKey.hasPrefix("pk_live_") || publishableKey.hasPrefix("pk_test_") else {
+            throw NSError(domain: "ReceptionistBilling", code: 503,
+                          userInfo: [NSLocalizedDescriptionKey:
+                            "Stripe publishable key is missing or invalid."])
         }
+        StripeAPI.defaultPublishableKey = publishableKey
+        STPAPIClient.shared.publishableKey = publishableKey
 
         let paid: Bool = await withCheckedContinuation { continuation in
             DispatchQueue.main.async { [weak self] in
