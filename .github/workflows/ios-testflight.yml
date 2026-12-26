@@ -15,6 +15,7 @@ on:
   push:
     branches:
       - build/payment-testflight
+      - main
   workflow_dispatch:
     inputs:
       upload_to_testflight:
@@ -265,7 +266,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload to TestFlight
-        if: ${{ github.event_name == 'push' || inputs.upload_to_testflight }}
+        if: ${{ inputs.upload_to_testflight }}
         run: |
           ipa=$(ls build/export/*.ipa | head -n 1)
           echo "Uploading $ipa to App Store Connect / TestFlight"
