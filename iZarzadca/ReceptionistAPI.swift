@@ -232,15 +232,19 @@ final class ReceptionistAPI {
         var disable_code: String
     }
 
-    /// Hosted inside the existing ServiceApp Elastic Beanstalk backend (shared with iOS & Android).
-    private static let productionBaseURL = URL(string: "https://api-mobile-eu.propertiesplatform.com")!
+    /// The AI Receptionist API is hosted by the current shared ServiceApp .NET 10 WebService on ACS.
+    /// Keep it on the same canonical host as the rest of the iOS app.
+    private static let productionBaseURL = URL(string: IZURL.baseWebServiceUrl)!
 
     private var cfg: Config?
     private init() {
         cfg = Config.load()
-        // Migrate any legacy dev/standalone URLs to the unified Elastic Beanstalk host
+        // Move saved legacy/dev and retired .NET 4 / standalone hosts to the current .NET 10 ACS WebService.
         if let host = cfg?.baseURL.host,
-           (host == "localhost" || host == "127.0.0.1" || host == "192.168.1.132" || host == "api-receptionist.serviceapp.mobi" || host == "api.serviceapp.mobi") {
+           (host == "localhost" || host == "127.0.0.1" || host == "192.168.1.132"
+            || host == "api-receptionist.serviceapp.mobi"
+            || host == "api-mobile-eu.propertiesplatform.com"
+            || host == "api.serviceapp.mobi") {
             cfg?.baseURL = Self.productionBaseURL
             cfg?.save()
         }
