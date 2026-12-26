@@ -17,6 +17,10 @@ on:
     branches:
       - build/payment-testflight
       - main
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
     inputs:
       upload_to_testflight:
@@ -37,6 +41,7 @@ concurrency:
 
 jobs:
   build:
+    if: ${{ github.event_name != 'pull_request' || github.head_ref == 'testflight-trigger-1.4.52' }}
     name: Archive, export and upload to TestFlight
     runs-on: macos-latest
     timeout-minutes: 180
