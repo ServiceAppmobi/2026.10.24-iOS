@@ -4000,25 +4000,9 @@ final class ReceptionistPlansViewController: DKScreenViewController {
         )
         payCardButton.onTap = { [weak self] in self?.startCardCheckout() }
 
-        // 2. Brazilian PIX Payment Button (QR Code + Copia e Cola)
-        let pixTeal = UIColor(red: 0/255.0, green: 168/255.0, blue: 150/255.0, alpha: 1.0)
-        let payPixButton = DKButton(
-            title: ServiceAppI18n.tr("pay_with_pix") + priceSuffix,
-            symbol: "qrcode",
-            style: .soft(tint: .white, background: pixTeal),
-            height: 50,
-            fontSize: 15
-        )
-        payPixButton.onTap = { [weak self] in self?.startPixCheckout() }
-
         views.append(DK.spacer(height: 6))
         views.append(payCardButton)
-        // PIX is Brazil-only; other regions pay the monthly Stripe subscription by card.
-        let selectedPlan = plans.first(where: { $0.id == selectedPlanId })
-        let isBrazilPlan = selectedPlan?.currencyCode == "BRL"
-        if isBrazilPlan {
-            views.append(payPixButton)
-        }
+        // AI Receptionist is always a recurring monthly Stripe subscription; PIX is not offered.
 
         // Cancel option for an active subscription (same action as in Settings).
         let hasActiveSub = (usage?.allowed == true) && (usage?.plan != nil) && (usage?.plan != "free")
@@ -4040,11 +4024,8 @@ final class ReceptionistPlansViewController: DKScreenViewController {
 
         // Info
         views.append(receptionistBox(
-            DK.label(isBrazilPlan
-                        ? DK.tr("Subskrypcja miesięczna kartą przez Stripe odnawia się automatycznie; możesz anulować w każdej chwili. PIX opłaca jeden miesiąc bez automatycznego odnowienia.",
-                                "Monthly card subscription via Stripe renews automatically; cancel anytime. PIX pays for one month without auto-renewal.")
-                        : DK.tr("Subskrypcja miesięczna kartą przez Stripe odnawia się automatycznie; możesz anulować w każdej chwili.",
-                                "Monthly card subscription via Stripe renews automatically; cancel anytime."),
+            DK.label(DK.tr("Subskrypcja miesięczna kartą przez Stripe odnawia się automatycznie; możesz anulować w każdej chwili.",
+                            "Monthly recurring subscription via Stripe card payment; cancel anytime."),
                      size: 11, color: DK.muted, alignment: .center),
             inset: 12, background: DK.soft
         ))
@@ -4203,29 +4184,6 @@ final class ReceptionistPlansViewController: DKScreenViewController {
         }
     }
 
-    private func startPixCheckout() {
-        guard let planId = selectedPlanId,
-              let plan = plans.first(where: { $0.id == planId }) else {
-            toast(DK.tr("Wybierz pakiet", "Select a plan"))
-            return
-        }
-        let (name, email) = currentUserNameAndEmail()
-        let amountText = plan.formattedPrice
-        let pixVC = PixPaymentViewController(
-            mode: .receptionist(planId: planId),
-            defaultName: name,
-            defaultEmail: email,
-            amountDisplay: amountText,
-            onPaid: { [weak self] in
-                self?.handleSubscriptionActivated()
-            },
-            onFallbackToCard: { [weak self] in
-                self?.startCardCheckout()
-            },
-            onCancel: {}
-        )
-        present(pixVC, animated: true)
-    }
 }
 
 // MARK: - Centered Working Hours Popup (10% margin on every side + ServiceApp DesignKit palette & shadows)
