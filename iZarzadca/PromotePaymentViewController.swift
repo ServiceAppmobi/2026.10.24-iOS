@@ -155,34 +155,8 @@ class PromotePaymentViewController: UIViewController {
     }
 
     @IBAction func payTapped(_ sender: UIButton) {
-        if currencyCode == "BRL", let cid = campaignId, !cid.isEmpty {
-            let amountText = formattedAmount(totalPrice, currency: "BRL")
-            PixPaymentChoiceViewController.present(
-                from: self,
-                amountDisplay: amountText,
-                onPixSelected: { [weak self] in
-                    guard let self = self else { return }
-                    let pixVC = PixPaymentViewController(
-                        mode: .promotion(campaignId: cid),
-                        defaultName: self.payerName,
-                        defaultEmail: self.payerEmail,
-                        amountDisplay: amountText,
-                        onPaid: { [weak self] in self?.promotionSuccess() },
-                        onFallbackToCard: { [weak self] in self?.presentStripeCardSheet() },
-                        onCancel: { [weak self] in self?.cancelCampaignIfNeeded() }
-                    )
-                    self.present(pixVC, animated: true)
-                },
-                onCardSelected: { [weak self] in
-                    self?.presentStripeCardSheet()
-                },
-                onCancel: { [weak self] in
-                    self?.cancelCampaignIfNeeded()
-                }
-            )
-        } else {
-            presentStripeCardSheet()
-        }
+        // Promotion payments are Stripe card-only in every country.
+        presentStripeCardSheet()
     }
 
     private func presentStripeCardSheet() {
