@@ -13,7 +13,6 @@ extension IZURL {
     static let promotionAudienceEndpoint = URL(string: baseWebServiceUrl + "/api/Payment/promotion-audience")
     static let promotionQuoteEndpoint = URL(string: baseWebServiceUrl + "/api/Payment/promotion-quote")
     static let promotionCheckoutEndpoint = URL(string: baseWebServiceUrl + "/api/Payment/create-promotion-payment-intent")
-    static let promotionPixEndpoint = URL(string: baseWebServiceUrl + "/api/PixPayment/PromotionPix")
 
     static func promotionCampaignEndpoint(campaignId: String) -> URL? {
         URL(string: baseWebServiceUrl + "/api/Payment/promotion-campaign/\(campaignId)")
