@@ -1652,7 +1652,7 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
                     case .canceled:
                         self.setPendingCampaignId(nil)
                     case .failed(let err):
-                        self.setPendingCampaignId(campaignId)
+                        self.setPendingCampaignId(promotionId)
                         self.present(Helper.standardAlert(err.localizedDescription), animated: true)
                     }
                 }
@@ -1705,7 +1705,7 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
 
                 // Keep the campaign ID so that confirmation can be retried; never tell the
                 // provider that promotion succeeded until the server confirms payment and dispatch.
-                self.setPendingCampaignId(campaignId)
+                self.setPendingCampaignId(promotionId)
                 let pendingMessage = "Płatność została rozpoczęta, ale serwer nie potwierdził jeszcze wysłania promocji. Nie dokonuj ponownej płatności; spróbuj ponownie za chwilę."
                 self.present(Helper.standardAlert(
                     self.extractServerError(from: response.data) ?? pendingMessage
