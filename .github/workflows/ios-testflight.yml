@@ -2,6 +2,7 @@ name: iOS TestFlight 1.4.52
 
 # Builds the production iZarzadca target (bundle id com.izarzadca.bepro),
 # archives it, exports an IPA and uploads it to App Store Connect / TestFlight.
+# Main pushes after the payment test merge create a private TestFlight build.
 #
 # Required repository secrets (Settings -> Secrets and variables -> Actions):
 #   APP_STORE_CONNECT_API_KEY_ID     - App Store Connect API key ID
