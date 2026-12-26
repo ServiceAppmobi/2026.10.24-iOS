@@ -333,13 +333,13 @@ class AcceptedServiceRequestDetailsViewController: UIViewController {
         let btnHeight = m.compactButtonHeight
         let hasPhone = !details.phone.trimmingCharacters(in: .whitespaces).isEmpty
         if hasPhone {
-            let whatsappBtn = ServiceTheme.makeAndroidWhatsAppButton(title: ServiceAppI18n.tr("call_by_whatsapp"), height: btnHeight)
+            let whatsappBtn = ServiceTheme.makeAndroidWhatsAppButton(title: "WhatsApp", height: btnHeight)
             whatsappBtn.titleLabel?.font = ServiceTheme.semiboldFont(m.fontSize(13))
             whatsappBtn.titleLabel?.adjustsFontSizeToFitWidth = true
             whatsappBtn.titleLabel?.minimumScaleFactor = 0.78
             whatsappBtn.addTarget(self, action: #selector(whatsappTapped), for: .touchUpInside)
 
-            let callBtn = ServiceTheme.makeAndroidOutlinedButton(title: ServiceAppI18n.tr("call_by_phone"), iconName: "phone.fill", height: btnHeight)
+            let callBtn = ServiceTheme.makeAndroidOutlinedButton(title: "Phone", iconName: "phone.fill", height: btnHeight)
             callBtn.titleLabel?.font = ServiceTheme.semiboldFont(m.fontSize(13))
             callBtn.titleLabel?.adjustsFontSizeToFitWidth = true
             callBtn.titleLabel?.minimumScaleFactor = 0.78
@@ -353,6 +353,8 @@ class AcceptedServiceRequestDetailsViewController: UIViewController {
         }
 
         let calendarBtn = ServiceTheme.makeAndroidSolidBlueButton(title: ServiceAppI18n.tr("save_in_calendar"), iconName: "calendar.badge.plus", height: btnHeight)
+        calendarBtn.contentHorizontalAlignment = .center
+        calendarBtn.titleLabel?.textAlignment = .center
         calendarBtn.titleLabel?.font = ServiceTheme.semiboldFont(m.fontSize(13))
         calendarBtn.titleLabel?.adjustsFontSizeToFitWidth = true
         calendarBtn.titleLabel?.minimumScaleFactor = 0.78
@@ -360,7 +362,9 @@ class AcceptedServiceRequestDetailsViewController: UIViewController {
 
         let hasCoords = (destinationLat != nil && destinationLng != nil && (destinationLat != 0 || destinationLng != 0))
         if !addr.isEmpty || hasCoords {
-            let routeBtn = ServiceTheme.makeAndroidGradientButton(title: " " + ServiceAppI18n.tr("show_route"), height: btnHeight)
+            let routeBtn = ServiceTheme.makeAndroidGradientButton(title: ServiceAppI18n.tr("show_route"), height: btnHeight)
+            routeBtn.contentHorizontalAlignment = .center
+            routeBtn.titleLabel?.textAlignment = .center
             routeBtn.titleLabel?.font = ServiceTheme.semiboldFont(m.fontSize(13))
             routeBtn.titleLabel?.adjustsFontSizeToFitWidth = true
             routeBtn.titleLabel?.minimumScaleFactor = 0.78
