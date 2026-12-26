@@ -800,14 +800,6 @@ final class ReceptionistAPI {
         var status: String?
     }
 
-    struct PixSession: Codable {
-        var paymentIntentId: String
-        var status: String
-        var pixCode: String
-        var qrImageUrl: String?
-        var expiresAt: Int?
-    }
-
     struct VerifyPaymentResult: Codable {
         var status: String
         var plan: String?
@@ -866,29 +858,6 @@ final class ReceptionistAPI {
             paymentIntentId: nil, subscriptionId: sub.subscriptionId, plan: plan
         )
         return verified.status == "active" || verified.status == "trialing"
-    }
-
-    /// Creates a Brazilian PIX QR Code + Copia e Cola payment for the chosen Receptionist plan.
-    func createReceptionistPix(plan: String, payerName: String, payerEmail: String, taxId: String) async throws -> PixSession {
-        guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
-        struct Body: Encodable {
-            let plan: String
-            let payerName: String
-            let payerEmail: String
-            let taxId: String
-        }
-        struct ErrBody: Codable { var error: String?; var message: String? }
-        let (data, http) = try await request(
-            "POST",
-            "api/tenants/\(tenantId)/billing/pix",
-            body: Body(plan: plan, payerName: payerName, payerEmail: payerEmail, taxId: taxId)
-        )
-        if http.statusCode >= 400 {
-            let errObj = try? JSONDecoder().decode(ErrBody.self, from: data)
-            let msg = errObj?.message ?? errObj?.error ?? "PIX payment creation failed"
-            throw NSError(domain: "ReceptionistPIX", code: http.statusCode, userInfo: [NSLocalizedDescriptionKey: msg])
-        }
-        return try JSONDecoder().decode(PixSession.self, from: data)
     }
 
     /// Checks whether a Card subscription or PIX PaymentIntent has been paid and activates the plan immediately.
