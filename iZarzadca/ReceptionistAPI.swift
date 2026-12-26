@@ -232,15 +232,19 @@ final class ReceptionistAPI {
         var disable_code: String
     }
 
-    /// Hosted inside the existing ServiceApp Elastic Beanstalk backend (shared with iOS & Android).
-    private static let productionBaseURL = URL(string: "https://api-mobile-eu.propertiesplatform.com")!
+    /// The AI Receptionist API is hosted by the current shared ServiceApp .NET 10 WebService on ACS.
+    /// Keep it on the same canonical host as the rest of the iOS app.
+    private static let productionBaseURL = URL(string: IZURL.baseWebServiceUrl)!
 
     private var cfg: Config?
     private init() {
         cfg = Config.load()
-        // Migrate any legacy dev/standalone URLs to the unified Elastic Beanstalk host
+        // Move saved legacy/dev and retired .NET 4 / standalone hosts to the current .NET 10 ACS WebService.
         if let host = cfg?.baseURL.host,
-           (host == "localhost" || host == "127.0.0.1" || host == "192.168.1.132" || host == "api-receptionist.serviceapp.mobi" || host == "api.serviceapp.mobi") {
+           (host == "localhost" || host == "127.0.0.1" || host == "192.168.1.132"
+            || host == "api-receptionist.serviceapp.mobi"
+            || host == "api-mobile-eu.propertiesplatform.com"
+            || host == "api.serviceapp.mobi") {
             cfg?.baseURL = Self.productionBaseURL
             cfg?.save()
         }
@@ -798,6 +802,10 @@ final class ReceptionistAPI {
         var paymentIntentClientSecret: String?
         var subscriptionId: String
         var status: String?
+        // The backend returns the publishable key paired with the Stripe
+        // account that created this PaymentIntent. Prefer it over the
+        // app-bundled fallback so PaymentSheet uses the same Stripe account.
+        var publishableKey: String?
     }
 
     struct PixSession: Codable {
@@ -842,11 +850,22 @@ final class ReceptionistAPI {
         config.allowsDelayedPaymentMethods = true
         if let email, !email.isEmpty { config.defaultBillingDetails.email = email }
 
-        let publishableKey = Constants.stripePublishableKey
-        if !publishableKey.isEmpty {
-            StripeAPI.defaultPublishableKey = publishableKey
-            STPAPIClient.shared.publishableKey = publishableKey
+        // The API response contains the publishable key belonging to the
+        // same Stripe account that created the subscription PaymentIntent.
+        // Using only the historical app-bundled key can make PaymentSheet
+        // reject an otherwise valid client secret when account keys differ.
+        let serverPublishableKey = (sub.publishableKey ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let publishableKey = serverPublishableKey.isEmpty
+            ? Constants.stripePublishableKey
+            : serverPublishableKey
+        guard publishableKey.hasPrefix("pk_live_") || publishableKey.hasPrefix("pk_test_") else {
+            throw NSError(domain: "ReceptionistBilling", code: 503,
+                          userInfo: [NSLocalizedDescriptionKey:
+                            "Stripe publishable key is missing or invalid."])
         }
+        StripeAPI.defaultPublishableKey = publishableKey
+        STPAPIClient.shared.publishableKey = publishableKey
 
         let paid: Bool = await withCheckedContinuation { continuation in
             DispatchQueue.main.async { [weak self] in
