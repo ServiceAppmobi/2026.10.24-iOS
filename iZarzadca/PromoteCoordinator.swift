@@ -106,6 +106,9 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
     private var potentialCustomerCount: Int = 0
     private var audienceRadiusKm: Double?
     private var audienceAreaLabel: String?
+    private var hasLoadedPromotionProfile = false
+    private var hasLoadedDistanceAreas = false
+    private var didCompleteInitialAreaSetup = false
     private var hasLoadedAudience: Bool = false
     private var isLoadingAudience: Bool = false
     private var audienceError: String?
@@ -1395,25 +1398,17 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
         return ("10", "10 km", 10.0)
     }
 
+    // The profile's saved service area is the single source of truth for both
+    // the map circle and the audience-radius request. Never let a delayed
+    // audience response overwrite the provider's selected profile radius.
     private var effectiveRadiusKm: Double {
-        if let serverKm = audienceRadiusKm, serverKm > 0 {
-            return serverKm
-        }
-        return currentArea.km
+        let km = currentArea.km
+        return km.isFinite && km > 0 ? km : Constants.PromoteDefaultRadius
     }
 
     private var displayedAreaName: String {
-        if let label = audienceAreaLabel, !label.isEmpty {
-            return label
-        }
-        if let serverKm = audienceRadiusKm, serverKm > 0 {
-            return "\(Int(serverKm.rounded())) km"
-        }
         let areaName = currentArea.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !areaName.isEmpty {
-            return areaName
-        }
-        return "10 km"
+        return areaName.isEmpty ? "\(Int(effectiveRadiusKm.rounded())) km" : areaName
     }
 
     private func loadCachedUser() {
@@ -1428,17 +1423,45 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
     }
 
     private func syncSelectedAreaFromUser() {
-        if let areaId = user?.companyBusinessAreaId.trimmingCharacters(in: .whitespacesAndNewlines),
-           !areaId.isEmpty,
+        let areaId = user?.companyBusinessAreaId.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !areaId.isEmpty,
            let idx = distanceAreas.firstIndex(where: { $0.id == areaId }) {
             selectedAreaIndex = idx
             return
         }
-        if let areaName = user?.companyBusinessArea.trimmingCharacters(in: .whitespacesAndNewlines),
-           !areaName.isEmpty,
+
+        let areaName = user?.companyBusinessArea.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !areaName.isEmpty,
            let idx = distanceAreas.firstIndex(where: { $0.name.caseInsensitiveCompare(areaName) == .orderedSame }) {
             selectedAreaIndex = idx
+            return
         }
+
+        let profileDigits = areaName.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+        if let profileKm = Double(profileDigits),
+           let idx = distanceAreas.firstIndex(where: { abs($0.km - profileKm) < 0.01 }) {
+            selectedAreaIndex = idx
+            return
+        }
+
+        selectedAreaIndex = distanceAreas.isEmpty ? 0 : min(selectedAreaIndex, distanceAreas.count - 1)
+    }
+
+    private func finishInitialAreaSetupIfReady() {
+        guard hasLoadedPromotionProfile,
+              hasLoadedDistanceAreas,
+              !didCompleteInitialAreaSetup else { return }
+        didCompleteInitialAreaSetup = true
+
+        // Reconcile the current selection only after both profile and allowed
+        // distance values have arrived; this avoids the default 10 km racing
+        // the actual profile value and sticking on the map.
+        syncSelectedAreaFromUser()
+        audienceRadiusKm = nil
+        audienceAreaLabel = nil
+        geocodeProviderLocation()
+        updateUIStateForCurrentStep()
+        fetchAudienceCount()
     }
 
     private func loadInitialData() {
@@ -1446,54 +1469,65 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
             cancelPendingCampaign(campaignId: staleId, showLoader: false)
         }
         rebuildServiceOptionCards()
-        geocodeProviderLocation()
         fetchPromotionPolicy()
-        fetchAudienceCount()
 
-        if serviceOptions.isEmpty, let token = Helper.getToken(), let userUrl = IZURL.getUserDataEndpoint {
+        hasLoadedPromotionProfile = false
+        hasLoadedDistanceAreas = false
+        didCompleteInitialAreaSetup = false
+
+        if let token = Helper.getToken(), let userUrl = IZURL.getUserDataEndpoint {
             AlamofireSessionManager.sharedInstance
                 .request(userUrl, method: .get, headers: ["Authorization": token])
                 .responseJSON { [weak self] resp in
-                    guard let self = self, resp.result.isSuccess, let val = resp.result.value else { return }
-                    let freshUser = User(JSON(val))
-                    self.user = freshUser
-                    self.serviceOptions = freshUser.providedServices.map { ($0.serviceId, $0.name) }
-                    if let archived = try? NSKeyedArchiver.archivedData(withRootObject: freshUser, requiringSecureCoding: false) {
-                        Helper.saveUserData(archived)
+                    guard let self = self else { return }
+                    if resp.result.isSuccess, let val = resp.result.value {
+                        let freshUser = User(JSON(val))
+                        self.user = freshUser
+                        self.serviceOptions = freshUser.providedServices.map { ($0.serviceId, $0.name) }
+                        if let archived = try? NSKeyedArchiver.archivedData(withRootObject: freshUser, requiringSecureCoding: false) {
+                            Helper.saveUserData(archived)
+                        }
+                        self.rebuildServiceOptionCards()
                     }
-                    self.rebuildServiceOptionCards()
-                    self.syncSelectedAreaFromUser()
-                    self.geocodeProviderLocation()
-                    self.updateUIStateForCurrentStep()
+                    self.hasLoadedPromotionProfile = true
+                    self.finishInitialAreaSetupIfReady()
                 }
+        } else {
+            hasLoadedPromotionProfile = true
+            finishInitialAreaSetupIfReady()
         }
 
-        guard let url = IZURL.getDistanceAreaEndpoint else { return }
-        AlamofireSessionManager.sharedInstance
-            .request(url, method: .get)
-            .responseData { [weak self] response in
-                guard let self = self else { return }
-                if let data = response.data,
-                   let json = try? JSON(data: data),
-                   let arr = json.array, !arr.isEmpty {
-                    let parsed: [(id: String, name: String, km: Double)] = arr.compactMap { item in
-                        let id = self.jsonString(item, keys: ["id", "value", "distanceAreaId"]) ?? ""
-                        let name = self.jsonString(item, keys: ["name", "label", "text", "displayName"]) ?? ""
-                        guard !id.isEmpty, !name.isEmpty else { return nil }
-                        let digits = name.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
-                        let km = Double(digits) ?? 10.0
-                        return (id: id, name: name, km: km)
+        if let url = IZURL.getDistanceAreaEndpoint {
+            AlamofireSessionManager.sharedInstance
+                .request(url, method: .get)
+                .responseData { [weak self] response in
+                    guard let self = self else { return }
+                    if let data = response.data,
+                       let json = try? JSON(data: data),
+                       let arr = json.array, !arr.isEmpty {
+                        let parsed: [(id: String, name: String, km: Double)] = arr.compactMap { item in
+                            let id = self.jsonString(item, keys: ["id", "value", "distanceAreaId"]) ?? ""
+                            let name = self.jsonString(item, keys: ["name", "label", "text", "displayName"]) ?? ""
+                            guard !id.isEmpty, !name.isEmpty else { return nil }
+                            let digits = name.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
+                            let km = Double(digits) ?? 10.0
+                            return (id: id, name: name, km: km)
+                        }
+                        if !parsed.isEmpty {
+                            self.distanceAreas = parsed
+                        }
                     }
-                    if !parsed.isEmpty {
-                        self.distanceAreas = parsed
+                    if self.distanceAreas.isEmpty {
+                        self.distanceAreas = [("10", "10 km", 10), ("25", "25 km", 25), ("50", "50 km", 50)]
                     }
+                    self.hasLoadedDistanceAreas = true
+                    self.finishInitialAreaSetupIfReady()
                 }
-                if self.distanceAreas.isEmpty {
-                    self.distanceAreas = [("10", "10 km", 10), ("25", "25 km", 25), ("50", "50 km", 50)]
-                }
-                self.syncSelectedAreaFromUser()
-                self.updateUIStateForCurrentStep()
-            }
+        } else {
+            distanceAreas = [("10", "10 km", 10), ("25", "25 km", 25), ("50", "50 km", 50)]
+            hasLoadedDistanceAreas = true
+            finishInitialAreaSetupIfReady()
+        }
     }
 
     /// Exact Android 1.4.50 PromotionApi: @GET("Payment/promotion-policy")
@@ -1737,8 +1771,12 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
         mapView.removeAnnotations(mapView.annotations)
 
         let safeCenter = AndroidMapHelper.safeCoordinate(providerCoordinate)
-        let rawRadiusMeters = effectiveRadiusKm.isFinite ? effectiveRadiusKm * 1000.0 : 10_000.0
-        let circleRadiusMeters = min(max(rawRadiusMeters, 1_000.0), 500_000.0)
+        let rawRadiusMeters = effectiveRadiusKm.isFinite && effectiveRadiusKm > 0
+            ? effectiveRadiusKm * 1000.0
+            : Constants.PromoteDefaultRadius * 1000.0
+        // Preserve the selected radius exactly (in metres); only guard against
+        // invalid or non-positive values rather than rounding the service area.
+        let circleRadiusMeters = rawRadiusMeters
 
         let circle = MKCircle(center: safeCenter, radius: circleRadiusMeters)
         mapView.addOverlay(circle)
