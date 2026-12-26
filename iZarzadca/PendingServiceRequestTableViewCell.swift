@@ -148,7 +148,7 @@ class PendingServiceRequestTableViewCell: UITableViewCell {
         NSLayoutConstraint.activate([
             keyLbl.topAnchor.constraint(equalTo: row.topAnchor),
             keyLbl.leadingAnchor.constraint(equalTo: row.leadingAnchor),
-            keyLbl.widthAnchor.constraint(equalTo: row.widthAnchor, multiplier: 0.36),
+            keyLbl.widthAnchor.constraint(equalTo: row.widthAnchor, multiplier: 0.4),
 
             valueLabel.topAnchor.constraint(equalTo: row.topAnchor),
             valueLabel.leadingAnchor.constraint(equalTo: keyLbl.trailingAnchor, constant: 6),
@@ -191,7 +191,10 @@ class PendingServiceRequestTableViewCell: UITableViewCell {
         titleLbl.text = "\(indexPath.row + 1). \(pendingServiceRequest.serviceName)"
         distanceLbl.text = pendingServiceRequest.distanceToCustomer
         dateValueLbl.text = (!endStr.isEmpty && endStr != startStr) ? "\(startStr) - \(endStr)" : startStr
-        addressValueLbl.text = [pendingServiceRequest.street, pendingServiceRequest.postalCode, pendingServiceRequest.city]
+        let streetWithNumber = [pendingServiceRequest.street, pendingServiceRequest.number]
+            .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            .joined(separator: " ")
+        addressValueLbl.text = [streetWithNumber, pendingServiceRequest.postalCode, pendingServiceRequest.city]
             .filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
             .joined(separator: ", ")
     }

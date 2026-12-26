@@ -9,6 +9,7 @@ import SwiftyJSON
 class PendingServiceRequest {
     let distanceToCustomer: String
     let street: String
+    let number: String
     let postalCode: String
     let city: String
     let lat: Double
@@ -22,6 +23,7 @@ class PendingServiceRequest {
     init(_ json: JSON) {
         self.distanceToCustomer = json["distanceToCustomer"].stringValue
         self.street = json["street"].stringValue
+        self.number = json["number"].stringValue
         self.postalCode = json["postalCode"].stringValue
         self.city = json["city"].stringValue
         self.serviceName = json["serviceName"].stringValue

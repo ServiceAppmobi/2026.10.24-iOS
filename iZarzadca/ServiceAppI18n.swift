@@ -686,7 +686,7 @@ enum ServiceAppI18n {
             "zh-Hans": "订单详情", "zh-Hant": "訂單詳情", "uk": "Деталі замовлення"
         ],
         "tab_request": [
-            "en": "Request", "pl": "Zamów usługę", "de": "Anfragen", "es": "Solicitar",
+            "en": "Request Service", "pl": "Zamów usługę", "de": "Anfragen", "es": "Solicitar",
             "fr": "Demander", "pt": "Solicitar", "nl": "Aanvragen", "it": "Richiedi",
             "ru": "Заказать", "tr": "Talep Et", "ja": "依頼する",
             "zh-Hans": "请求服务", "zh-Hant": "請求服務", "uk": "Замовити"
