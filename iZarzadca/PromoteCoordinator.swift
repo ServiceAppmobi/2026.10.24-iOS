@@ -1610,16 +1610,18 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
                     return
                 }
 
-                let campaignId = self.jsonString(root, keys: ["campaignId", "id"]) ?? ""
+                // The backend returns a promotion UUID separately from Stripe's PaymentIntent ID.
+                let promotionId = self.jsonString(root, keys: ["promotionId"]) ?? ""
+                let paymentIntentId = self.jsonString(root, keys: ["id", "paymentIntentId"]) ?? ""
                 let clientSecret = self.jsonString(root, keys: [
                     "clientSecret", "paymentIntentClientSecret"
                 ]) ?? ""
-                guard !campaignId.isEmpty, !clientSecret.isEmpty else {
+                guard !promotionId.isEmpty, !paymentIntentId.isEmpty, !clientSecret.isEmpty else {
                     self.present(Helper.standardAlert(Constants.defaultErrorMessage), animated: true)
                     return
                 }
 
-                self.setPendingCampaignId(campaignId)
+                self.setPendingCampaignId(promotionId)
                 let customer = root["customer"]
                 let customerId = self.jsonString(customer, keys: ["id"])
                     ?? self.jsonString(root, keys: ["customerId"]) ?? ""
@@ -1646,27 +1648,28 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
                     case .completed:
                         // Stripe payment success is not enough: ask the server to verify it
                         // and dispatch the paid promotion before showing a success message.
-                        self.verifyAndFinishPromotion(campaignId: campaignId)
+                        self.verifyAndFinishPromotion(promotionId: promotionId, paymentIntentId: paymentIntentId)
                     case .canceled:
                         self.setPendingCampaignId(nil)
                     case .failed(let err):
-                        self.setPendingCampaignId(campaignId)
+                        self.setPendingCampaignId(promotionId)
                         self.present(Helper.standardAlert(err.localizedDescription), animated: true)
                     }
                 }
             }
     }
 
-    private func verifyAndFinishPromotion(campaignId: String, attempt: Int = 0) {
-        guard !campaignId.isEmpty,
+    private func verifyAndFinishPromotion(promotionId: String, paymentIntentId: String, attempt: Int = 0) {
+        guard !promotionId.isEmpty, !paymentIntentId.isEmpty,
               let token = Helper.getToken(),
-              let url = IZURL.promotionCampaignVerifyEndpoint(campaignId: campaignId) else {
+              let url = IZURL.promotionVerifyPaymentEndpoint else {
             present(Helper.standardAlert(Constants.defaultErrorMessage), animated: true)
             return
         }
 
+        let params: [String: Any] = ["promotionId": promotionId, "paymentIntentId": paymentIntentId]
         AlamofireSessionManager.sharedInstance
-            .request(url, method: .post, encoding: JSONEncoding.default,
+            .request(url, method: .post, parameters: params, encoding: JSONEncoding.default,
                      headers: ["Authorization": token, "Content-Type": ContentType.json])
             .responseData { [weak self] response in
                 guard let self = self else { return }
@@ -1695,14 +1698,14 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
 
                 if attempt < 5 && (status == "dispatching" || status == "payment_pending") {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                        self.verifyAndFinishPromotion(campaignId: campaignId, attempt: attempt + 1)
+                        self.verifyAndFinishPromotion(promotionId: promotionId, paymentIntentId: paymentIntentId, attempt: attempt + 1)
                     }
                     return
                 }
 
                 // Keep the campaign ID so that confirmation can be retried; never tell the
                 // provider that promotion succeeded until the server confirms payment and dispatch.
-                self.setPendingCampaignId(campaignId)
+                self.setPendingCampaignId(promotionId)
                 let pendingMessage = "Płatność została rozpoczęta, ale serwer nie potwierdził jeszcze wysłania promocji. Nie dokonuj ponownej płatności; spróbuj ponownie za chwilę."
                 self.present(Helper.standardAlert(
                     self.extractServerError(from: response.data) ?? pendingMessage
