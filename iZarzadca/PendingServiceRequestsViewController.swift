@@ -28,7 +28,7 @@ class PendingServiceRequestsViewController: UIViewController, PendingServiceRequ
     private var emptyStateView: AndroidEmptyStateView!
     private var bottomActionBar: AndroidEnquiryBottomBar!
     private var responsiveMapLayout: AndroidResponsiveMapLayout?
-    private var hasActiveAcceptedServiceRequests = true
+    // Awaiting tab actions are shown only when no requests await provider action.
 
     @IBOutlet fileprivate weak var mapView: MKMapView! {
         didSet {
@@ -86,7 +86,7 @@ class PendingServiceRequestsViewController: UIViewController, PendingServiceRequ
         // 1. Empty state matching Android 1.4.50 recycler_view_frame.xml (Refresh, Promote, Modify Service Area)
         emptyStateView = AndroidEmptyStateView(
             message: tableViewMessageText,
-            showPromote: false,
+            showPromote: true,
             showModifyServiceArea: true,
             onRefresh: { [weak self] in self?.getPendingServiceRequests() },
             onPromote: { [weak self] in
@@ -98,18 +98,6 @@ class PendingServiceRequestsViewController: UIViewController, PendingServiceRequ
         emptyStateView.isHidden = true
         view.addSubview(emptyStateView)
 
-        // 2. Docked bottom bar when list has items
-        bottomActionBar = AndroidEnquiryBottomBar(
-            showPromote: true,
-            onRefresh: { [weak self] in self?.getPendingServiceRequests() },
-            onModifyArea: { [weak self] in self?.modifyServiceAreaTapped() },
-            onPromote: { [weak self] in
-                guard let self = self else { return }
-                PromoteCoordinator.launchPromoteFlow(from: self)
-            }
-        )
-        bottomActionBar.isHidden = true
-        view.addSubview(bottomActionBar)
 
         NSLayoutConstraint.activate([
             emptyStateView.topAnchor.constraint(equalTo: tableView.topAnchor),
@@ -117,68 +105,22 @@ class PendingServiceRequestsViewController: UIViewController, PendingServiceRequ
             emptyStateView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             emptyStateView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
 
-            bottomActionBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            bottomActionBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            bottomActionBar.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
         ])
 
-        tableView.contentInset = UIEdgeInsets(top: 6, left: 0, bottom: 118, right: 0)
+        tableView.contentInset = UIEdgeInsets(top: 6, left: 0, bottom: 16, right: 0)
     }
 
     private func updateEmptyAndBarVisibility() {
-        let isEmpty = pendingServiceRequests.isEmpty
+        let hasAwaitingRequests = !pendingServiceRequests.isEmpty
         emptyStateView.setMessage(tableViewMessageText)
-        emptyStateView.isHidden = !isEmpty
-        tableView.isHidden = isEmpty
-        bottomActionBar.isHidden = isEmpty
-        let showPromotion = !hasActiveAcceptedServiceRequests
-        emptyStateView.setPromotionVisible(showPromotion)
-        bottomActionBar.setPromotionVisible(showPromotion)
-    }
-
-    /// Promotion is available only when the provider has no active accepted service requests.
-    /// Uses the existing read-only EU WebService endpoint; no backend changes.
-    private func refreshPromotionAvailability() {
-        // Fail closed until the server confirms that there are no accepted orders.
-        hasActiveAcceptedServiceRequests = true
-        updateEmptyAndBarVisibility()
-        guard let token = Helper.getToken(),
-              let url = IZURL.getAcceptedServiceRequestsEndpoint else {
-            return
-        }
-
-        AlamofireSessionManager.sharedInstance
-            .request(url, method: .get, encoding: JSONEncoding.default, headers: ["Authorization": token])
-            .responseData { [weak self] response in
-                guard let self = self else { return }
-                let statusCode = response.response?.statusCode ?? 0
-                guard (200...299).contains(statusCode) else {
-                    // Fail closed: don't offer promotion if order status cannot be verified.
-                    self.hasActiveAcceptedServiceRequests = true
-                    self.updateEmptyAndBarVisibility()
-                    return
-                }
-
-                if statusCode == HTTPStatusCode.noContent.rawValue {
-                    self.hasActiveAcceptedServiceRequests = false
-                } else if let data = response.data, !data.isEmpty,
-                          let json = try? JSON(data: data),
-                          let orders = json.array
-                            ?? json["items"].array
-                            ?? json["data"].array
-                            ?? json["orders"].array {
-                    self.hasActiveAcceptedServiceRequests = !orders.isEmpty
-                } else {
-                    // Unknown or malformed payload is not proof that the provider is free.
-                    self.hasActiveAcceptedServiceRequests = true
-                }
-                self.updateEmptyAndBarVisibility()
-            }
+        // Show Refresh, Modify Service Area and Promote together only in the
+        // Awaiting tab's empty state. Hide all three as soon as a request appears.
+        emptyStateView.isHidden = hasAwaitingRequests
+        tableView.isHidden = !hasAwaitingRequests
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        // One shared refresh path updates both pending requests and promotion availability.
         getPendingServiceRequests()
     }
 
@@ -205,7 +147,6 @@ class PendingServiceRequestsViewController: UIViewController, PendingServiceRequ
     }
 
     @objc func getPendingServiceRequests() {
-        refreshPromotionAvailability()
         guard let token = Helper.getToken() else {
             refreshControl.endRefreshing()
             updateEmptyAndBarVisibility()
