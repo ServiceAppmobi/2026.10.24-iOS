@@ -2102,7 +2102,7 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
                            "Write how the receptionist should greet callers, e.g. “Hello, thank you for calling [your company]. How can I help you?”. Leave empty for a standard greeting with no company name."),
                      size: 12, color: DK.muted),
             DK.field(DK.tr("Numer firmowy, z którego przekierowujesz połączenia", "Your existing business phone number (the number customers call)"), businessPhoneField),
-            DK.label(DK.tr("To Twój obecny numer telefonu. Nie zmieniamy go ani nie przypisujemy nowego numeru. Operator przekierowuje połączenie do wspólnego numeru AI.", "This is your existing public business number. It stays yours; your carrier forwards calls to the shared AI Agent number."), size: 12, color: DK.muted),
+            DK.label(DK.tr("To Twój obecny numer telefonu w formacie międzynarodowym z numerem kraju. Nie zmieniamy go ani nie przypisujemy nowego numeru. Operator przekierowuje połączenie do wspólnego numeru AI.", "Enter your existing public business number in international format, including country code. It stays yours; your carrier forwards calls to the shared AI Agent number."), size: 12, color: DK.muted),
             DK.field(DK.tr("Numer do przekierowania", "Forwarding number (Required)"), forwardField),
             DK.field(DK.tr("AI odbiera po", "AI answers after"), delayTabs)
         ], spacing: 12)
