@@ -171,21 +171,6 @@ private final class BookingTapView: UIControl {
         addTarget(self, action: #selector(tapped), for: .touchUpInside)
     }
 
-    private var facilityName: String {
-        switch kind {
-        case .pool: return DK.tr("Basen", "Pool")
-        case .gym: return DK.tr("Siłownia", "Gym")
-        case .evCharger: return "EV Charger"
-        case .spaSauna: return "Spa & Sauna"
-        case .courtsFields: return "Courts & Fields"
-        case .guestParking: return "Guest Parking"
-        case .communityHall: return "Community Hall"
-        case .grillGarden: return "Grill & Garden"
-        case .coworking: return "Coworking"
-        case .workRoom: return "Work Room"
-        }
-    }
-
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
@@ -250,7 +235,7 @@ private enum BookingUI {
 final class BookingViewController: DKScreenViewController {
 
     enum Kind {
-        case pool, gym
+        case pool, gym, evCharger, spaSauna, courtsFields, guestParking, communityHall, grillGarden, coworking, workRoom
     }
 
     private enum SlotMatch {
@@ -310,6 +295,21 @@ final class BookingViewController: DKScreenViewController {
         slots = zip([9, 10, 11, 11, 11], [0, 1, 2, 0, 1]).map { BookingSlot(hour: $0, activity: names[$1]) }
         super.init(nibName: nil, bundle: nil)
         title = facilityName
+    }
+
+    private var facilityName: String {
+        switch kind {
+        case .pool: return DK.tr("Basen", "Pool")
+        case .gym: return DK.tr("Siłownia", "Gym")
+        case .evCharger: return "EV Charger"
+        case .spaSauna: return "Spa & Sauna"
+        case .courtsFields: return "Courts & Fields"
+        case .guestParking: return "Guest Parking"
+        case .communityHall: return "Community Hall"
+        case .grillGarden: return "Grill & Garden"
+        case .coworking: return "Coworking"
+        case .workRoom: return "Work Room"
+        }
     }
 
     required init?(coder: NSCoder) {
