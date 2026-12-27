@@ -802,9 +802,11 @@ final class ReceptionistAPI {
         var paymentIntentClientSecret: String?
         var subscriptionId: String
         var status: String?
-        // The backend returns the publishable key paired with the Stripe
-        // account that created this PaymentIntent. Prefer it over the
-        // app-bundled fallback so PaymentSheet uses the same Stripe account.
+        var planId: String?
+        var amountMinor: Int?
+        var currency: String?
+        // This key must come from the same ServiceApp S.L. Stripe account
+        // that owns the country-specific Price and created the PaymentIntent.
         var publishableKey: String?
     }
 
@@ -816,12 +818,23 @@ final class ReceptionistAPI {
     private var activePaymentSheet: PaymentSheet?
 
     /// Native in-app subscription via Stripe PaymentSheet.
-    func subscribeNative(plan: String, email: String?, from vc: UIViewController) async throws -> Bool {
+    func subscribeNative(plan: String, country: String, expectedCurrency: String, email: String?, from vc: UIViewController) async throws -> Bool {
         guard let tenantId = cfg?.tenantId else { throw URLError(.userAuthenticationRequired) }
+        let normalizedCountry = country.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        let normalizedCurrency = expectedCurrency.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        guard normalizedCountry.count == 2, normalizedCurrency.count == 3 else {
+            throw NSError(domain: "ReceptionistBilling", code: 400,
+                          userInfo: [NSLocalizedDescriptionKey: "The selected country pricing is invalid. Reload the plans and try again."])
+        }
         struct Body: Encodable { let plan: String; let email: String?; let country: String }
-        let (data, http) = try await request("POST", "api/tenants/\(tenantId)/billing/subscribe-native", body: Body(plan: plan, email: email, country: Self.deviceCountry))
+        let (data, http) = try await request("POST", "api/tenants/\(tenantId)/billing/subscribe-native", body: Body(plan: plan, email: email, country: normalizedCountry))
         guard http.statusCode == 200 else { throw Self.billingError(data: data, http: http) }
         let sub = try JSONDecoder().decode(NativeSubscription.self, from: data)
+        guard sub.planId?.caseInsensitiveCompare(plan) == .orderedSame,
+              sub.currency?.caseInsensitiveCompare(normalizedCurrency) == .orderedSame else {
+            throw NSError(domain: "ReceptionistBilling", code: 409,
+                          userInfo: [NSLocalizedDescriptionKey: "The country-specific Stripe plan or currency did not match the selected plan. Reload the plans before paying."])
+        }
         // Re-subscribing to the same (or a changed) plan on an already active
         // subscription: backend reuses it and the latest invoice is already
         // paid, so skip PaymentSheet instead of presenting a paid intent.
@@ -842,19 +855,15 @@ final class ReceptionistAPI {
         config.allowsDelayedPaymentMethods = true
         if let email, !email.isEmpty { config.defaultBillingDetails.email = email }
 
-        // The API response contains the publishable key belonging to the
-        // same Stripe account that created the subscription PaymentIntent.
-        // Using only the historical app-bundled key can make PaymentSheet
-        // reject an otherwise valid client secret when account keys differ.
-        let serverPublishableKey = (sub.publishableKey ?? "")
+        // Never fall back to the app-wide Stripe key: it may belong to a
+        // different legal entity/account. PaymentSheet must use the key
+        // returned by the billing API that created this subscription.
+        let publishableKey = (sub.publishableKey ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        let publishableKey = serverPublishableKey.isEmpty
-            ? Constants.stripePublishableKey
-            : serverPublishableKey
         guard publishableKey.hasPrefix("pk_live_") || publishableKey.hasPrefix("pk_test_") else {
             throw NSError(domain: "ReceptionistBilling", code: 503,
                           userInfo: [NSLocalizedDescriptionKey:
-                            "Stripe publishable key is missing or invalid."])
+                            "The AI Receptionist Stripe account key is missing or invalid. Payment was not started."])
         }
         StripeAPI.defaultPublishableKey = publishableKey
         STPAPIClient.shared.publishableKey = publishableKey
