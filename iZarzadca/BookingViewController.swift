@@ -171,6 +171,21 @@ private final class BookingTapView: UIControl {
         addTarget(self, action: #selector(tapped), for: .touchUpInside)
     }
 
+    private var facilityName: String {
+        switch kind {
+        case .pool: return DK.tr("Basen", "Pool")
+        case .gym: return DK.tr("Siłownia", "Gym")
+        case .evCharger: return "EV Charger"
+        case .spaSauna: return "Spa & Sauna"
+        case .courtsFields: return "Courts & Fields"
+        case .guestParking: return "Guest Parking"
+        case .communityHall: return "Community Hall"
+        case .grillGarden: return "Grill & Garden"
+        case .coworking: return "Coworking"
+        case .workRoom: return "Work Room"
+        }
+    }
+
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
@@ -274,11 +289,27 @@ final class BookingViewController: DKScreenViewController {
                 DK.tr("Pilates", "Pilates"),
                 DK.tr("Spinning", "Spinning")
             ]
+        case .evCharger:
+            activities = [DK.tr("Ładowanie standardowe", "Standard charging"), DK.tr("Ładowanie szybkie", "Fast charging"), DK.tr("Ładowanie nocne", "Overnight charging")]
+        case .spaSauna:
+            activities = [DK.tr("Sesja spa", "Spa session"), DK.tr("Sauna", "Sauna"), DK.tr("Pakiet spa i sauna", "Spa and sauna package")]
+        case .courtsFields:
+            activities = [DK.tr("Tenis", "Tennis"), DK.tr("Koszykówka", "Basketball"), DK.tr("Piłka nożna", "Football")]
+        case .guestParking:
+            activities = [DK.tr("Miejsce standardowe", "Standard space"), DK.tr("Miejsce dla gościa", "Visitor space"), DK.tr("Miejsce długoterminowe", "Extended stay")]
+        case .communityHall:
+            activities = [DK.tr("Spotkanie", "Meeting"), DK.tr("Uroczystość", "Private event"), DK.tr("Wydarzenie wspólnoty", "Community event")]
+        case .grillGarden:
+            activities = [DK.tr("Stanowisko grillowe", "Grill station"), DK.tr("Stół ogrodowy", "Garden table"), DK.tr("Strefa piknikowa", "Picnic area")]
+        case .coworking:
+            activities = [DK.tr("Hot desk", "Hot desk"), DK.tr("Biurko stałe", "Dedicated desk"), DK.tr("Sala spotkań", "Meeting room")]
+        case .workRoom:
+            activities = [DK.tr("Pokój do pracy", "Work room"), DK.tr("Sala spotkań", "Meeting room"), DK.tr("Cicha praca", "Quiet work")]
         }
         let names = activities
         slots = zip([9, 10, 11, 11, 11], [0, 1, 2, 0, 1]).map { BookingSlot(hour: $0, activity: names[$1]) }
         super.init(nibName: nil, bundle: nil)
-        title = kind == .pool ? DK.tr("Basen", "Pool") : DK.tr("Siłownia", "Gym")
+        title = facilityName
     }
 
     required init?(coder: NSCoder) {
@@ -306,7 +337,7 @@ final class BookingViewController: DKScreenViewController {
 
     private func scheduleViews() -> [UIView] {
         let heading = DK.sectionTitle(
-            kind == .pool ? DK.tr("Grafik basenu", "Pool schedule") : DK.tr("Grafik siłowni", "Gym schedule"),
+            DK.tr("Grafik", "Schedule") + " · " + facilityName,
             subtitle: DK.tr("Wybierz dzień, a potem zarezerwuj termin.", "Tap a day, then book a slot.")
         )
         let book = BookingUI.pill(DK.tr("Rezerwuj", "Book"), symbol: "plus")
@@ -606,7 +637,7 @@ final class BookingViewController: DKScreenViewController {
             activity: slotIndex.map { slots[$0].activity } ?? activities[0],
             originSlot: slotIndex
         )
-        let title = kind == .pool ? DK.tr("Rezerwacja basenu", "Book Pool") : DK.tr("Rezerwacja siłowni", "Book Gym")
+        let title = DK.tr("Rezerwacja", "Booking") + " · " + facilityName
         let sheet = DKSheetViewController.present(from: self, title: title) { [weak self] sheet in
             guard let self = self else { return [] }
             if let entry = form.confirmed {
