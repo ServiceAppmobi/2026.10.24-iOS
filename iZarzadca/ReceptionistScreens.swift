@@ -4155,8 +4155,19 @@ final class ReceptionistPlansViewController: DKScreenViewController {
         Task { [weak self] in
             guard let self else { return }
             do {
+                guard let selectedPlan = self.plans.first(where: { $0.id == planId }),
+                      let country = selectedPlan.country, !country.isEmpty else {
+                    await MainActor.run {
+                        LoadingView.hide()
+                        self.toast(DK.tr("Nie można ustalić kraju i waluty wybranego pakietu. Odśwież cennik.",
+                                         "Could not determine the selected plan's country and currency. Reload the prices."))
+                    }
+                    return
+                }
                 let paid = try await ReceptionistAPI.shared.subscribeNative(
                     plan: planId,
+                    country: country,
+                    expectedCurrency: selectedPlan.currencyCode,
                     email: email.isEmpty ? nil : email,
                     from: self
                 )
