@@ -2275,9 +2275,9 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
                 self?.smsConfirmation = isOn
                 ReceptionistPrefs.smsConfirmationEnabled = isOn
             },
-            toggle(DK.tr("Zgoda na wiadomości WhatsApp", "Consent to WhatsApp messages"),
-                   DK.tr("Wyrażam zgodę na otrzymywanie podsumowań przez WhatsApp. Zgodę mogę wycofać w dowolnym momencie.",
-                         "I agree to receive call summaries through WhatsApp. I can withdraw this consent at any time."),
+            toggle(DK.tr("Aktywuj obsługę WhatsApp", "Enable WhatsApp for your business"),
+                   DK.tr("To ustawienie nie zastępuje indywidualnej zgody klienta. Wiadomości można wysyłać wyłącznie do odbiorców, którzy osobno wyrazili zgodę.",
+                         "This setting does not replace each customer's own opt-in. Messages may only be sent to recipients who separately consented."),
                    draft.whatsappConsentGiven) { [weak self] isOn in
                 guard let self else { return }
                 self.draft.whatsappConsentGiven = isOn
