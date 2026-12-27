@@ -459,7 +459,7 @@ enum ReceptionistPrefs {
     /// All Receptionist languages, in the order shown in Settings.
     /// (The app UI language list in ServiceAppI18n is separate and unchanged;
     /// Polish is a Receptionist language even though it is not an app UI language.)
-    static let languageCodes = ["pt", "es", "en", "fr", "pl", "de", "it", "nl"]
+    static let languageCodes = ["pt", "es", "en", "fr", "pl", "de", "it", "nl", "ar", "bn", "hi", "ja", "ko", "ru", "tr", "ur", "vi", "zh"]
     /// Pre-expansion order, only used to migrate saved index-based selections.
     private static let legacyLanguageCodes = ["es", "en", "pt"]
     private static var defaults: UserDefaults { .standard }
@@ -474,6 +474,16 @@ enum ReceptionistPrefs {
         case "de": return "Deutsch"
         case "it": return "Italiano"
         case "nl": return "Nederlands"
+        case "ar": return "العربية"
+        case "bn": return "বাংলা"
+        case "hi": return "हिन्दी"
+        case "ja": return "日本語"
+        case "ko": return "한국어"
+        case "ru": return "Русский"
+        case "tr": return "Türkçe"
+        case "ur": return "اردو"
+        case "vi": return "Tiếng Việt"
+        case "zh": return "中文"
         default: return code.uppercased()
         }
     }
@@ -487,6 +497,16 @@ enum ReceptionistPrefs {
         case "de": return "de-DE"
         case "it": return "it-IT"
         case "nl": return "nl-NL"
+        case "ar": return "ar-SA"
+        case "bn": return "bn-BD"
+        case "hi": return "hi-IN"
+        case "ja": return "ja-JP"
+        case "ko": return "ko-KR"
+        case "ru": return "ru-RU"
+        case "tr": return "tr-TR"
+        case "ur": return "ur-PK"
+        case "vi": return "vi-VN"
+        case "zh": return "zh-CN"
         default: return "en-US"
         }
     }
@@ -503,7 +523,7 @@ enum ReceptionistPrefs {
         case "US": return ["en", "es"]
         case "EU_WEST": return ["en", "de", "fr", "es", "it", "nl", "pt"]
         case "EU_EAST": return ["en", "pl", "de"]
-        case "WORLD", "WORLD_MID": return ["en"]
+        case "WORLD", "WORLD_MID": return ["en", "es", "fr", "de", "pt", "ar", "hi", "ja", "ko", "ru", "tr", "vi", "zh"]
         default: return nil
         }
     }
@@ -526,8 +546,19 @@ enum ReceptionistPrefs {
         case "BG", "CZ", "EE", "HR", "HU", "LT", "LV", "RO", "SI", "SK",
              "AL", "BA", "ME", "MK", "RS", "UA", "MD":
             return ["en", "pl", "de"] // EU_EAST
+        case "JP": return ["ja", "en"]
+        case "KR": return ["ko", "en"]
+        case "CN", "TW", "HK", "SG": return ["zh", "en"]
+        case "IN": return ["hi", "en"]
+        case "BD": return ["bn", "en"]
+        case "VN": return ["vi", "en"]
+        case "TR": return ["tr", "en"]
+        case "RU", "BY", "KZ": return ["ru", "en"]
+        case "SA", "AE", "EG", "QA", "KW", "BH", "OM", "JO", "LB", "IQ", "MA", "TN", "DZ":
+            return ["ar", "en"]
+        case "PK": return ["ur", "en"]
         default:
-            return ["en"] // WORLD
+            return ["en", "es", "fr", "de", "pt"] // WORLD_MID
         }
     }
 
