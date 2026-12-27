@@ -56,6 +56,8 @@ final class ReceptionistAPI {
         var acceptedLanguages: String?
         var smsConfirmation: Bool?
         var whatsappSummaries: Bool?
+        var whatsappConsentGiven: Bool?
+        var whatsappConsentAtUtc: String?
         var pushNotifications: Bool?
 
         enum CodingKeys: String, CodingKey {
@@ -80,6 +82,8 @@ final class ReceptionistAPI {
             case acceptedLanguages = "accepted_languages"
             case smsConfirmation = "sms_confirmation"
             case whatsappSummaries = "whatsapp_summaries"
+            case whatsappConsentGiven = "whatsapp_consent_given"
+            case whatsappConsentAtUtc = "whatsapp_consent_at_utc"
             case pushNotifications = "push_notifications"
         }
     }
