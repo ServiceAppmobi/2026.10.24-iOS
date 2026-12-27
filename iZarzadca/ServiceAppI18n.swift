@@ -1213,13 +1213,13 @@ enum ServiceAppI18n {
             "zh-Hant": "地理圍欄 — 到達提醒", "uk": "Geofence — сповіщення про прибуття"
         ],
         "arrival_screen_title": [
-            "en": "ServiceApp • Arrival notifications", "pl": "ServiceApp • Powiadomienia o przyjeździe",
-            "de": "ServiceApp • Ankunftsbenachrichtigungen", "es": "ServiceApp • Notificaciones de llegada",
-            "fr": "ServiceApp • Notifications d'arrivée", "pt": "ServiceApp • Notificações de chegada",
-            "nl": "ServiceApp • Aankomstmeldingen", "it": "ServiceApp • Notifiche di arrivo",
-            "ru": "ServiceApp • Уведомления о прибытии", "tr": "ServiceApp • Varış bildirimleri",
-            "ja": "ServiceApp • 到着通知", "zh-Hans": "ServiceApp • 到达通知",
-            "zh-Hant": "ServiceApp • 到達通知", "uk": "ServiceApp • Сповіщення про прибуття"
+            "en": "Arrival notifications", "pl": "Powiadomienia o przyjeździe",
+            "de": "Ankunftsbenachrichtigungen", "es": "Notificaciones de llegada",
+            "fr": "Notifications d'arrivée", "pt": "Notificações de chegada",
+            "nl": "Aankomstmeldingen", "it": "Notifiche di arrivo",
+            "ru": "Уведомления о прибытии", "tr": "Varış bildirimleri",
+            "ja": "到着通知", "zh-Hans": "到达通知",
+            "zh-Hant": "到達通知", "uk": "Сповіщення про прибуття"
         ],
         "arrival_full_disclosure": [
             "en": "ServiceApp uses the provider's precise location, including when the app is closed or not in use, to notify the customer of arrival.\n\nTracking applies to accepted orders only on the day of the visit. It stops automatically upon confirmed arrival within 200 m, cancellation, or completion. The customer receives a 2 km alert only 1–2 hours before the visit, and a 200 m alert regardless of that window.\n\nLocation is sent to ServiceApp servers only to verify distance. No route history is stored. You can decline or stop tracking at any time.",
