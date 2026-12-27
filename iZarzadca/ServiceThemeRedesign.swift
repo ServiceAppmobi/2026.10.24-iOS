@@ -741,7 +741,6 @@ final class ServiceAppPopupCardView: UIView {
 
     let headerStack = UIStackView()
     let logoBadge = ServiceAppLogoBadgeView()
-    let brandLabel = UILabel()
     let dividerView = UIView()
     let bodyStack = UIStackView()
 
@@ -792,16 +791,11 @@ final class ServiceAppPopupCardView: UIView {
             logoBadge.heightAnchor.constraint(equalToConstant: 28)
         ])
 
-        brandLabel.text = "ServiceApp"
-        brandLabel.textColor = .white
-        brandLabel.font = ServiceTheme.boldFont(19)
-
         headerStack.axis = .horizontal
         headerStack.alignment = .center
         headerStack.spacing = 10
         headerStack.translatesAutoresizingMaskIntoConstraints = false
         headerStack.addArrangedSubview(logoBadge)
-        headerStack.addArrangedSubview(brandLabel)
         contentContainer.addSubview(headerStack)
 
         dividerView.backgroundColor = ServiceTheme.cardDivider
