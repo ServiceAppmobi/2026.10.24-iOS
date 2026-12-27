@@ -390,6 +390,7 @@ struct ReceptionistSettings {
     var outlook: Bool
     var languages: Set<Int>
     var whatsapp: Bool
+    var whatsappConsentGiven: Bool
     var push: Bool
     var services: [ReceptionistService]
 }
@@ -768,6 +769,11 @@ enum ReceptionistPrefs {
         set { defaults.set(newValue, forKey: "serviceapp_receptionist_whatsapp") }
     }
 
+    static var whatsappConsentGiven: Bool {
+        get { defaults.bool(forKey: "serviceapp_receptionist_whatsapp_consent_given") }
+        set { defaults.set(newValue, forKey: "serviceapp_receptionist_whatsapp_consent_given") }
+    }
+
     static var pushNotificationsEnabled: Bool {
         get { defaults.object(forKey: "serviceapp_receptionist_push") == nil ? true : defaults.bool(forKey: "serviceapp_receptionist_push") }
         set { defaults.set(newValue, forKey: "serviceapp_receptionist_push") }
@@ -818,6 +824,7 @@ enum ReceptionistPrefs {
             outlook: outlookCalendarEnabled,
             languages: selectedLanguages,
             whatsapp: whatsappSummariesEnabled,
+            whatsappConsentGiven: whatsappConsentGiven,
             push: pushNotificationsEnabled,
             services: services
         )
@@ -827,7 +834,8 @@ enum ReceptionistPrefs {
         googleCalendarEnabled = s.google
         outlookCalendarEnabled = s.outlook
         selectedLanguages = s.languages
-        whatsappSummariesEnabled = s.whatsapp
+        whatsappSummariesEnabled = s.whatsapp && s.whatsappConsentGiven
+        whatsappConsentGiven = s.whatsappConsentGiven
         pushNotificationsEnabled = s.push
         services = s.services
     }
@@ -880,7 +888,8 @@ enum ReceptionistPrefs {
             voiceName: voiceName, voiceLanguage: primaryVoiceBcp47, speakingStyle: "warm_natural",
             mode: "auto", ringDelaySeconds: ringDelaySeconds, visitDurationMinutes: visitDurationMinutes,
             acceptedLanguages: selectedLanguageCodes.joined(separator: ","), smsConfirmation: smsConfirmationEnabled,
-            whatsappSummaries: whatsappSummariesEnabled, pushNotifications: pushNotificationsEnabled
+            whatsappSummaries: whatsappSummariesEnabled && whatsappConsentGiven,
+            pushNotifications: pushNotificationsEnabled
         )
         var cfg = current
         if cfg.businessName.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -918,7 +927,8 @@ enum ReceptionistPrefs {
         cfg.visitDurationMinutes = visitDurationMinutes
         cfg.acceptedLanguages = langs
         cfg.smsConfirmation = smsConfirmationEnabled
-        cfg.whatsappSummaries = whatsappSummariesEnabled
+        cfg.whatsappConsentGiven = whatsappConsentGiven
+        cfg.whatsappSummaries = whatsappSummariesEnabled && whatsappConsentGiven
         cfg.pushNotifications = pushNotificationsEnabled
 
         let meta = "[Prefs mode=\(modeName) delay=\(ringDelaySeconds)s visit=\(visitDurationMinutes)m langs=\(langs) sms=\(smsConfirmationEnabled ? 1 : 0) wa=\(whatsappSummariesEnabled ? 1 : 0) push=\(pushNotificationsEnabled ? 1 : 0)]"
@@ -957,7 +967,9 @@ enum ReceptionistPrefs {
             if !idxs.isEmpty { selectedLanguages = Set(idxs) }
         }
         if let sms = cfg.smsConfirmation { smsConfirmationEnabled = sms }
-        if let wa = cfg.whatsappSummaries { whatsappSummariesEnabled = wa }
+        if let consent = cfg.whatsappConsentGiven { whatsappConsentGiven = consent }
+        if let wa = cfg.whatsappSummaries { whatsappSummariesEnabled = wa && whatsappConsentGiven }
+        if !whatsappConsentGiven { whatsappSummariesEnabled = false }
         if let push = cfg.pushNotifications { pushNotificationsEnabled = push }
         if let pricing = cfg.pricingText, !pricing.isEmpty {
             let parsed = parseServices(pricingText: pricing, servicesText: cfg.servicesText)
@@ -2255,8 +2267,28 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
                 self?.smsConfirmation = isOn
                 ReceptionistPrefs.smsConfirmationEnabled = isOn
             },
-            toggle("WhatsApp", DK.tr("Podsumowania połączeń", "Call summaries"), draft.whatsapp) { [weak self] isOn in
-                self?.draft.whatsapp = isOn
+            toggle(DK.tr("Zgoda na wiadomości WhatsApp", "Consent to WhatsApp messages"),
+                   DK.tr("Wyrażam zgodę na otrzymywanie podsumowań przez WhatsApp. Zgodę mogę wycofać w dowolnym momencie.",
+                         "I agree to receive call summaries through WhatsApp. I can withdraw this consent at any time."),
+                   draft.whatsappConsentGiven) { [weak self] isOn in
+                guard let self else { return }
+                self.draft.whatsappConsentGiven = isOn
+                ReceptionistPrefs.whatsappConsentGiven = isOn
+                if !isOn {
+                    self.draft.whatsapp = false
+                    ReceptionistPrefs.whatsappSummariesEnabled = false
+                }
+                self.rebuild()
+            },
+            toggle("WhatsApp", DK.tr("Podsumowania połączeń", "Call summaries"), draft.whatsapp && draft.whatsappConsentGiven) { [weak self] isOn in
+                guard let self else { return }
+                guard !isOn || self.draft.whatsappConsentGiven else {
+                    self.showNotice(DK.tr("Wymagana zgoda", "Consent required"),
+                                    DK.tr("Najpierw wyraź zgodę na wiadomości WhatsApp.", "Please provide WhatsApp message consent first."))
+                    self.rebuild()
+                    return
+                }
+                self.draft.whatsapp = isOn
                 ReceptionistPrefs.whatsappSummariesEnabled = isOn
             },
             toggle(DK.tr("Powiadomienia push", "Push notifications"), nil, draft.push) { [weak self] isOn in
