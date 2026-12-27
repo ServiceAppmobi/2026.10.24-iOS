@@ -1401,7 +1401,7 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
         }
         if !userArea.isEmpty {
             let normalized = userArea.replacingOccurrences(of: ",", with: ".")
-            let numeric = normalized.range(of: #"[0-9]+(?:\\.[0-9]+)?"#, options: .regularExpression)
+            let numeric = normalized.range(of: #"[0-9]+(?:\.[0-9]+)?"#, options: .regularExpression)
                 .map { String(normalized[$0]) }
             let km = numeric.flatMap(Double.init) ?? Constants.PromoteDefaultRadius
             return (areaId.isEmpty ? "": areaId, userArea, km)
