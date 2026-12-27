@@ -765,13 +765,21 @@ enum ReceptionistPrefs {
     }
 
     static var whatsappSummariesEnabled: Bool {
-        get { defaults.object(forKey: "serviceapp_receptionist_whatsapp") == nil ? false : defaults.bool(forKey: "serviceapp_receptionist_whatsapp") }
-        set { defaults.set(newValue, forKey: "serviceapp_receptionist_whatsapp") }
+        get {
+            defaults.bool(forKey: "serviceapp_receptionist_whatsapp")
+                && whatsappConsentGiven
+        }
+        set {
+            defaults.set(newValue && whatsappConsentGiven, forKey: "serviceapp_receptionist_whatsapp")
+        }
     }
 
     static var whatsappConsentGiven: Bool {
         get { defaults.bool(forKey: "serviceapp_receptionist_whatsapp_consent_given") }
-        set { defaults.set(newValue, forKey: "serviceapp_receptionist_whatsapp_consent_given") }
+        set {
+            defaults.set(newValue, forKey: "serviceapp_receptionist_whatsapp_consent_given")
+            if !newValue { defaults.set(false, forKey: "serviceapp_receptionist_whatsapp") }
+        }
     }
 
     static var pushNotificationsEnabled: Bool {
