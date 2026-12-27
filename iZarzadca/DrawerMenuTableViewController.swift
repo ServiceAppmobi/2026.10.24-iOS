@@ -55,14 +55,14 @@ enum DrawerMenuItem {
         case .contact: return ServiceAppI18n.localizedBundleString(forKey: "Korespondencja", fallback: "Messages")
         case .pool: return DK.tr("Basen", "Pool")
         case .gym: return DK.tr("Siłownia", "Gym")
-        case .evCharger: return "EV Charger"
-        case .spaSauna: return "Spa & Sauna"
-        case .courtsFields: return "Courts & Fields"
-        case .guestParking: return "Guest Parking"
-        case .communityHall: return "Community Hall"
-        case .grillGarden: return "Grill & Garden"
-        case .coworking: return "Coworking"
-        case .workRoom: return "Work Room"
+        case .evCharger: return DK.tr("Ładowarka EV", "EV Charger")
+        case .spaSauna: return DK.tr("Spa i sauna", "Spa & Sauna")
+        case .courtsFields: return DK.tr("Boiska i korty", "Courts & Fields")
+        case .guestParking: return DK.tr("Parking dla gości", "Guest Parking")
+        case .communityHall: return DK.tr("Sala wspólna", "Community Hall")
+        case .grillGarden: return DK.tr("Grill i ogród", "Grill & Garden")
+        case .coworking: return DK.tr("Przestrzeń coworkingowa", "Coworking")
+        case .workRoom: return DK.tr("Pokój do pracy", "Work Room")
         case .chats: return DK.tr("Czaty", "Chats")
         case .voting: return DK.tr("Głosowania", "Voting")
         case .files: return DK.tr("Pliki", "File Manager")
