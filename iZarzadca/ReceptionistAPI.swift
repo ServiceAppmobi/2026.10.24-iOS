@@ -238,8 +238,8 @@ final class ReceptionistAPI {
         var disable_code: String
     }
 
-    /// The AI Receptionist API is hosted by the current shared ServiceApp .NET 10 WebService on ACS.
-    /// Keep it on the same canonical host as the rest of the iOS app.
+    /// The AI Receptionist API is hosted by the shared ServiceApp .NET 10 mobile API
+    /// on Linux AWS ECS/Fargate. Keep the canonical api.serviceapp.mobi host.
     private static let productionBaseURL = URL(string: IZURL.baseWebServiceUrl)!
 
     private var cfg: Config?
