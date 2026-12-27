@@ -268,7 +268,7 @@ class OrderServiceStep1ViewController: UIViewController  {
         }
 
         NSLayoutConstraint.activate(horizontalLeadingConstraints + horizontalTrailingConstraints + [
-            stepTitle.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: m.sectionSpacing + 4),
+            stepTitle.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 0),
             stepSubtitle.topAnchor.constraint(equalTo: stepTitle.bottomAnchor, constant: 4),
 
             modernGroupButton.topAnchor.constraint(equalTo: stepSubtitle.bottomAnchor, constant: m.sectionSpacing + 8),

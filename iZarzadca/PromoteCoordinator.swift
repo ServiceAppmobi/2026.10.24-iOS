@@ -101,7 +101,7 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
     private var user: User?
     private var distanceAreas: [(id: String, name: String, km: Double)] = []
     private var serviceOptions: [(id: String, name: String)] = []
-    private var selectedAreaIndex: Int = 0
+    private var selectedAreaIndex: Int = -1
     private var selectedServiceIndex: Int = 0
     private var potentialCustomerCount: Int = 0
     private var audienceRadiusKm: Double?
@@ -1387,15 +1387,26 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
     // MARK: - Data & Networking (1:1 Android 1.4.50 PromotionApi Contract)
 
     private var currentArea: (id: String, name: String, km: Double) {
-        if selectedAreaIndex < distanceAreas.count {
+        if selectedAreaIndex >= 0 && selectedAreaIndex < distanceAreas.count {
             return distanceAreas[selectedAreaIndex]
         }
+
+        // If a profile area ID is not represented in the current dictionary
+        // response, do not silently select the first dictionary item (usually
+        // 10 km). Preserve the saved profile radius as the fallback.
+        let areaId = (user?.companyBusinessAreaId ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         let userArea = (user?.companyBusinessArea ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        if !userArea.isEmpty {
-            let digits = userArea.components(separatedBy: CharacterSet.decimalDigits.inverted).joined()
-            return (user?.companyBusinessAreaId ?? "10", userArea, Double(digits) ?? 10.0)
+        if !areaId.isEmpty, let byId = distanceAreas.first(where: { $0.id == areaId }) {
+            return byId
         }
-        return ("10", "10 km", 10.0)
+        if !userArea.isEmpty {
+            let normalized = userArea.replacingOccurrences(of: ",", with: ".")
+            let numeric = normalized.range(of: #"[0-9]+(?:\.[0-9]+)?"#, options: .regularExpression)
+                .map { String(normalized[$0]) }
+            let km = numeric.flatMap(Double.init) ?? Constants.PromoteDefaultRadius
+            return (areaId.isEmpty ? "": areaId, userArea, km)
+        }
+        return (areaId, "\(Int(Constants.PromoteDefaultRadius)) km", Constants.PromoteDefaultRadius)
     }
 
     // The profile's saved service area is the single source of truth for both
@@ -1444,7 +1455,9 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
             return
         }
 
-        selectedAreaIndex = distanceAreas.isEmpty ? 0 : min(selectedAreaIndex, distanceAreas.count - 1)
+        // Keep the unresolved state explicit. currentArea then uses the
+        // profile's saved label/radius instead of defaulting to distanceAreas[0].
+        selectedAreaIndex = -1
     }
 
     private func finishInitialAreaSetupIfReady() {
