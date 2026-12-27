@@ -2523,7 +2523,8 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
     private func syncToBackend() {
         guard ReceptionistAPI.shared.isLinked else { return }
         let cfg = ReceptionistPrefs.buildBackendConfig(base: remoteConfig, greetingStyle: greetingStyle)
-        cfg.businessPhoneNumber = businessPhoneField.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : businessPhoneField.text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let businessPhone = (businessPhoneField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        cfg.businessPhoneNumber = businessPhone.isEmpty ? nil : businessPhone
         Task {
             try? await ReceptionistAPI.shared.saveConfig(cfg)
         }
