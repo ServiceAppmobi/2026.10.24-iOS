@@ -27,6 +27,14 @@ enum DrawerMenuItem {
     case contact
     case pool
     case gym
+    case evCharger
+    case spaSauna
+    case courtsFields
+    case guestParking
+    case communityHall
+    case grillGarden
+    case coworking
+    case workRoom
     case chats
     case voting
     case files
@@ -47,6 +55,14 @@ enum DrawerMenuItem {
         case .contact: return ServiceAppI18n.localizedBundleString(forKey: "Korespondencja", fallback: "Messages")
         case .pool: return DK.tr("Basen", "Pool")
         case .gym: return DK.tr("Siłownia", "Gym")
+        case .evCharger: return "EV Charger"
+        case .spaSauna: return "Spa & Sauna"
+        case .courtsFields: return "Courts & Fields"
+        case .guestParking: return "Guest Parking"
+        case .communityHall: return "Community Hall"
+        case .grillGarden: return "Grill & Garden"
+        case .coworking: return "Coworking"
+        case .workRoom: return "Work Room"
         case .chats: return DK.tr("Czaty", "Chats")
         case .voting: return DK.tr("Głosowania", "Voting")
         case .files: return DK.tr("Pliki", "File Manager")
@@ -69,6 +85,14 @@ enum DrawerMenuItem {
         case .contact: return ServiceAppI18n.tr("drawer_sub_messages")
         case .pool: return DK.tr("Rezerwacje basenu", "Pool bookings")
         case .gym: return DK.tr("Rezerwacje siłowni", "Gym bookings")
+        case .evCharger: return DK.tr("Rezerwacja ładowarki", "Charging reservations")
+        case .spaSauna: return DK.tr("Rezerwacje spa i sauny", "Spa and sauna bookings")
+        case .courtsFields: return DK.tr("Rezerwacje boisk i kortów", "Court and field bookings")
+        case .guestParking: return DK.tr("Rezerwacje parkingu gości", "Guest parking bookings")
+        case .communityHall: return DK.tr("Rezerwacje sali wspólnej", "Community hall bookings")
+        case .grillGarden: return DK.tr("Rezerwacje grilla i ogrodu", "Grill and garden bookings")
+        case .coworking: return DK.tr("Rezerwacje coworkingu", "Coworking bookings")
+        case .workRoom: return DK.tr("Rezerwacje pokoju do pracy", "Work room bookings")
         case .chats: return DK.tr("Rozmowy", "Conversations")
         case .voting: return DK.tr("Ankiety wspólnoty", "Community polls")
         case .files: return DK.tr("Pliki wspólnoty", "Community documents")
@@ -91,6 +115,14 @@ enum DrawerMenuItem {
         case .contact: return "envelope"
         case .pool: return "figure.pool.swim"
         case .gym: return "dumbbell"
+        case .evCharger: return "ev.charger"
+        case .spaSauna: return "humidity"
+        case .courtsFields: return "sportscourt"
+        case .guestParking: return "parkingsign.circle"
+        case .communityHall: return "person.3"
+        case .grillGarden: return "flame"
+        case .coworking: return "laptopcomputer"
+        case .workRoom: return "door.left.hand.open"
         case .chats: return "bubble.left.and.bubble.right"
         case .voting: return "checkmark.square"
         case .files: return "folder"
@@ -109,6 +141,14 @@ enum DrawerMenuItem {
         case .meters: return MetersViewController()
         case .pool: return BookingViewController(kind: .pool)
         case .gym: return BookingViewController(kind: .gym)
+        case .evCharger: return BookingViewController(kind: .evCharger)
+        case .spaSauna: return BookingViewController(kind: .spaSauna)
+        case .courtsFields: return BookingViewController(kind: .courtsFields)
+        case .guestParking: return BookingViewController(kind: .guestParking)
+        case .communityHall: return BookingViewController(kind: .communityHall)
+        case .grillGarden: return BookingViewController(kind: .grillGarden)
+        case .coworking: return BookingViewController(kind: .coworking)
+        case .workRoom: return BookingViewController(kind: .workRoom)
         case .chats: return ChatsViewController()
         case .voting: return VotingViewController()
         case .files: return FileManagerViewController()
@@ -125,6 +165,7 @@ enum DrawerMenuItem {
         let withoutCommunity: Set<DrawerMenuItem> = [.services, .notifications, .profile, .appSettings, .privacyPolicy]
         let all: [DrawerMenuItem] = [
             .services, .notifications, .community, .finances, .meters, .info, .contact, .pool, .gym,
+            .evCharger, .spaSauna, .courtsFields, .guestParking, .communityHall, .grillGarden, .coworking, .workRoom,
             .chats, .voting, .files, .profile, .appSettings, .guests, .presupuesto, .privacyPolicy
         ]
         return all.filter { item in
@@ -701,7 +742,7 @@ class DrawerMenuTableViewController: UITableViewController {
             if let url = URL(string: "https://serviceapp.mobi/privacy") {
                 UIApplication.shared.open(url)
             }
-        case .notifications, .meters, .pool, .gym, .chats, .voting, .files, .appSettings, .guests, .presupuesto:
+        case .notifications, .meters, .pool, .gym, .evCharger, .spaSauna, .courtsFields, .guestParking, .communityHall, .grillGarden, .coworking, .workRoom, .chats, .voting, .files, .appSettings, .guests, .presupuesto:
             openSampleModule(menuItems[indexPath.row])
         }
     }
