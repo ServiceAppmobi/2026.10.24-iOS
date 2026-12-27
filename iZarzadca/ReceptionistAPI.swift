@@ -45,6 +45,7 @@ final class ReceptionistAPI {
         var hoursText: String?
         var factsText: String?
         var transferNumber: String?
+        var businessPhoneNumber: String?
         var bookingEnabled: Bool
         var voiceName: String?
         var voiceLanguage: String?
@@ -55,6 +56,8 @@ final class ReceptionistAPI {
         var acceptedLanguages: String?
         var smsConfirmation: Bool?
         var whatsappSummaries: Bool?
+        var whatsappConsentGiven: Bool?
+        var whatsappConsentAtUtc: String?
         var pushNotifications: Bool?
 
         enum CodingKeys: String, CodingKey {
@@ -68,6 +71,7 @@ final class ReceptionistAPI {
             case hoursText = "hours_text"
             case factsText = "facts_text"
             case transferNumber = "transfer_number"
+            case businessPhoneNumber = "business_phone_number"
             case bookingEnabled = "booking_enabled"
             case voiceName = "voice_name"
             case voiceLanguage = "voice_language"
@@ -78,6 +82,8 @@ final class ReceptionistAPI {
             case acceptedLanguages = "accepted_languages"
             case smsConfirmation = "sms_confirmation"
             case whatsappSummaries = "whatsapp_summaries"
+            case whatsappConsentGiven = "whatsapp_consent_given"
+            case whatsappConsentAtUtc = "whatsapp_consent_at_utc"
             case pushNotifications = "push_notifications"
         }
     }
@@ -232,8 +238,8 @@ final class ReceptionistAPI {
         var disable_code: String
     }
 
-    /// The AI Receptionist API is hosted by the current shared ServiceApp .NET 10 WebService on ACS.
-    /// Keep it on the same canonical host as the rest of the iOS app.
+    /// The AI Receptionist API is hosted by the shared ServiceApp .NET 10 mobile API
+    /// on Linux AWS ECS/Fargate. Keep the canonical api.serviceapp.mobi host.
     private static let productionBaseURL = URL(string: IZURL.baseWebServiceUrl)!
 
     private var cfg: Config?

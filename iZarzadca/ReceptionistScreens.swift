@@ -390,6 +390,7 @@ struct ReceptionistSettings {
     var outlook: Bool
     var languages: Set<Int>
     var whatsapp: Bool
+    var whatsappConsentGiven: Bool
     var push: Bool
     var services: [ReceptionistService]
 }
@@ -459,7 +460,7 @@ enum ReceptionistPrefs {
     /// All Receptionist languages, in the order shown in Settings.
     /// (The app UI language list in ServiceAppI18n is separate and unchanged;
     /// Polish is a Receptionist language even though it is not an app UI language.)
-    static let languageCodes = ["pt", "es", "en", "fr", "pl", "de", "it", "nl"]
+    static let languageCodes = ["pt", "es", "en", "fr", "pl", "de", "it", "nl", "ar", "bn", "hi", "ja", "ko", "ru", "tr", "ur", "vi", "zh"]
     /// Pre-expansion order, only used to migrate saved index-based selections.
     private static let legacyLanguageCodes = ["es", "en", "pt"]
     private static var defaults: UserDefaults { .standard }
@@ -474,6 +475,16 @@ enum ReceptionistPrefs {
         case "de": return "Deutsch"
         case "it": return "Italiano"
         case "nl": return "Nederlands"
+        case "ar": return "العربية"
+        case "bn": return "বাংলা"
+        case "hi": return "हिन्दी"
+        case "ja": return "日本語"
+        case "ko": return "한국어"
+        case "ru": return "Русский"
+        case "tr": return "Türkçe"
+        case "ur": return "اردو"
+        case "vi": return "Tiếng Việt"
+        case "zh": return "中文"
         default: return code.uppercased()
         }
     }
@@ -487,6 +498,16 @@ enum ReceptionistPrefs {
         case "de": return "de-DE"
         case "it": return "it-IT"
         case "nl": return "nl-NL"
+        case "ar": return "ar-SA"
+        case "bn": return "bn-BD"
+        case "hi": return "hi-IN"
+        case "ja": return "ja-JP"
+        case "ko": return "ko-KR"
+        case "ru": return "ru-RU"
+        case "tr": return "tr-TR"
+        case "ur": return "ur-PK"
+        case "vi": return "vi-VN"
+        case "zh": return "zh-CN"
         default: return "en-US"
         }
     }
@@ -503,7 +524,7 @@ enum ReceptionistPrefs {
         case "US": return ["en", "es"]
         case "EU_WEST": return ["en", "de", "fr", "es", "it", "nl", "pt"]
         case "EU_EAST": return ["en", "pl", "de"]
-        case "WORLD", "WORLD_MID": return ["en"]
+        case "WORLD", "WORLD_MID": return ["en", "es", "fr", "de", "pt", "ar", "hi", "ja", "ko", "ru", "tr", "vi", "zh"]
         default: return nil
         }
     }
@@ -526,8 +547,19 @@ enum ReceptionistPrefs {
         case "BG", "CZ", "EE", "HR", "HU", "LT", "LV", "RO", "SI", "SK",
              "AL", "BA", "ME", "MK", "RS", "UA", "MD":
             return ["en", "pl", "de"] // EU_EAST
+        case "JP": return ["ja", "en"]
+        case "KR": return ["ko", "en"]
+        case "CN", "TW", "HK", "SG": return ["zh", "en"]
+        case "IN": return ["hi", "en"]
+        case "BD": return ["bn", "en"]
+        case "VN": return ["vi", "en"]
+        case "TR": return ["tr", "en"]
+        case "RU", "BY", "KZ": return ["ru", "en"]
+        case "SA", "AE", "EG", "QA", "KW", "BH", "OM", "JO", "LB", "IQ", "MA", "TN", "DZ":
+            return ["ar", "en"]
+        case "PK": return ["ur", "en"]
         default:
-            return ["en"] // WORLD
+            return ["en", "es", "fr", "de", "pt"] // WORLD_MID
         }
     }
 
@@ -733,8 +765,21 @@ enum ReceptionistPrefs {
     }
 
     static var whatsappSummariesEnabled: Bool {
-        get { defaults.object(forKey: "serviceapp_receptionist_whatsapp") == nil ? true : defaults.bool(forKey: "serviceapp_receptionist_whatsapp") }
-        set { defaults.set(newValue, forKey: "serviceapp_receptionist_whatsapp") }
+        get {
+            defaults.bool(forKey: "serviceapp_receptionist_whatsapp")
+                && whatsappConsentGiven
+        }
+        set {
+            defaults.set(newValue && whatsappConsentGiven, forKey: "serviceapp_receptionist_whatsapp")
+        }
+    }
+
+    static var whatsappConsentGiven: Bool {
+        get { defaults.bool(forKey: "serviceapp_receptionist_whatsapp_consent_given") }
+        set {
+            defaults.set(newValue, forKey: "serviceapp_receptionist_whatsapp_consent_given")
+            if !newValue { defaults.set(false, forKey: "serviceapp_receptionist_whatsapp") }
+        }
     }
 
     static var pushNotificationsEnabled: Bool {
@@ -787,6 +832,7 @@ enum ReceptionistPrefs {
             outlook: outlookCalendarEnabled,
             languages: selectedLanguages,
             whatsapp: whatsappSummariesEnabled,
+            whatsappConsentGiven: whatsappConsentGiven,
             push: pushNotificationsEnabled,
             services: services
         )
@@ -796,7 +842,8 @@ enum ReceptionistPrefs {
         googleCalendarEnabled = s.google
         outlookCalendarEnabled = s.outlook
         selectedLanguages = s.languages
-        whatsappSummariesEnabled = s.whatsapp
+        whatsappSummariesEnabled = s.whatsapp && s.whatsappConsentGiven
+        whatsappConsentGiven = s.whatsappConsentGiven
         pushNotificationsEnabled = s.push
         services = s.services
     }
@@ -849,7 +896,8 @@ enum ReceptionistPrefs {
             voiceName: voiceName, voiceLanguage: primaryVoiceBcp47, speakingStyle: "warm_natural",
             mode: "auto", ringDelaySeconds: ringDelaySeconds, visitDurationMinutes: visitDurationMinutes,
             acceptedLanguages: selectedLanguageCodes.joined(separator: ","), smsConfirmation: smsConfirmationEnabled,
-            whatsappSummaries: whatsappSummariesEnabled, pushNotifications: pushNotificationsEnabled
+            whatsappSummaries: whatsappSummariesEnabled && whatsappConsentGiven,
+            pushNotifications: pushNotificationsEnabled
         )
         var cfg = current
         if cfg.businessName.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -887,7 +935,8 @@ enum ReceptionistPrefs {
         cfg.visitDurationMinutes = visitDurationMinutes
         cfg.acceptedLanguages = langs
         cfg.smsConfirmation = smsConfirmationEnabled
-        cfg.whatsappSummaries = whatsappSummariesEnabled
+        cfg.whatsappConsentGiven = whatsappConsentGiven
+        cfg.whatsappSummaries = whatsappSummariesEnabled && whatsappConsentGiven
         cfg.pushNotifications = pushNotificationsEnabled
 
         let meta = "[Prefs mode=\(modeName) delay=\(ringDelaySeconds)s visit=\(visitDurationMinutes)m langs=\(langs) sms=\(smsConfirmationEnabled ? 1 : 0) wa=\(whatsappSummariesEnabled ? 1 : 0) push=\(pushNotificationsEnabled ? 1 : 0)]"
@@ -926,7 +975,9 @@ enum ReceptionistPrefs {
             if !idxs.isEmpty { selectedLanguages = Set(idxs) }
         }
         if let sms = cfg.smsConfirmation { smsConfirmationEnabled = sms }
-        if let wa = cfg.whatsappSummaries { whatsappSummariesEnabled = wa }
+        if let consent = cfg.whatsappConsentGiven { whatsappConsentGiven = consent }
+        if let wa = cfg.whatsappSummaries { whatsappSummariesEnabled = wa && whatsappConsentGiven }
+        if !whatsappConsentGiven { whatsappSummariesEnabled = false }
         if let push = cfg.pushNotifications { pushNotificationsEnabled = push }
         if let pricing = cfg.pricingText, !pricing.isEmpty {
             let parsed = parseServices(pricingText: pricing, servicesText: cfg.servicesText)
@@ -1917,6 +1968,7 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
     private let store = ReceptionistDemoStore.shared
     private let greetingView = DKTextView(text: ReceptionistPrefs.greeting, height: 96)
     private let forwardField = DKTextField(placeholder: "+55 11 99999-0000", text: ReceptionistPrefs.forwardPhone, keyboard: .phonePad)
+    private let businessPhoneField = DKTextField(placeholder: "+55 11 3000-0000", text: "", keyboard: .phonePad)
     private var daySchedule: [ReceptionistDaySchedule] = ReceptionistPrefs.daySchedule
     private lazy var hoursButton: DKButton = {
         let btn = DKButton(title: workingHoursSummary(), symbol: "clock", style: .soft(tint: DK.ink, background: DK.soft), height: 48, fontSize: 13)
@@ -2069,6 +2121,8 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
             DK.label(DK.tr("Wpisz, jak recepcjonistka ma witać dzwoniących, np. „Dzień dobry, dziękuję za telefon do [nazwa Twojej firmy]. W czym mogę pomóc?”. Zostaw puste, aby użyć standardowego powitania bez nazwy firmy.",
                            "Write how the receptionist should greet callers, e.g. “Hello, thank you for calling [your company]. How can I help you?”. Leave empty for a standard greeting with no company name."),
                      size: 12, color: DK.muted),
+            DK.field(DK.tr("Numer firmowy, z którego przekierowujesz połączenia", "Your existing business phone number (the number customers call)"), businessPhoneField),
+            DK.label(DK.tr("To Twój obecny numer telefonu w formacie międzynarodowym z numerem kraju. Nie zmieniamy go ani nie przypisujemy nowego numeru. Operator przekierowuje połączenie do wspólnego numeru AI.", "Enter your existing public business number in international format, including country code. It stays yours; your carrier forwards calls to the shared AI Agent number."), size: 12, color: DK.muted),
             DK.field(DK.tr("Numer do przekierowania", "Forwarding number (Required)"), forwardField),
             DK.field(DK.tr("AI odbiera po", "AI answers after"), delayTabs)
         ], spacing: 12)
@@ -2221,8 +2275,28 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
                 self?.smsConfirmation = isOn
                 ReceptionistPrefs.smsConfirmationEnabled = isOn
             },
-            toggle("WhatsApp", DK.tr("Podsumowania połączeń", "Call summaries"), draft.whatsapp) { [weak self] isOn in
-                self?.draft.whatsapp = isOn
+            toggle(DK.tr("Aktywuj obsługę WhatsApp", "Enable WhatsApp for your business"),
+                   DK.tr("To ustawienie nie zastępuje indywidualnej zgody klienta. Wiadomości można wysyłać wyłącznie do odbiorców, którzy osobno wyrazili zgodę.",
+                         "This setting does not replace each customer's own opt-in. Messages may only be sent to recipients who separately consented."),
+                   draft.whatsappConsentGiven) { [weak self] isOn in
+                guard let self else { return }
+                self.draft.whatsappConsentGiven = isOn
+                ReceptionistPrefs.whatsappConsentGiven = isOn
+                if !isOn {
+                    self.draft.whatsapp = false
+                    ReceptionistPrefs.whatsappSummariesEnabled = false
+                }
+                self.rebuild()
+            },
+            toggle("WhatsApp", DK.tr("Podsumowania połączeń", "Call summaries"), draft.whatsapp && draft.whatsappConsentGiven) { [weak self] isOn in
+                guard let self else { return }
+                guard !isOn || self.draft.whatsappConsentGiven else {
+                    self.showNotice(DK.tr("Wymagana zgoda", "Consent required"),
+                                    DK.tr("Najpierw wyraź zgodę na wiadomości WhatsApp.", "Please provide WhatsApp message consent first."))
+                    self.rebuild()
+                    return
+                }
+                self.draft.whatsapp = isOn
                 ReceptionistPrefs.whatsappSummariesEnabled = isOn
             },
             toggle(DK.tr("Powiadomienia push", "Push notifications"), nil, draft.push) { [weak self] isOn in
@@ -2488,7 +2562,9 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
     /// Pushes all Receptionist settings to the backend when the tenant is linked.
     private func syncToBackend() {
         guard ReceptionistAPI.shared.isLinked else { return }
-        let cfg = ReceptionistPrefs.buildBackendConfig(base: remoteConfig, greetingStyle: greetingStyle)
+        var cfg = ReceptionistPrefs.buildBackendConfig(base: remoteConfig, greetingStyle: greetingStyle)
+        let businessPhone = (businessPhoneField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        cfg.businessPhoneNumber = businessPhone.isEmpty ? nil : businessPhone
         Task {
             try? await ReceptionistAPI.shared.saveConfig(cfg)
         }
@@ -2510,6 +2586,7 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
                     ReceptionistPrefs.applyRemoteConfig(cfg)
                     self.greetingView.text = ReceptionistPrefs.greeting
                     self.forwardField.text = ReceptionistPrefs.forwardPhone
+                    self.businessPhoneField.text = cfg.businessPhoneNumber ?? ""
                     self.ringDelay = ReceptionistPrefs.ringDelaySeconds
                     self.visitDuration = ReceptionistPrefs.visitDurationMinutes
                     self.autoCalendar = ReceptionistPrefs.autoCalendarEnabled
