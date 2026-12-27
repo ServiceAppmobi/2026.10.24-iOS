@@ -45,6 +45,7 @@ final class ReceptionistAPI {
         var hoursText: String?
         var factsText: String?
         var transferNumber: String?
+        var businessPhoneNumber: String?
         var bookingEnabled: Bool
         var voiceName: String?
         var voiceLanguage: String?
@@ -68,6 +69,7 @@ final class ReceptionistAPI {
             case hoursText = "hours_text"
             case factsText = "facts_text"
             case transferNumber = "transfer_number"
+            case businessPhoneNumber = "business_phone_number"
             case bookingEnabled = "booking_enabled"
             case voiceName = "voice_name"
             case voiceLanguage = "voice_language"
