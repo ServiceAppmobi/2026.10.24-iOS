@@ -569,6 +569,9 @@ final class BookingViewController: DKScreenViewController {
                 ? DK.tr("\(count) \(polishWord) siłowni · Anulowanie zwalnia termin",
                         "\(count) gym booking\(count == 1 ? "" : "s") · Cancel frees the slot")
                 : DK.trf("Rezerwacje siłowni: %1$@ · Anulowanie zwalnia termin", "Gym bookings: %1$@ · Cancel frees the slot", "\(count)")
+        case .evCharger, .spaSauna, .courtsFields, .guestParking, .communityHall, .grillGarden, .coworking, .workRoom:
+            subtitle = DK.trf("Rezerwacje: %1$@ · Anulowanie zwalnia termin",
+                              "Bookings: %1$@ · Cancel frees the slot", "\(count)")
         }
         var views: [UIView] = [DK.sectionTitle(DK.tr("Moje rezerwacje", "My Bookings"), subtitle: subtitle)]
         if bookings.isEmpty {
