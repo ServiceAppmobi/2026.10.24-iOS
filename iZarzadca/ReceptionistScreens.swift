@@ -2522,7 +2522,7 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
     /// Pushes all Receptionist settings to the backend when the tenant is linked.
     private func syncToBackend() {
         guard ReceptionistAPI.shared.isLinked else { return }
-        let cfg = ReceptionistPrefs.buildBackendConfig(base: remoteConfig, greetingStyle: greetingStyle)
+        var cfg = ReceptionistPrefs.buildBackendConfig(base: remoteConfig, greetingStyle: greetingStyle)
         let businessPhone = (businessPhoneField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         cfg.businessPhoneNumber = businessPhone.isEmpty ? nil : businessPhone
         Task {
