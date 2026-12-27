@@ -1948,6 +1948,7 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
     private let store = ReceptionistDemoStore.shared
     private let greetingView = DKTextView(text: ReceptionistPrefs.greeting, height: 96)
     private let forwardField = DKTextField(placeholder: "+55 11 99999-0000", text: ReceptionistPrefs.forwardPhone, keyboard: .phonePad)
+    private let businessPhoneField = DKTextField(placeholder: "+55 11 3000-0000", text: "", keyboard: .phonePad)
     private var daySchedule: [ReceptionistDaySchedule] = ReceptionistPrefs.daySchedule
     private lazy var hoursButton: DKButton = {
         let btn = DKButton(title: workingHoursSummary(), symbol: "clock", style: .soft(tint: DK.ink, background: DK.soft), height: 48, fontSize: 13)
@@ -2100,6 +2101,8 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
             DK.label(DK.tr("Wpisz, jak recepcjonistka ma witać dzwoniących, np. „Dzień dobry, dziękuję za telefon do [nazwa Twojej firmy]. W czym mogę pomóc?”. Zostaw puste, aby użyć standardowego powitania bez nazwy firmy.",
                            "Write how the receptionist should greet callers, e.g. “Hello, thank you for calling [your company]. How can I help you?”. Leave empty for a standard greeting with no company name."),
                      size: 12, color: DK.muted),
+            DK.field(DK.tr("Numer firmowy, z którego przekierowujesz połączenia", "Your existing business phone number (the number customers call)"), businessPhoneField),
+            DK.label(DK.tr("To Twój obecny numer telefonu. Nie zmieniamy go ani nie przypisujemy nowego numeru. Operator przekierowuje połączenie do wspólnego numeru AI.", "This is your existing public business number. It stays yours; your carrier forwards calls to the shared AI Agent number."), size: 12, color: DK.muted),
             DK.field(DK.tr("Numer do przekierowania", "Forwarding number (Required)"), forwardField),
             DK.field(DK.tr("AI odbiera po", "AI answers after"), delayTabs)
         ], spacing: 12)
@@ -2520,6 +2523,7 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
     private func syncToBackend() {
         guard ReceptionistAPI.shared.isLinked else { return }
         let cfg = ReceptionistPrefs.buildBackendConfig(base: remoteConfig, greetingStyle: greetingStyle)
+        cfg.businessPhoneNumber = businessPhoneField.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : businessPhoneField.text.trimmingCharacters(in: .whitespacesAndNewlines)
         Task {
             try? await ReceptionistAPI.shared.saveConfig(cfg)
         }
@@ -2541,6 +2545,7 @@ final class ReceptionistSettingsViewController: DKScreenViewController {
                     ReceptionistPrefs.applyRemoteConfig(cfg)
                     self.greetingView.text = ReceptionistPrefs.greeting
                     self.forwardField.text = ReceptionistPrefs.forwardPhone
+                    self.businessPhoneField.text = cfg.businessPhoneNumber ?? ""
                     self.ringDelay = ReceptionistPrefs.ringDelaySeconds
                     self.visitDuration = ReceptionistPrefs.visitDurationMinutes
                     self.autoCalendar = ReceptionistPrefs.autoCalendarEnabled
