@@ -764,7 +764,7 @@ enum ReceptionistPrefs {
     }
 
     static var whatsappSummariesEnabled: Bool {
-        get { defaults.object(forKey: "serviceapp_receptionist_whatsapp") == nil ? true : defaults.bool(forKey: "serviceapp_receptionist_whatsapp") }
+        get { defaults.object(forKey: "serviceapp_receptionist_whatsapp") == nil ? false : defaults.bool(forKey: "serviceapp_receptionist_whatsapp") }
         set { defaults.set(newValue, forKey: "serviceapp_receptionist_whatsapp") }
     }
 
