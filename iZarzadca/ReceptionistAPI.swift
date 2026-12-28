@@ -21,16 +21,19 @@ final class ReceptionistAPI {
             let d = UserDefaults.standard
             guard let id = d.string(forKey: tenantKey),
                   let key = d.string(forKey: apiKeyKey) else { return nil }
-            let base = d.string(forKey: baseURLKey).flatMap(URL.init(string:))
-                ?? URL(string: IZURL.baseWebServiceUrl)!
-            return Config(tenantId: id, apiKey: key, baseURL: base)
+            // Ignore any endpoint cached by older app versions. AI Receptionist
+            // must always use the dedicated .NET 10 mobile API on api.serviceapp.mobi.
+            d.set(ReceptionistAPI.productionBaseURL.absoluteString, forKey: baseURLKey)
+            return Config(tenantId: id, apiKey: key,
+                          baseURL: ReceptionistAPI.productionBaseURL)
         }
 
         func save() {
             let d = UserDefaults.standard
             d.set(tenantId, forKey: Config.tenantKey)
             d.set(apiKey, forKey: Config.apiKeyKey)
-            d.set(baseURL.absoluteString, forKey: Config.baseURLKey)
+            // Persist only the canonical .NET 10 mobile API host.
+            d.set(ReceptionistAPI.productionBaseURL.absoluteString, forKey: Config.baseURLKey)
         }
     }
 
@@ -238,21 +241,13 @@ final class ReceptionistAPI {
 
     private var cfg: Config?
     private init() {
+        // Config.load() also overwrites any stale endpoint saved by an older build.
         cfg = Config.load()
-        // Move saved legacy/dev and retired .NET 4 / standalone hosts to the current .NET 10 ACS WebService.
-        if let host = cfg?.baseURL.host,
-           (host == "localhost" || host == "127.0.0.1" || host == "192.168.1.132"
-            || host == "api-receptionist.serviceapp.mobi"
-            || host == "api-mobile-eu.propertiesplatform.com"
-            || host == "api.serviceapp.mobi") {
-            cfg?.baseURL = Self.productionBaseURL
-            cfg?.save()
-        }
     }
 
     var isLinked: Bool { cfg != nil }
     var currentTenantId: String? { cfg?.tenantId }
-    var baseURL: URL? { cfg?.baseURL ?? Self.productionBaseURL }
+    var baseURL: URL? { Self.productionBaseURL }
     var apiKey: String? { cfg?.apiKey }
 
     /// Login token for `Authorization: Bearer …`. `Helper.saveToken` already
@@ -920,8 +915,10 @@ final class ReceptionistAPI {
 
     /// Pair the app with a receptionist tenant (tenant id + per-tenant api key).
     func link(tenantId: String, apiKey: String, baseURL: URL? = nil) {
+        // A caller-supplied URL must never redirect Receptionist traffic
+        // to an obsolete or unrelated backend.
         cfg = Config(tenantId: tenantId, apiKey: apiKey,
-                     baseURL: baseURL ?? Self.productionBaseURL)
+                     baseURL: Self.productionBaseURL)
         cfg?.save()
     }
 
@@ -948,7 +945,7 @@ final class ReceptionistAPI {
 
     private func request(_ method: String, _ path: String, queryItems: [URLQueryItem]? = nil, body: Encodable? = nil, timeout: TimeInterval = 12, allowStaleRecovery: Bool = true) async throws -> (Data, HTTPURLResponse) {
         guard let cfg else { throw NSError(domain: "ReceptionistAPI", code: 401, userInfo: [NSLocalizedDescriptionKey: "Receptionist tenant not linked"]) }
-        var url = cfg.baseURL.appendingPathComponent(path)
+        var url = Self.productionBaseURL.appendingPathComponent(path)
         if let queryItems, !queryItems.isEmpty, var comps = URLComponents(url: url, resolvingAgainstBaseURL: false) {
             comps.queryItems = queryItems
             if let built = comps.url { url = built }
