@@ -254,7 +254,7 @@ final class TopBar: UIView {
 
         rootLeadingConstraint.constant = m.horizontalMargin
         rootTrailingConstraint.constant = -m.horizontalMargin
-        headerHeightConstraint.constant = m.topBarHeight
+        headerHeightConstraint.constant = state.title.isEmpty ? 0 : m.topBarHeight
 
         backWidthConstraint.constant = iconSize
         backHeightConstraint.constant = iconSize
