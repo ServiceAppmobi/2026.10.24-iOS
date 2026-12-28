@@ -346,7 +346,7 @@ final class TopBar: UIView {
 // MARK: - Shared Service Request Progress Header
 
 enum OrderServiceProgressHeader {
-    static let height: CGFloat = 88
+    static let height: CGFloat = 44
 
     static func install(on controller: UIViewController, step: Int) {
         let clampedStep = min(max(step, 1), 5)
@@ -356,9 +356,11 @@ enum OrderServiceProgressHeader {
         let border = UIColor(red: 226/255.0, green: 232/255.0, blue: 240/255.0, alpha: 1.0)
         let caption = String(format: NSLocalizedString("order_progress_step", comment: ""), clampedStep)
 
+        controller.navigationItem.title = NSLocalizedString("Zamówienie zlecenia", comment: "")
+
         let header = TopBar(
             state: TopBar.State(
-                title: NSLocalizedString("Zamówienie zlecenia", comment: ""),
+                title: "",
                 showsBackButton: false,
                 trailing: .none,
                 stepProgress: TopBar.StepProgress(
