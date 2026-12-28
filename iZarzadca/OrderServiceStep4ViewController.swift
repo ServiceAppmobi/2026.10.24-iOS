@@ -231,7 +231,7 @@ class OrderServiceStep4ViewController: UIViewController, CLLocationManagerDelega
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
 
-        navigationItem.title = ""
+        navigationItem.title = NSLocalizedString("Zamówienie zlecenia", comment: "")
         ServiceTheme.applyAndroidToolbarStyle(to: navigationController)
         navigationItem.leftBarButtonItem = ServiceTheme.makeAndroidBackButton(target: self, action: #selector(self.goBackToPreviousController(_:)))
     }
