@@ -224,7 +224,7 @@ final class TopBar: UIView {
             rootStack.topAnchor.constraint(equalTo: topAnchor, constant: 0),
             rootLeadingConstraint,
             rootTrailingConstraint,
-            rootStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4),
+            rootStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: 0),
 
             headerHeightConstraint,
 
