@@ -84,7 +84,7 @@ class OrderServiceStep1ViewController: UIViewController  {
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        navigationItem.title = ""
+        navigationItem.title = NSLocalizedString("Zamówienie zlecenia", comment: "")
         ServiceTheme.applyAndroidToolbarStyle(to: navigationController)
         view.backgroundColor = ServiceTheme.androidInputBg
     }

@@ -221,10 +221,10 @@ final class TopBar: UIView {
         rootTrailingConstraint = rootStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16)
 
         NSLayoutConstraint.activate([
-            rootStack.topAnchor.constraint(equalTo: topAnchor, constant: 4),
+            rootStack.topAnchor.constraint(equalTo: topAnchor, constant: 0),
             rootLeadingConstraint,
             rootTrailingConstraint,
-            rootStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4),
+            rootStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: 0),
 
             headerHeightConstraint,
 
@@ -254,7 +254,7 @@ final class TopBar: UIView {
 
         rootLeadingConstraint.constant = m.horizontalMargin
         rootTrailingConstraint.constant = -m.horizontalMargin
-        headerHeightConstraint.constant = m.topBarHeight
+        headerHeightConstraint.constant = state.title.isEmpty ? 0 : m.topBarHeight
 
         backWidthConstraint.constant = iconSize
         backHeightConstraint.constant = iconSize
@@ -346,7 +346,7 @@ final class TopBar: UIView {
 // MARK: - Shared Service Request Progress Header
 
 enum OrderServiceProgressHeader {
-    static let height: CGFloat = 88
+    static let height: CGFloat = 44
 
     static func install(on controller: UIViewController, step: Int) {
         let clampedStep = min(max(step, 1), 5)
@@ -356,9 +356,11 @@ enum OrderServiceProgressHeader {
         let border = UIColor(red: 226/255.0, green: 232/255.0, blue: 240/255.0, alpha: 1.0)
         let caption = String(format: NSLocalizedString("order_progress_step", comment: ""), clampedStep)
 
+        controller.navigationItem.title = NSLocalizedString("Zamówienie zlecenia", comment: "")
+
         let header = TopBar(
             state: TopBar.State(
-                title: NSLocalizedString("Zamówienie zlecenia", comment: ""),
+                title: "",
                 showsBackButton: false,
                 trailing: .none,
                 stepProgress: TopBar.StepProgress(
