@@ -221,7 +221,7 @@ final class TopBar: UIView {
         rootTrailingConstraint = rootStack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16)
 
         NSLayoutConstraint.activate([
-            rootStack.topAnchor.constraint(equalTo: topAnchor, constant: 4),
+            rootStack.topAnchor.constraint(equalTo: topAnchor, constant: 0),
             rootLeadingConstraint,
             rootTrailingConstraint,
             rootStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -4),
