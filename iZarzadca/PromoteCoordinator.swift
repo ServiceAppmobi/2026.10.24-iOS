@@ -1597,18 +1597,71 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
     }
 
     private func fetchQuote(completion: ((Bool) -> Void)? = nil) {
-        // Legacy API calculates the exact amount inside create-promotion-payment-intent.
-        // Do not fabricate a local amount or call the non-existent quote endpoint.
-        isLoadingQuote = false
-        hasValidServerQuote = true
-        quotePaymentRequired = true
-        quotePaymentAvailable = true
-        quoteTotalAmountMinor = 0
-        quotePrice = 0
-        quoteCurrency = (user?.country ?? "").uppercased() == "BRAZIL" ? "BRL" : quoteCurrency
+        guard let token = Helper.getToken(), let url = IZURL.promotionQuoteEndpoint else {
+            isLoadingQuote = false
+            hasValidServerQuote = false
+            quotePaymentRequired = true
+            quotePaymentAvailable = true
+            quoteError = nil
+            updateUIStateForCurrentStep()
+            completion?(false)
+            return
+        }
+
+        isLoadingQuote = true
         quoteError = nil
         updateUIStateForCurrentStep()
-        completion?(true)
+
+        var params: [String: Any] = [
+            "recipientCount": max(effectiveMinRecipients, selectedTargetCount),
+            "radiusKm": effectiveRadiusKm
+        ]
+        if selectedServiceIndex < serviceOptions.count {
+            params["serviceTypeId"] = serviceOptions[selectedServiceIndex].id
+        }
+
+        AlamofireSessionManager.sharedInstance
+            .request(url, method: .post, parameters: params, encoding: JSONEncoding.default,
+                     headers: ["Authorization": token, "Content-Type": ContentType.json])
+            .responseData { [weak self] response in
+                guard let self = self else { return }
+                self.isLoadingQuote = false
+                let code = response.response?.statusCode ?? 0
+                guard (200...299).contains(code), let data = response.data,
+                      let json = try? JSON(data: data) else {
+                    self.hasValidServerQuote = false
+                    self.quoteError = self.extractServerError(from: response.data)
+                        ?? NSLocalizedString("Nie udało się pobrać wyceny", comment: "")
+                    self.updateUIStateForCurrentStep()
+                    completion?(false)
+                    return
+                }
+
+                let decimals = self.jsonInt(json, keys: ["currencyDecimals", "decimals"]) ?? 2
+                let unitMinor = Int64(self.jsonInt64(json, keys: ["unitAmountMinor", "unitAmount", "unit_amount_minor"]) ?? 0)
+                let totalMinor = Int64(self.jsonInt64(json, keys: ["totalAmountMinor", "totalAmount", "amountMinor", "amount"]) ?? 0)
+                let minTotalMinor = Int64(self.jsonInt64(json, keys: ["minimumTotalAmountMinor", "minimumTotalAmount", "minimumTotal"]) ?? 0)
+                let currency = (self.jsonString(json, keys: ["currency", "currencyCode"]) ?? "EUR").uppercased()
+                let minRecipients = self.jsonInt(json, keys: ["minRecipients", "minimumRecipients"])
+
+                self.quoteUnitAmountMinor = unitMinor
+                self.quoteTotalAmountMinor = totalMinor
+                self.quoteMinimumTotalAmountMinor = minTotalMinor
+                self.quoteCurrencyDecimals = decimals
+                self.quotePrice = Double(totalMinor) / pow(10.0, Double(decimals))
+                self.quoteCurrency = currency
+                self.quoteCurrencyRaw = currency.lowercased()
+                self.quotePriceId = self.jsonString(json, keys: ["priceId"]) ?? ""
+                self.quotePaymentRequired = self.jsonBool(json, keys: ["paymentRequired"]) ?? true
+                self.quotePaymentAvailable = self.jsonBool(json, keys: ["paymentAvailable", "available"]) ?? true
+                if let minRecipients = minRecipients, minRecipients > 0 {
+                    self.quoteMinRecipients = minRecipients
+                }
+                self.hasValidServerQuote = true
+                self.quoteError = nil
+                self.updateUIStateForCurrentStep()
+                completion?(true)
+            }
     }
 
     @objc private func payNowTapped() {
