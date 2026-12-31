@@ -18,6 +18,7 @@
 import UIKit
 
 enum DrawerMenuItem {
+    case communicationCenter
     case services
     case community
     case finances
@@ -45,6 +46,7 @@ enum DrawerMenuItem {
 
     var title: String {
         switch self {
+        case .communicationCenter: return DK.tr("Centrum komunikacji", "Communication Center")
         case .services: return ServiceAppI18n.localizedBundleString(forKey: "Usługi", fallback: "Services")
         case .community: return ServiceAppI18n.localizedBundleString(forKey: "Wspólnota", fallback: "Community")
         case .finances: return ServiceAppI18n.localizedBundleString(forKey: "Finanse", fallback: "Finances")
@@ -74,6 +76,7 @@ enum DrawerMenuItem {
 
     var subtitle: String {
         switch self {
+        case .communicationCenter: return DK.tr("Ogłoszenia · Wiadomości · Dokumenty", "Announcements · Messages · Documents")
         case .services: return ServiceAppI18n.tr("drawer_sub_services")
         case .community: return ServiceAppI18n.tr("drawer_sub_community")
         case .finances: return ServiceAppI18n.tr("drawer_sub_finances")
@@ -103,6 +106,7 @@ enum DrawerMenuItem {
 
     var iconName: String {
         switch self {
+        case .communicationCenter: return "bubble.left.and.bubble.right.fill"
         case .services: return "wrench.and.screwdriver"
         case .community: return "building.2"
         case .finances: return "creditcard"
@@ -133,6 +137,7 @@ enum DrawerMenuItem {
     /// Root screen of a module that runs on sample data; nil for items handled by storyboard screens.
     func makeSampleModule() -> UIViewController? {
         switch self {
+        case .communicationCenter: return BasicCommunicationCenterViewController()
         case .meters: return MetersViewController()
         case .pool: return BookingViewController(kind: .pool)
         case .gym: return BookingViewController(kind: .gym)
@@ -159,7 +164,7 @@ enum DrawerMenuItem {
     static func items(showCommunity: Bool, isServiceProvider: Bool) -> [DrawerMenuItem] {
         let withoutCommunity: Set<DrawerMenuItem> = [.services, .profile, .appSettings, .privacyPolicy]
         let all: [DrawerMenuItem] = [
-            .services, .community, .finances, .meters, .info, .contact, .pool, .gym,
+            .services, .communicationCenter, .community, .finances, .meters, .info, .contact, .pool, .gym,
             .evCharger, .spaSauna, .courtsFields, .guestParking, .communityHall, .grillGarden, .coworking, .workRoom,
             .chats, .voting, .files, .profile, .appSettings, .guests, .presupuesto, .privacyPolicy
         ]
@@ -737,7 +742,7 @@ class DrawerMenuTableViewController: UITableViewController {
             if let url = URL(string: "https://serviceapp.mobi/privacy") {
                 UIApplication.shared.open(url)
             }
-        case .meters, .pool, .gym, .evCharger, .spaSauna, .courtsFields, .guestParking, .communityHall, .grillGarden, .coworking, .workRoom, .chats, .voting, .files, .appSettings, .guests, .presupuesto:
+        case .communicationCenter, .meters, .pool, .gym, .evCharger, .spaSauna, .courtsFields, .guestParking, .communityHall, .grillGarden, .coworking, .workRoom, .chats, .voting, .files, .appSettings, .guests, .presupuesto:
             openSampleModule(menuItems[indexPath.row])
         }
     }
