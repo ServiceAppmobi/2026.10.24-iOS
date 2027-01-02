@@ -119,18 +119,22 @@ final class NotificationInboxViewController: UIViewController, UITableViewDataSo
         tableView.deselectRow(at: indexPath, animated: true)
         let item = notifications[indexPath.row]
         guard !item.isRead else {
-            openDeepLinkIfSupported(item.deepLink)
+            openDeepLinkIfSupported(item.deepLink, notificationId: item.id)
             return
         }
         ServiceAppNotificationInboxService.shared.markRead(notificationId: item.id) { [weak self] _ in
             DispatchQueue.main.async {
                 self?.loadNotifications()
-                self?.openDeepLinkIfSupported(item.deepLink)
+                self?.openDeepLinkIfSupported(item.deepLink, notificationId: item.id)
             }
         }
     }
 
-    private func openDeepLinkIfSupported(_ value: String) {
+    private func openDeepLinkIfSupported(_ value: String, notificationId: String) {
+        if value.hasPrefix("serviceapp://promotion/") {
+            ServiceAppNotificationInboxService.shared.presentPromotion(notificationId: notificationId, from: self)
+            return
+        }
         guard let url = URL(string: value),
               ["https", "http"].contains(url.scheme?.lowercased() ?? "") else { return }
         UIApplication.shared.open(url)
