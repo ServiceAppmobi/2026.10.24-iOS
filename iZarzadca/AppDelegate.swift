@@ -160,20 +160,25 @@ final class ServiceAppNotificationManager {
             ?? AppDelegate.getAppDelegate().strDeviceToken
         guard !pushHandle.isEmpty else { return }
 
-        let headers: HTTPHeaders = ["Authorization": token, "Content-Type": ContentType.json]
-        let langCode = String((Locale.preferredLanguages.first ?? "pl").prefix(2)).lowercased()
-        let params: Parameters = [
-            "handle": pushHandle,
-            "deviceId": stableDeviceId,
-            "platform": "iOS",
-            "isActive": true,
-            "operatingSystemVersion": UIDevice.current.systemVersion,
-            "serviceAppVersion": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "",
-            "language": langCode
-        ]
-        AlamofireSessionManager.sharedInstance
-            .request(deviceURL, method: .post, parameters: params, encoding: JSONEncoding.default, headers: headers)
-            .responseJSON { _ in }
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            DispatchQueue.main.async {
+                let active = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
+                let headers: HTTPHeaders = ["Authorization": token, "Content-Type": ContentType.json]
+                let langCode = String((Locale.preferredLanguages.first ?? "pl").prefix(2)).lowercased()
+                let params: Parameters = [
+                    "handle": pushHandle,
+                    "deviceId": stableDeviceId,
+                    "platform": "iOS",
+                    "isActive": active,
+                    "operatingSystemVersion": UIDevice.current.systemVersion,
+                    "serviceAppVersion": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "",
+                    "language": langCode
+                ]
+                AlamofireSessionManager.sharedInstance
+                    .request(deviceURL, method: .post, parameters: params, encoding: JSONEncoding.default, headers: headers)
+                    .responseJSON { _ in }
+            }
+        }
     }
 
     // MARK: - 1:1 Android 1.4.50 Pre-Permission Prompt (Glowing Dark Blue Modal)
@@ -637,6 +642,11 @@ final class ServiceAppNotificationManager {
             }
 
         case "servicepromotion", "service_promotion", "partner_proximity":
+            let promotionId = stringValue(userInfo, keys: ["notificationId", "id"])
+            if !promotionId.isEmpty && stringValue(userInfo, keys: ["deepLink"]).hasPrefix("serviceapp://promotion/") {
+                ServiceAppNotificationInboxService.shared.presentPromotion(notificationId: promotionId, from: topPresenter)
+                return
+            }
             tabs.selectTab(.request)
             let title = stringValue(userInfo, keys: ["title", "partnerName"])
             let body = stringValue(userInfo, keys: ["body", "message"])
