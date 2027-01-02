@@ -160,14 +160,16 @@ final class ServiceAppNotificationManager {
             ?? AppDelegate.getAppDelegate().strDeviceToken
         guard !pushHandle.isEmpty else { return }
 
+        let deviceId = stableDeviceId
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             DispatchQueue.main.async {
+                guard Helper.getToken() == token else { return }
                 let active = settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
                 let headers: HTTPHeaders = ["Authorization": token, "Content-Type": ContentType.json]
                 let langCode = String((Locale.preferredLanguages.first ?? "pl").prefix(2)).lowercased()
                 let params: Parameters = [
                     "handle": pushHandle,
-                    "deviceId": stableDeviceId,
+                    "deviceId": deviceId,
                     "platform": "iOS",
                     "isActive": active,
                     "operatingSystemVersion": UIDevice.current.systemVersion,
