@@ -808,6 +808,7 @@ final class ReceptionistAPI {
     struct VerifyPaymentResult: Codable {
         var status: String
         var plan: String?
+        var verified: Bool?
     }
 
     private var activePaymentSheet: PaymentSheet?
@@ -837,7 +838,7 @@ final class ReceptionistAPI {
             let verified = try await verifyReceptionistPayment(
                 paymentIntentId: nil, subscriptionId: sub.subscriptionId, plan: plan
             )
-            return verified.status == "active" || verified.status == "trialing"
+            return verified.verified == true && verified.status == "active"
         }
         guard let secret = sub.paymentIntentClientSecret, !secret.isEmpty else { throw URLError(.badServerResponse) }
 
@@ -880,7 +881,7 @@ final class ReceptionistAPI {
         let verified = try await verifyReceptionistPayment(
             paymentIntentId: nil, subscriptionId: sub.subscriptionId, plan: plan
         )
-        return verified.status == "active" || verified.status == "trialing"
+        return verified.verified == true && verified.status == "active"
     }
 
     /// Checks whether a Card subscription or PIX PaymentIntent has been paid and activates the plan immediately.
@@ -1129,3 +1130,4 @@ private struct AnyEncodable: Encodable {
     init(_ wrapped: Encodable) { encodeFn = wrapped.encode }
     func encode(to encoder: Encoder) throws { try encodeFn(encoder) }
 }
+

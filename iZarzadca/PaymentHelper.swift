@@ -67,9 +67,8 @@ final class PaymentHelper: NSObject {
                 }
 
                 // Check if order is already accepted or requires no payment
-                let paymentRequired = json["paymentRequired"].bool ?? true
                 let status = (json["status"].string ?? "").lowercased()
-                if !paymentRequired || status == "accepted" || status == "paid" || status == "succeeded" {
+                if json["accepted"].bool == true && status == "accepted" {
                     onAccepted()
                     return
                 }
@@ -77,7 +76,11 @@ final class PaymentHelper: NSObject {
                 let acceptanceId = json["acceptanceId"].string ?? json["id"].string ?? ""
                 let clientSecret = json["clientSecret"].string ?? json["paymentIntentClientSecret"].string ?? ""
                 let serverKey = (json["publishableKey"].string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-                let publishableKey = !serverKey.isEmpty ? serverKey : Constants.stripePublishableKey
+                let publishableKey = serverKey
+                guard publishableKey.hasPrefix("pk_live_") || publishableKey.hasPrefix("pk_test_") else {
+                    onError("Stripe account key is missing from the payment server.")
+                    return
+                }
                 let currency = (json["currency"].string ?? "EUR").uppercased()
                 let amountCents = json["totalAmountMinor"].int ?? json["amountCents"].int ?? json["amount"].int ?? 0
                 let customerId = json["customer"]["id"].string
@@ -165,10 +168,9 @@ final class PaymentHelper: NSObject {
         onError: @escaping (String) -> Void,
         onCancel: @escaping () -> Void
     ) {
-        if (STPAPIClient.shared.publishableKey ?? "").isEmpty {
-            let key = Constants.stripePublishableKey
-            StripeAPI.defaultPublishableKey = key
-            STPAPIClient.shared.publishableKey = key
+        guard let key = STPAPIClient.shared.publishableKey, key.hasPrefix("pk_live_") || key.hasPrefix("pk_test_") else {
+            onError("Stripe account key is missing from the payment server.")
+            return
         }
 
         var config = PaymentSheet.Configuration()
@@ -246,7 +248,7 @@ final class PaymentHelper: NSObject {
             .responseData { response in
                 LoadingView.hide()
                 let code = response.response?.statusCode ?? 0
-                if (200...299).contains(code) {
+                if (200...299).contains(code), let data = response.data, let json = try? JSON(data: data), json["accepted"].bool == true {
                     onAccepted()
                 } else {
                     let msg: String
@@ -273,3 +275,4 @@ final class PaymentHelper: NSObject {
             .responseData { _ in }
     }
 }
+
