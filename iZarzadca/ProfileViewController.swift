@@ -91,18 +91,7 @@ class ProfileViewController: UIViewController, UIImagePickerControllerDelegate, 
     // MARK: - Networking
 
     private func registerOrUpdateDevice() {
-        guard let token = Helper.getToken(),
-              let deviceToken = KeychainSwift().get(Keychain.deviceToken.rawValue),
-              let url = IZURL.registerOrUpdateDeviceEndPoint else { return }
-
-        let parameters: Parameters = [
-            "handle": deviceToken,
-            "deviceId": UUID().uuidString,
-            "platform": "iOS"
-        ]
-        AlamofireSessionManager.sharedInstance
-            .request(url, method: .post, parameters: parameters, encoding: JSONEncoding.default, headers: ["Authorization": token])
-            .responseJSON { _ in }
+        ServiceAppNotificationManager.shared.syncPushTokenWithBackendIfLoggedIn()
     }
 
     func checkIfCommunityMember() {
