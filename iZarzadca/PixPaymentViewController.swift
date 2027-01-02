@@ -201,6 +201,7 @@ final class PixPaymentViewController: UIViewController {
     }
 
     private let mode: Mode
+    private var verifiedPaymentId: String?
     private let defaultName: String
     private let defaultEmail: String
     private let amountDisplay: String?
@@ -506,8 +507,9 @@ final class PixPaymentViewController: UIViewController {
                     return
                 }
 
+                self.verifiedPaymentId = json["acceptanceId"].string ?? json["paymentIntentId"].string
                 let status = (json["status"].string ?? "").lowercased()
-                if status == "paid" || status == "succeeded" {
+                if json["accepted"].bool == true || status == "paid" || status == "succeeded" {
                     self.verifyPaymentStatus(forceNotifyOnPending: false)
                     return
                 }
@@ -575,7 +577,7 @@ final class PixPaymentViewController: UIViewController {
         switch mode {
         case .acceptance(let orderId, let acceptanceId):
             endpoint = IZURL.acceptanceVerifyEndpoint
-            params = ["id": orderId, "acceptanceId": acceptanceId]
+            params = ["id": orderId, "acceptanceId": verifiedPaymentId ?? acceptanceId]
         }
 
         guard let url = endpoint else { return }
@@ -598,11 +600,7 @@ final class PixPaymentViewController: UIViewController {
 
                 let code = response.response?.statusCode ?? 0
                 let json = JSON(response.result.value ?? [:])
-                let status = (json["status"].string ?? "").lowercased()
-                let paidStatuses: Set<String> = ["paid", "succeeded", "active", "accepted", "completed"]
-                let paid = json["paid"].boolValue || json["accepted"].boolValue || paidStatuses.contains(status)
-
-                if (200...299).contains(code) && (paid || status.isEmpty) {
+                if (200...299).contains(code) && json["accepted"].bool == true {
                     self.completed = true
                     self.stopPolling()
                     let paidCallback = self.onPaid
@@ -641,3 +639,4 @@ private extension NSLayoutConstraint {
         return self
     }
 }
+

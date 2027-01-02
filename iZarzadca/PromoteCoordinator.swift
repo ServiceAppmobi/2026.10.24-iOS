@@ -1728,7 +1728,11 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
                 let ephemeralKey = self.jsonString(customer, keys: ["ephemeralKeySecret"])
                     ?? self.jsonString(root, keys: ["ephemeralKeySecret", "ephemeralKey"]) ?? ""
                 let serverKey = self.jsonString(root, keys: ["publishableKey"]) ?? ""
-                let publishableKey = !serverKey.isEmpty ? serverKey : Constants.stripePublishableKey
+                let publishableKey = serverKey.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard publishableKey.hasPrefix("pk_live_") || publishableKey.hasPrefix("pk_test_") else {
+                    self.present(Helper.standardAlert("Stripe account key is missing from the payment server."), animated: true)
+                    return
+                }
                 StripeAPI.defaultPublishableKey = publishableKey
                 STPAPIClient.shared.publishableKey = publishableKey
 
@@ -1778,7 +1782,7 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
                 let status = self.jsonString(root, keys: ["status"])?.lowercased() ?? ""
                 let paid = self.jsonBool(root, keys: ["paid"]) ?? false
 
-                if (200...299).contains(code), paid {
+                if (200...299).contains(code), paid, status == "sent" {
                     self.isPaymentCompleted = true
                     self.setPendingCampaignId(nil)
                     let sentCount = self.jsonInt(root, keys: ["notificationsSent"]) ?? 0
@@ -2201,3 +2205,4 @@ extension MyServicesViewController {
         PromoteCoordinator.launchDynamicMap(from: self)
     }
 }
+
