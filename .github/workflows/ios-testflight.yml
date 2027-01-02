@@ -16,6 +16,7 @@ on:
   push:
     branches:
       - build/payment-testflight
+      - build/payment-testflight-live-20270102
       - main
   pull_request:
     branches:
