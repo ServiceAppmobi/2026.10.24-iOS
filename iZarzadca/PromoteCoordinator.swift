@@ -1279,6 +1279,7 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
             UserDefaults.standard.set(normalized, forKey: key)
         } else {
             UserDefaults.standard.removeObject(forKey: key)
+            UserDefaults.standard.removeObject(forKey: key + "_paymentIntent")
             UserDefaults.standard.removeObject(forKey: pendingCampaignDefaultsKey)
         }
     }
@@ -1301,16 +1302,32 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
         resetWizard: Bool = false,
         completion: (() -> Void)? = nil
     ) {
-        // The deployed legacy WebService has no promotion-campaign cancel route.
-        // Clearing the client-side stale ID is safe; an unpaid PaymentIntent does not
-        // trigger the Stripe webhook and therefore does not send a promotion.
-        setPendingCampaignId(nil)
-        hasValidServerQuote = false
-        checkoutIdempotencyKey = UUID().uuidString
-        if resetWizard {
-            renderStep(.chooseService, animated: true)
+        let campaign = explicitId ?? pendingCampaignId ?? loadPersistedPendingCampaignId()
+        guard let campaign, let intent = UserDefaults.standard.string(forKey: scopedPendingCampaignDefaultsKey + "_paymentIntent"),
+              let token = Helper.getToken(), let url = URL(string: IZURL.baseWebServiceUrl + "/api/Payment/cancel-promotion-payment") else {
+            // No verified server cancellation: retain any unresolved campaign.
+            if campaign == nil { completion?() }
+            return
         }
-        completion?()
+        if showLoader { LoadingView.cover() }
+        AlamofireSessionManager.sharedInstance.request(url, method: .post,
+            parameters: ["promotionId": campaign, "paymentIntentId": intent], encoding: JSONEncoding.default,
+            headers: ["Authorization": token, "Content-Type": ContentType.json]).responseData { [weak self] response in
+                if showLoader { LoadingView.hide() }
+                guard let self = self else { return }
+                let root = response.data.flatMap { try? JSON(data: $0) } ?? JSON.null
+                if (200...299).contains(response.response?.statusCode ?? 0), self.jsonBool(root, keys: ["canceled"]) == true {
+                    self.setPendingCampaignId(nil)
+                    self.hasValidServerQuote = false
+                    self.checkoutIdempotencyKey = UUID().uuidString
+                    if resetWizard { self.renderStep(.chooseService, animated: true) }
+                    completion?()
+                } else if self.jsonBool(root, keys: ["paid"]) == true {
+                    self.verifyAndFinishPromotion(promotionId: campaign, paymentIntentId: intent)
+                } else {
+                    self.present(Helper.standardAlert("Stripe nie potwierdził anulowania. Nie rozpoczynaj kolejnej płatności."), animated: true)
+                }
+            }
     }
 
     private func performCancelUnpaidPromotion() {
@@ -1479,7 +1496,8 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
 
     private func loadInitialData() {
         if let staleId = loadPersistedPendingCampaignId(), !staleId.isEmpty {
-            cancelPendingCampaign(campaignId: staleId, showLoader: false)
+            // Recover an unresolved payment rather than canceling on view load.
+            pendingCampaignId = staleId
         }
         rebuildServiceOptionCards()
         fetchPromotionPolicy()
@@ -1669,6 +1687,11 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
             present(Helper.standardAlert(NSLocalizedString("Sesja wygasła. Zaloguj się ponownie.", comment: "")), animated: true)
             return
         }
+        if let campaign = pendingCampaignId ?? loadPersistedPendingCampaignId(),
+           let intent = UserDefaults.standard.string(forKey: scopedPendingCampaignDefaultsKey + "_paymentIntent") {
+            verifyAndFinishPromotion(promotionId: campaign, paymentIntentId: intent)
+            return
+        }
         guard selectedServiceIndex < serviceOptions.count else {
             present(Helper.standardAlert(NSLocalizedString("Wybierz usługę przed kontynuowaniem.", comment: "")), animated: true)
             return
@@ -1691,7 +1714,11 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
             "serviceTypeId": serviceId,
             "radiusKm": effectiveRadiusKm,
             "maxRecipients": selectedTargetCount,
-            "message": message
+            "message": message,
+            "idempotencyKey": checkoutIdempotencyKey,
+            "expectedTotalAmountMinor": quoteTotalAmountMinor,
+            "expectedCurrency": quoteCurrency,
+            "expectedPriceId": quotePriceId
         ]
 
         LoadingView.cover()
@@ -1722,6 +1749,11 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
                 }
 
                 self.setPendingCampaignId(promotionId)
+                UserDefaults.standard.set(paymentIntentId, forKey: self.scopedPendingCampaignDefaultsKey + "_paymentIntent")
+                if self.jsonString(root, keys: ["status"])?.lowercased() == "succeeded" {
+                    self.verifyAndFinishPromotion(promotionId: promotionId, paymentIntentId: paymentIntentId)
+                    return
+                }
                 let customer = root["customer"]
                 let customerId = self.jsonString(customer, keys: ["id"])
                     ?? self.jsonString(root, keys: ["customerId"]) ?? ""
@@ -1754,7 +1786,7 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
                         // and dispatch the paid promotion before showing a success message.
                         self.verifyAndFinishPromotion(promotionId: promotionId, paymentIntentId: paymentIntentId)
                     case .canceled:
-                        self.setPendingCampaignId(nil)
+                        self.cancelPendingCampaign(campaignId: promotionId)
                     case .failed(let err):
                         self.setPendingCampaignId(promotionId)
                         self.present(Helper.standardAlert(err.localizedDescription), animated: true)
