@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import Alamofire
 import SwiftyJSON
 
@@ -88,6 +89,57 @@ final class ServiceAppNotificationInboxService {
                     completion(.failure(response.result.error
                         ?? NSError(domain: "ServiceAppNotifications",
                                    code: response.response?.statusCode ?? -1)))
+                }
+            }
+    }
+}
+
+
+extension ServiceAppNotificationInboxService {
+    func presentPromotion(notificationId: String, from presenter: UIViewController) {
+        guard UUID(uuidString: notificationId) != nil,
+              let token = Helper.getToken(), let inbox = IZURL.notificationInboxEndpoint,
+              let base = URL(string: String(describing: inbox))?.deletingLastPathComponent() else { return }
+        let headers: HTTPHeaders = ["Authorization": token]
+        func showMessage(_ message: String) {
+            let alert = UIAlertController(title: "ServiceApp", message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .default))
+            presenter.present(alert, animated: true)
+        }
+        AlamofireSessionManager.sharedInstance
+            .request(base.appendingPathComponent("GetPromotion"), method: .get,
+                     parameters: ["notificationId": notificationId], encoding: URLEncoding.queryString, headers: headers)
+            .responseJSON { response in
+                DispatchQueue.main.async {
+                    guard response.response?.statusCode == 200, let value = response.result.value else {
+                        showMessage(response.response?.statusCode == 410 ? NSLocalizedString("Promotion expired", comment: "") : NSLocalizedString("Unable to open promotion. Check your saved address.", comment: ""))
+                        return
+                    }
+                    let data = JSON(value)
+                    let start = Date().addingTimeInterval(900)
+                    let end = start.addingTimeInterval(3600)
+                    let display = DateFormatter()
+                    display.dateStyle = .medium
+                    display.timeStyle = .short
+                    let message = data["message"].stringValue + "\n\n" + data["address"].stringValue + "\n" + display.string(from: start) + " – " + display.string(from: end)
+                    let alert = UIAlertController(title: data["title"].stringValue, message: message, preferredStyle: .alert)
+                    alert.addTextField { $0.placeholder = NSLocalizedString("Description (optional)", comment: "") }
+                    alert.addAction(UIAlertAction(title: NSLocalizedString("Cancel", comment: ""), style: .cancel))
+                    alert.addAction(UIAlertAction(title: NSLocalizedString("Request Service", comment: ""), style: .default) { [weak alert] _ in
+                        let formatter = ISO8601DateFormatter()
+                        let body: Parameters = ["notificationId": notificationId, "startDateTime": formatter.string(from: start),
+                                                "endDateTime": formatter.string(from: end), "description": alert?.textFields?.first?.text ?? ""]
+                        AlamofireSessionManager.sharedInstance
+                            .request(base.appendingPathComponent("RequestPromotion"), method: .post, parameters: body,
+                                     encoding: JSONEncoding.default, headers: headers)
+                            .responseJSON { result in
+                                DispatchQueue.main.async {
+                                    let success = result.response?.statusCode == 200 && result.result.value.map { !JSON($0)["orderId"].stringValue.isEmpty } == true
+                                    showMessage(success ? NSLocalizedString("Service requested", comment: "") : NSLocalizedString("Unable to request service. Please try again.", comment: ""))
+                                }
+                            }
+                    })
+                    presenter.present(alert, animated: true)
                 }
             }
     }
