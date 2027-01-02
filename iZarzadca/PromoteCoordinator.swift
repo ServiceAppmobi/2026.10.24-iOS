@@ -1782,15 +1782,21 @@ final class AndroidPromoteWizardViewController: UIViewController, MKMapViewDeleg
                     self.isPaymentCompleted = true
                     self.setPendingCampaignId(nil)
                     let sentCount = self.jsonInt(root, keys: ["notificationsSent"]) ?? 0
-                    let successMsg = sentCount > 0
-                        ? "Płatność potwierdzona. Promocja została wysłana do odbiorców (\(sentCount))."
-                        : "Płatność potwierdzona. Promocja została przekazana do wysyłki."
+                    let targetedCount = self.jsonInt(root, keys: ["notificationsTargeted"]) ?? sentCount
+                    let successMsg: String
+                    if status == "sent" && sentCount > 0 {
+                        successMsg = "Płatność potwierdzona. Push zaakceptowany dla \(sentCount) odbiorców."
+                    } else if status == "partial" {
+                        successMsg = "Płatność potwierdzona. Push zaakceptowany dla \(sentCount) z \(targetedCount) odbiorców. Nie ponawiaj płatności."
+                    } else {
+                        successMsg = "Płatność potwierdzona, ale wysyłka powiadomień nie została potwierdzona. Nie ponawiaj płatności."
+                    }
                     ServiceAppNotificationManager.shared.deliverLocalAndInAppNotification(
                         identifier: "serviceapp.promotion.\(UUID().uuidString)",
                         title: ServiceAppI18n.tr("promote_service"),
                         body: successMsg,
-                        type: "promotion_sent",
-                        userInfo: ["type": "promotion_sent"]
+                        type: status == "sent" ? "promotion_sent" : "promotion_delivery_status",
+                        userInfo: ["type": status == "sent" ? "promotion_sent" : "promotion_delivery_status"]
                     )
                     self.present(Helper.standardAlert(successMsg) { self.dismiss(animated: true) }, animated: true)
                     return
